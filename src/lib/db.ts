@@ -11,7 +11,7 @@ type DBMode = 'pool' | 'direct';
 interface GlobalForDb {
     __dbMode?: DBMode;
     __dbPool?: VercelPool;
-    __dbTablesReady_v2?: boolean;
+    __dbTablesReady_v3?: boolean;
 }
 
 const globalForDb = globalThis as unknown as GlobalForDb;
@@ -178,7 +178,7 @@ export async function sql(strings: TemplateStringsArray, ...values: any[]) {
 }
 
 async function ensureTablesOnce() {
-    if (globalForDb.__dbTablesReady_v2) return;
+    if (globalForDb.__dbTablesReady_v3) return;
 
     // Minimal schema; avoids Prisma.
     await sql`
@@ -282,7 +282,7 @@ async function ensureTablesOnce() {
     );
   `;
 
-    globalForDb.__dbTablesReady_v2 = true;
+    globalForDb.__dbTablesReady_v3 = true;
 }
 
 export async function ensureDbReady() {
@@ -290,7 +290,7 @@ export async function ensureDbReady() {
         await ensureTablesOnce();
     } catch (err) {
         // Do not cache failure.
-        globalForDb.__dbTablesReady_v2 = false;
+        globalForDb.__dbTablesReady_v3 = false;
         throw err;
     }
 }

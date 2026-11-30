@@ -14,18 +14,51 @@ export default function AdminPlacementSubmissionsPage() {
     const [selectedSubmission, setSelectedSubmission] = useState<PlacementSubmission | null>(null);
     const [isUpdatingStatus, setIsUpdatingStatus] = useState<string | null>(null);
 
-    // Tải dữ liệu từ API
+    // Tải dữ liệu từ API và kết hợp với dữ liệu bài thi cục bộ
     const fetchSubmissions = async () => {
         setIsLoading(true);
         setError('');
         try {
-            const res = await fetch('/api/admin/placement-submissions', { cache: 'no-store' });
-            const data = await res.json();
-            if (data.ok) {
-                setSubmissions(data.submissions || []);
-            } else {
-                setError(data.error || 'Không thể tải danh sách bài thi');
+            let serverList: PlacementSubmission[] = [];
+            try {
+                const res = await fetch('/api/admin/placement-submissions', { cache: 'no-store' });
+                const data = await res.json();
+                if (data.ok) {
+                    serverList = data.submissions || [];
+                }
+            } catch (apiErr) {
+                console.warn('API fetch error, falling back to local cache:', apiErr);
             }
+
+            // Đồng bộ thêm các bài thi từ localStorage nếu có
+            let localList: PlacementSubmission[] = [];
+            try {
+                if (typeof window !== 'undefined') {
+                    localList = JSON.parse(localStorage.getItem('hsk_placement_submissions') || '[]');
+                }
+            } catch {
+                localList = [];
+            }
+
+            // Gộp danh sách, loại bỏ trùng ID và trùng SĐT
+            const serverIds = new Set(serverList.map(s => s.id));
+            const serverPhones = new Set(serverList.map(s => s.studentPhone));
+            const merged = [...serverList];
+
+            for (const item of localList) {
+                if (!serverIds.has(item.id) && !serverPhones.has(item.studentPhone)) {
+                    merged.push(item);
+                    serverIds.add(item.id);
+                    // Tự động đẩy lên server để đồng bộ
+                    fetch('/api/placement-test/submit', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(item),
+                    }).catch(() => null);
+                }
+            }
+
+            setSubmissions(merged.sort((a, b) => new Date(b.submittedAt).getTime() - new Date(a.submittedAt).getTime()));
         } catch {
             setError('Lỗi kết nối khi tải bài thi');
         } finally {
@@ -68,6 +101,17 @@ export default function AdminPlacementSubmissionsPage() {
     const handleDeleteSubmission = async (id: string, name: string) => {
         if (!confirm(`Bạn có chắc chắn muốn xóa bài thi của học viên "${name}" không?`)) {
             return;
+        }
+
+        // Xóa khỏi localStorage nếu có
+        try {
+            if (typeof window !== 'undefined') {
+                const local = JSON.parse(localStorage.getItem('hsk_placement_submissions') || '[]');
+                const filtered = local.filter((s: any) => s.id !== id);
+                localStorage.setItem('hsk_placement_submissions', JSON.stringify(filtered));
+            }
+        } catch {
+            // ignore
         }
 
         try {

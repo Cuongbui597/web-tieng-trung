@@ -167,23 +167,39 @@ export default function PlacementTestClient() {
             topic: q.grammarTopic,
         }));
 
+        const submissionData = {
+            id: `sub_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
+            studentName: studentName.trim(),
+            studentPhone: studentPhone.trim(),
+            targetNote: studentTarget.trim(),
+            score: correctCount,
+            totalQuestions,
+            hsk1Score: hsk1Correct,
+            hsk2Score: hsk2Correct,
+            levelTier: resultTier.level,
+            levelTitle: resultTier.title,
+            timeSpentSeconds: timeSpent,
+            submittedAt: new Date().toISOString(),
+            status: 'new' as const,
+            answers: answersPayload,
+        };
+
+        // Lưu vào localStorage trình duyệt thí sinh để không bao giờ bị mất
+        try {
+            if (typeof window !== 'undefined') {
+                const existing = JSON.parse(localStorage.getItem('hsk_placement_submissions') || '[]');
+                existing.unshift(submissionData);
+                localStorage.setItem('hsk_placement_submissions', JSON.stringify(existing.slice(0, 50)));
+            }
+        } catch {
+            // ignore
+        }
+
         try {
             await fetch('/api/placement-test/submit', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    studentName: studentName.trim(),
-                    studentPhone: studentPhone.trim(),
-                    targetNote: studentTarget.trim(),
-                    score: correctCount,
-                    totalQuestions,
-                    hsk1Score: hsk1Correct,
-                    hsk2Score: hsk2Correct,
-                    levelTier: resultTier.level,
-                    levelTitle: resultTier.title,
-                    timeSpentSeconds: timeSpent,
-                    answers: answersPayload,
-                }),
+                body: JSON.stringify(submissionData),
             }).catch(err => console.error('Lỗi khi gửi bài thi:', err));
         } finally {
             setIsSubmitting(false);

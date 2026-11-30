@@ -31,6 +31,43 @@ interface ChoiceOption {
     isCorrect: boolean;
 }
 
+// Hàm phát âm tiếng Trung chuẩn giọng đọc quốc tế
+function speakChinese(text: string) {
+    if (typeof window === 'undefined' || !window.speechSynthesis) return;
+    try {
+        window.speechSynthesis.cancel();
+        if (window.speechSynthesis.paused) {
+            window.speechSynthesis.resume();
+        }
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = 'zh-CN';
+        utterance.rate = 0.82; // Tốc độ vừa phải, rõ ràng từng thanh điệu
+        utterance.pitch = 1.0;
+
+        const voices = window.speechSynthesis.getVoices();
+        const zhVoice = voices.find(v => v.lang === 'zh-CN' || v.lang === 'zh_CN' || v.lang === 'cmn-Hans-CN') ||
+            voices.find(v => v.name.includes('Ting-Ting') || v.name.includes('Yaoyao') || v.name.includes('Huihui') || v.name.includes('Chinese') || v.name.includes('Zhiwei')) ||
+            voices.find(v => v.lang.startsWith('zh') || v.lang.includes('cmn'));
+        if (zhVoice) {
+            utterance.voice = zhVoice;
+        }
+
+        setTimeout(() => {
+            if (typeof window !== 'undefined' && window.speechSynthesis) {
+                window.speechSynthesis.speak(utterance);
+            }
+        }, 40);
+    } catch {}
+}
+
+function stopChineseSpeech() {
+    if (typeof window !== 'undefined' && window.speechSynthesis) {
+        try {
+            window.speechSynthesis.cancel();
+        } catch {}
+    }
+}
+
 export default function AirplaneBonusGame({
     allVocab,
     onComplete,
@@ -84,6 +121,7 @@ export default function AirplaneBonusGame({
     const [choiceResult, setChoiceResult] = useState<'correct' | 'wrong' | null>(null);
     const [isAnswering, setIsAnswering] = useState<boolean>(false);
     const [isEnding, setIsEnding] = useState<boolean>(false);
+    const [voiceOn, setVoiceOn] = useState<boolean>(true);
 
     const timerRef = useRef<NodeJS.Timeout | null>(null);
     const currentWord = shuffledQueue[currentIndex] || null;
@@ -132,7 +170,13 @@ export default function AirplaneBonusGame({
         airplaneSfx.init();
         if (currentWord) {
             setChoices(makeChoices(currentWord));
+            if (voiceOn) {
+                setTimeout(() => speakChinese(currentWord.hanzi), 350);
+            }
         }
+        return () => {
+            stopChineseSpeech();
+        };
     }, []);
 
     // Bộ đếm thời gian đếm ngược chính xác mỗi 1 giây
@@ -166,6 +210,7 @@ export default function AirplaneBonusGame({
     // Xử lý khi hết giờ
     const handleTimeOut = useCallback(() => {
         setIsEnding(true);
+        stopChineseSpeech();
         airplaneSfx.playLanding();
 
         setTimeout(() => {
@@ -212,11 +257,17 @@ export default function AirplaneBonusGame({
             setCurrentIndex(0);
             if (newShuffled[0]) {
                 setChoices(makeChoices(newShuffled[0]));
+                if (voiceOn) {
+                    setTimeout(() => speakChinese(newShuffled[0].hanzi), 150);
+                }
             }
         } else {
             setCurrentIndex(nextIdx);
             if (shuffledQueue[nextIdx]) {
                 setChoices(makeChoices(shuffledQueue[nextIdx]));
+                if (voiceOn) {
+                    setTimeout(() => speakChinese(shuffledQueue[nextIdx].hanzi), 150);
+                }
             }
         }
     };
@@ -313,18 +364,41 @@ export default function AirplaneBonusGame({
                     <div className="absolute top-2/3 right-10 w-44 h-[2px] bg-white/30 rounded-full animate-[ping_2s_cubic-bezier(0,0,0.2,1)_infinite]" />
                 </div>
 
-                {/* Topbar khẩn cấp: Nút thoát, Đồng hồ đếm ngược 20s, Điểm tăng tốc, Thanh độ cao */}
-                <div className="relative z-10 flex items-center justify-between p-3 sm:p-4 bg-black/40 backdrop-blur-md border-b border-white/10">
-                    <button
-                        type="button"
-                        onClick={onQuit}
-                        className="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold text-gray-300 transition cursor-pointer"
-                    >
-                        ✕ Dừng bay
-                    </button>
+                {/* Topbar khẩn cấp: Nút thoát, Nút bật/tắt đọc giọng nói, Đồng hồ đếm ngược 20s, Điểm tăng tốc */}
+                <div className="relative z-10 flex items-center justify-between p-3 sm:p-4 bg-black/40 backdrop-blur-md border-b border-white/10 gap-2">
+                    <div className="flex items-center gap-1.5 sm:gap-2">
+                        <button
+                            type="button"
+                            onClick={() => {
+                                stopChineseSpeech();
+                                onQuit();
+                            }}
+                            className="px-2.5 sm:px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold text-gray-300 transition cursor-pointer shrink-0"
+                        >
+                            ✕ Dừng
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => {
+                                setVoiceOn(prev => {
+                                    const next = !prev;
+                                    if (!next) stopChineseSpeech();
+                                    else if (currentWord) speakChinese(currentWord.hanzi);
+                                    return next;
+                                });
+                            }}
+                            className={`px-2.5 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer flex items-center gap-1 ${
+                                voiceOn ? 'bg-amber-400/25 text-amber-300 border border-amber-400/40' : 'bg-white/10 text-gray-400'
+                            }`}
+                            title="Bật/Tắt tự động đọc tiếng Trung"
+                        >
+                            <span>{voiceOn ? '🔊' : '🔇'}</span>
+                            <span className="hidden sm:inline">{voiceOn ? 'Đọc phát âm: BẬT' : 'Đọc: TẮT'}</span>
+                        </button>
+                    </div>
 
                     {/* ĐỒNG HỒ ĐẾM NGƯỢC CỰC KỲ NỔI BẬT */}
-                    <div className={`flex items-center gap-2 px-4 py-1.5 rounded-2xl font-black text-base sm:text-xl border shadow-lg transition-all ${
+                    <div className={`flex items-center gap-2 px-3 sm:px-4 py-1.5 rounded-2xl font-black text-base sm:text-xl border shadow-lg transition-all ${
                         timeLeft <= 5
                             ? 'bg-rose-600/90 border-rose-400 text-white animate-bounce shadow-rose-600/50'
                             : 'bg-amber-500/80 border-amber-300 text-slate-950 shadow-amber-500/30'
@@ -453,14 +527,26 @@ export default function AirplaneBonusGame({
 
             {/* ==================== PHẦN 2: BÀI TRẮC NGHIỆM 4 ĐÁP ÁN PHẢN XẠ NHANH ==================== */}
             <div className="w-full bg-slate-900 border-t-2 border-amber-400/40 p-3 sm:p-5 flex flex-col gap-3 max-w-2xl mx-auto shadow-2xl">
-                {/* Chữ Hán to rõ ở tâm */}
+                {/* Chữ Hán to rõ ở tâm + Nút bấm nghe phát âm 🔊 */}
                 {currentWord && (
                     <div className="text-center py-1 sm:py-2 bg-slate-800/80 rounded-2xl border border-white/10 shadow-inner">
-                        <div className="text-3xl sm:text-5xl font-black font-[family:var(--font-serif)] text-amber-300 tracking-wider">
-                            {currentWord.hanzi}
+                        <div className="flex items-center justify-center gap-2.5 sm:gap-3">
+                            <div className="text-3xl sm:text-5xl font-black font-[family:var(--font-serif)] text-amber-300 tracking-wider">
+                                {currentWord.hanzi}
+                            </div>
+                            <button
+                                type="button"
+                                onClick={() => speakChinese(currentWord.hanzi)}
+                                className="p-1.5 sm:p-2.5 rounded-xl bg-amber-400/20 hover:bg-amber-400/35 text-amber-300 transition cursor-pointer touch-manipulation hover:scale-110 active:scale-95 shadow-sm text-base sm:text-xl border border-amber-400/30"
+                                title="Bấm để nghe phát âm từ này"
+                            >
+                                🔊
+                            </button>
                         </div>
-                        <div className="text-xs sm:text-sm font-semibold text-slate-400 mt-1">
-                            [{currentWord.pinyin}] · <span className="text-amber-400 font-bold uppercase">{currentWord.categoryLabel}</span>
+                        <div className="text-xs sm:text-sm font-semibold text-slate-400 mt-1 flex items-center justify-center gap-2">
+                            <span>[{currentWord.pinyin}]</span>
+                            <span>·</span>
+                            <span className="text-amber-400 font-bold uppercase">{currentWord.categoryLabel || 'HSK'}</span>
                         </div>
                     </div>
                 )}

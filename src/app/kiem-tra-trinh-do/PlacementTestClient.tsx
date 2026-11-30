@@ -125,21 +125,19 @@ export default function PlacementTestClient() {
         let correctCount = 0;
         let hsk1Correct = 0;
         let hsk2Correct = 0;
-        let hsk3Correct = 0;
 
         PLACEMENT_QUESTIONS.forEach(q => {
             if (userAnswers[q.id] === q.correctOption) {
                 correctCount++;
                 if (q.level === 'hsk-1') hsk1Correct++;
                 if (q.level === 'hsk-2') hsk2Correct++;
-                if (q.level === 'hsk-3') hsk3Correct++;
             }
         });
 
-        return { correctCount, hsk1Correct, hsk2Correct, hsk3Correct };
+        return { correctCount, hsk1Correct, hsk2Correct };
     };
 
-    const { correctCount, hsk1Correct, hsk2Correct, hsk3Correct } = calculateScore();
+    const { correctCount, hsk1Correct, hsk2Correct } = calculateScore();
 
     // Xác định phân hạng trình độ
     const getResultTier = (): PlacementResultTier => {
@@ -157,7 +155,6 @@ export default function PlacementTestClient() {
 
         setIsSubmittingLead(true);
         try {
-            // Gửi dữ liệu tới API contact nếu có
             await fetch('/api/contact', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -193,7 +190,7 @@ export default function PlacementTestClient() {
                         Đánh Giá Năng Lực Đầu Vào Tiếng Trung
                     </span>
                     <span className="text-[11px] text-slate-500 hidden sm:inline">
-                        20 câu trắc nghiệm chuẩn sư phạm (HSK 1 → 3)
+                        20 câu trắc nghiệm chuẩn sư phạm (HSK 1 → 2: 15 câu dễ + 5 câu thử thách)
                     </span>
                 </div>
 
@@ -243,19 +240,15 @@ export default function PlacementTestClient() {
                             </p>
                         </div>
 
-                        {/* Điểm số chi tiết theo 3 cấp độ */}
-                        <div className="grid grid-cols-3 gap-2 sm:gap-4 max-w-lg mx-auto pt-2">
-                            <div className="p-2.5 sm:p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-center">
-                                <span className="text-[10px] sm:text-xs font-bold uppercase text-emerald-800 block">HSK 1 (Dễ)</span>
-                                <span className="text-lg sm:text-2xl font-black text-emerald-700">{hsk1Correct}/7</span>
+                        {/* Điểm số chi tiết theo 2 cấp độ HSK 1 và HSK 2 */}
+                        <div className="grid grid-cols-2 gap-3 max-w-md mx-auto pt-2">
+                            <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-center">
+                                <span className="text-[10px] sm:text-xs font-bold uppercase text-emerald-800 block">HSK 1 (Khởi Động)</span>
+                                <span className="text-xl sm:text-3xl font-black text-emerald-700">{hsk1Correct}/15</span>
                             </div>
-                            <div className="p-2.5 sm:p-3 rounded-xl bg-amber-50 border border-amber-200 text-center">
-                                <span className="text-[10px] sm:text-xs font-bold uppercase text-amber-800 block">HSK 2 (Vận Dụng)</span>
-                                <span className="text-lg sm:text-2xl font-black text-amber-700">{hsk2Correct}/7</span>
-                            </div>
-                            <div className="p-2.5 sm:p-3 rounded-xl bg-purple-50 border border-purple-200 text-center">
-                                <span className="text-[10px] sm:text-xs font-bold uppercase text-purple-800 block">HSK 3 (Nâng Cao)</span>
-                                <span className="text-lg sm:text-2xl font-black text-purple-700">{hsk3Correct}/6</span>
+                            <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-center">
+                                <span className="text-[10px] sm:text-xs font-bold uppercase text-amber-800 block">HSK 2 (Thử Thách)</span>
+                                <span className="text-xl sm:text-3xl font-black text-amber-700">{hsk2Correct}/5</span>
                             </div>
                         </div>
 
@@ -345,7 +338,7 @@ export default function PlacementTestClient() {
                                         type="text"
                                         value={leadNote}
                                         onChange={e => setLeadNote(e.target.value)}
-                                        placeholder="Mục tiêu của bạn (VD: Muốn học giao tiếp cấp tốc, thi HSK 3 đi làm...)"
+                                        placeholder="Mục tiêu của bạn (VD: Muốn học giao tiếp cấp tốc, thi HSK 2 lấy bằng...)"
                                         className="w-full px-3.5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-xs sm:text-sm placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-rose-400"
                                     />
                                     <button
@@ -434,7 +427,7 @@ export default function PlacementTestClient() {
                         {/* Vạch tiến độ Gradient 20 câu */}
                         <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden flex">
                             <div
-                                className="h-full bg-gradient-to-r from-emerald-500 via-amber-500 to-purple-600 transition-all duration-300"
+                                className="h-full bg-gradient-to-r from-emerald-500 via-emerald-400 to-amber-500 transition-all duration-300"
                                 style={{ width: `${((currentIndex + 1) / totalQuestions) * 100}%` }}
                             />
                         </div>
@@ -457,64 +450,44 @@ export default function PlacementTestClient() {
                     {/* Thẻ câu hỏi trung tâm */}
                     <div className="card p-4 sm:p-7 rounded-[1.5rem] sm:rounded-[2rem] bg-white/95 backdrop-blur-xl border border-white/80 shadow-md space-y-4">
                         {/* Tiêu đề câu hỏi */}
-                        <div className="space-y-2">
+                        <div className="space-y-3">
                             <div className="flex items-center justify-between">
                                 <span className="text-xs font-extrabold text-slate-400 uppercase tracking-wider">
                                     Câu hỏi {currentIndex + 1} / {totalQuestions}
                                 </span>
-                                <button
-                                    type="button"
-                                    onClick={() => speakText(currentQuestion.passage ? `${currentQuestion.passage} ${currentQuestion.questionHanzi}` : currentQuestion.questionHanzi)}
-                                    className={`px-2.5 py-1 rounded-full text-xs font-bold border transition flex items-center gap-1 ${
-                                        isSpeaking
-                                            ? 'bg-rose-600 text-white border-rose-600 animate-pulse'
-                                            : 'bg-slate-100 hover:bg-slate-200 text-slate-700 border-slate-200'
-                                    }`}
-                                    title="Nghe phát âm chuẩn tiếng Trung"
-                                >
-                                    <span>🔊</span> {isSpeaking ? 'Đang đọc...' : 'Nghe câu hỏi'}
-                                </button>
+                                {currentQuestion.sentenceHanzi && (
+                                    <button
+                                        type="button"
+                                        onClick={() => speakText(currentQuestion.sentenceHanzi || '')}
+                                        className={`px-2.5 py-1 rounded-full text-xs font-bold border transition flex items-center gap-1 ${
+                                            isSpeaking
+                                                ? 'bg-rose-600 text-white border-rose-600 animate-pulse'
+                                                : 'bg-slate-100 hover:bg-slate-200 text-slate-700 border-slate-200'
+                                        }`}
+                                        title="Nghe phát âm chuẩn tiếng Trung"
+                                    >
+                                        <span>🔊</span> {isSpeaking ? 'Đang đọc...' : 'Nghe phát âm'}
+                                    </button>
+                                )}
                             </div>
 
-                            {/* Đoạn văn đọc hiểu nếu có (câu 20) */}
-                            {currentQuestion.passage && (
-                                <div className="p-3.5 sm:p-5 rounded-2xl bg-indigo-50/60 border border-indigo-100 text-slate-900 space-y-1.5 my-2">
-                                    <span className="text-[10px] font-black uppercase text-indigo-700 tracking-wider block">
-                                        📖 Đoạn văn đọc hiểu:
-                                    </span>
-                                    <p className="text-base sm:text-xl font-medium font-[family:var(--font-serif)] leading-relaxed">
-                                        {currentQuestion.passage}
-                                    </p>
-                                    {showPinyin && currentQuestion.passagePinyin && (
-                                        <p className="text-xs text-indigo-800/80 font-mono">
-                                            {currentQuestion.passagePinyin}
-                                        </p>
-                                    )}
-                                    {isReviewing && currentQuestion.passageTranslation && (
-                                        <p className="text-xs text-slate-500 italic pt-1 border-t border-indigo-100/70">
-                                            Dịch nghĩa: {currentQuestion.passageTranslation}
-                                        </p>
-                                    )}
-                                </div>
-                            )}
-
-                            {/* Câu hỏi chữ Hán */}
-                            <h2 className="text-xl sm:text-2xl md:text-3xl font-extrabold text-slate-900 font-[family:var(--font-serif)] tracking-wide leading-snug">
-                                {currentQuestion.questionHanzi}
+                            {/* Câu hỏi bằng Tiếng Việt to rõ ràng */}
+                            <h2 className="text-lg sm:text-xl md:text-2xl font-extrabold text-slate-900 leading-snug">
+                                {currentQuestion.questionPrompt}
                             </h2>
 
-                            {/* Pinyin câu hỏi */}
-                            {showPinyin && (
-                                <p className="text-xs sm:text-sm font-medium text-slate-500 font-mono tracking-wide">
-                                    [{currentQuestion.questionPinyin}]
-                                </p>
-                            )}
-
-                            {/* Gợi ý tiếng Việt */}
-                            {isReviewing && currentQuestion.questionVietnameseHint && (
-                                <p className="text-xs sm:text-sm text-slate-600 bg-slate-50 p-2.5 rounded-xl border border-slate-100">
-                                    💡 Dịch nghĩa câu hỏi: <em>{currentQuestion.questionVietnameseHint}</em>
-                                </p>
+                            {/* Mẫu câu chữ Hán và Pinyin (nếu có) */}
+                            {currentQuestion.sentenceHanzi && (
+                                <div className="p-3.5 sm:p-5 rounded-2xl bg-indigo-50/70 border border-indigo-100/90 text-slate-900 space-y-1.5 my-2">
+                                    <div className="text-2xl sm:text-3xl font-extrabold text-indigo-950 font-[family:var(--font-serif)] tracking-wide">
+                                        {currentQuestion.sentenceHanzi}
+                                    </div>
+                                    {showPinyin && currentQuestion.sentencePinyin && (
+                                        <div className="text-xs sm:text-sm text-indigo-700 font-mono">
+                                            [{currentQuestion.sentencePinyin}]
+                                        </div>
+                                    )}
+                                </div>
                             )}
                         </div>
 
@@ -563,17 +536,21 @@ export default function PlacementTestClient() {
                                             </span>
 
                                             <div className="flex-1 min-w-0">
-                                                <div className="text-base sm:text-lg font-bold font-[family:var(--font-serif)] text-slate-900 leading-snug">
-                                                    {option.hanzi}
+                                                <div className={`leading-snug ${
+                                                    option.pinyin
+                                                        ? 'text-base sm:text-lg font-bold font-[family:var(--font-serif)] text-slate-900'
+                                                        : 'text-sm sm:text-base font-semibold text-slate-800'
+                                                }`}>
+                                                    {option.text}
                                                 </div>
                                                 {showPinyin && option.pinyin && (
-                                                    <div className="text-[11px] sm:text-xs text-slate-500 font-mono">
+                                                    <div className="text-[11px] sm:text-xs text-indigo-700 font-mono mt-0.5">
                                                         [{option.pinyin}]
                                                     </div>
                                                 )}
-                                                {isReviewing && (
+                                                {isReviewing && option.subtext && (
                                                     <div className="text-xs text-slate-600 mt-1 pt-1 border-t border-slate-100 leading-snug font-medium">
-                                                        Nghĩa: {option.vietnamese}
+                                                        Nghĩa: {option.subtext}
                                                     </div>
                                                 )}
                                             </div>
@@ -718,13 +695,10 @@ export default function PlacementTestClient() {
                         {/* Chú thích màu */}
                         <div className="flex flex-wrap gap-2 text-[10px] text-slate-500 pb-1">
                             <span className="flex items-center gap-1">
-                                <span className="w-3 h-3 rounded-full bg-emerald-500 inline-block" /> Câu 1-7: HSK 1
+                                <span className="w-3 h-3 rounded-full bg-emerald-500 inline-block" /> Câu 1-15: HSK 1 (Dễ)
                             </span>
                             <span className="flex items-center gap-1">
-                                <span className="w-3 h-3 rounded-full bg-amber-500 inline-block" /> Câu 8-14: HSK 2
-                            </span>
-                            <span className="flex items-center gap-1">
-                                <span className="w-3 h-3 rounded-full bg-purple-500 inline-block" /> Câu 15-20: HSK 3
+                                <span className="w-3 h-3 rounded-full bg-amber-500 inline-block" /> Câu 16-20: HSK 2 (Thử Thách)
                             </span>
                         </div>
 

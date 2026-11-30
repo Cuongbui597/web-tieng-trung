@@ -400,9 +400,11 @@ export default function PlacementTestClient() {
                                 <span className={`px-2.5 py-0.5 rounded-full text-[11px] sm:text-xs font-black border ${currentQuestion.levelBadgeColor}`}>
                                     {currentQuestion.levelLabel}
                                 </span>
-                                <span className="text-[11px] sm:text-xs text-slate-500 font-bold hidden sm:inline">
-                                    Chủ đề: {currentQuestion.grammarTopic}
-                                </span>
+                                {isReviewing && (
+                                    <span className="text-[11px] sm:text-xs text-slate-500 font-bold hidden sm:inline">
+                                        Chủ đề: {currentQuestion.grammarTopic}
+                                    </span>
+                                )}
                             </div>
 
                             <div className="flex items-center gap-1.5 sm:gap-2">
@@ -488,7 +490,7 @@ export default function PlacementTestClient() {
                                             {currentQuestion.passagePinyin}
                                         </p>
                                     )}
-                                    {currentQuestion.passageTranslation && (
+                                    {isReviewing && currentQuestion.passageTranslation && (
                                         <p className="text-xs text-slate-500 italic pt-1 border-t border-indigo-100/70">
                                             Dịch nghĩa: {currentQuestion.passageTranslation}
                                         </p>
@@ -509,9 +511,9 @@ export default function PlacementTestClient() {
                             )}
 
                             {/* Gợi ý tiếng Việt */}
-                            {currentQuestion.questionVietnameseHint && (
+                            {isReviewing && currentQuestion.questionVietnameseHint && (
                                 <p className="text-xs sm:text-sm text-slate-600 bg-slate-50 p-2.5 rounded-xl border border-slate-100">
-                                    💡 <em>{currentQuestion.questionVietnameseHint}</em>
+                                    💡 Dịch nghĩa câu hỏi: <em>{currentQuestion.questionVietnameseHint}</em>
                                 </p>
                             )}
                         </div>
@@ -569,9 +571,11 @@ export default function PlacementTestClient() {
                                                         [{option.pinyin}]
                                                     </div>
                                                 )}
-                                                <div className="text-xs text-slate-600 mt-0.5 leading-snug">
-                                                    {option.vietnamese}
-                                                </div>
+                                                {isReviewing && (
+                                                    <div className="text-xs text-slate-600 mt-1 pt-1 border-t border-slate-100 leading-snug font-medium">
+                                                        Nghĩa: {option.vietnamese}
+                                                    </div>
+                                                )}
                                             </div>
 
                                             {/* Icon trạng thái khi review */}

@@ -175,6 +175,7 @@ export default function AirplaneBonusGame({
     const [choiceResult, setChoiceResult] = useState<'correct' | 'wrong' | null>(null);
     const [isAnswering, setIsAnswering] = useState<boolean>(false);
     const [isEnding, setIsEnding] = useState<boolean>(false);
+    const [isVictory, setIsVictory] = useState<boolean>(false);
     const [voiceOn, setVoiceOn] = useState<boolean>(true);
 
     const timerRef = useRef<NodeJS.Timeout | null>(null);
@@ -299,6 +300,12 @@ export default function AirplaneBonusGame({
                     triggerHaptic([40, 50, 70]);
                     setTimeout(() => setTierAlert(null), 3500);
                 }
+                // MỐC 3: 120 GIÂY -> PHÁ ĐẢO GAME MÁY BAY THÀNH CÔNG!
+                else if (nextSec >= 120) {
+                    if (timerRef.current) clearInterval(timerRef.current);
+                    handleVictory();
+                    return 120;
+                }
 
                 return nextSec;
             });
@@ -308,6 +315,30 @@ export default function AirplaneBonusGame({
             if (timerRef.current) clearInterval(timerRef.current);
         };
     }, [isEnding]);
+
+    // Xử lý khi phá đảo game (đạt trọn vẹn 120 giây)
+    const handleVictory = useCallback(() => {
+        setIsEnding(true);
+        setIsVictory(true);
+        stopChineseSpeech();
+        airplaneSfx.playBoostRocket();
+        triggerHaptic([40, 60, 80, 100]);
+
+        const finalBonus = bonusScore + 500;
+        setBonusScore(finalBonus);
+        setMaxAltitude(100);
+        setAltitude(100);
+
+        setTimeout(() => {
+            onComplete({
+                bonusScore: finalBonus,
+                correctCount,
+                wrongCount,
+                totalRescuedSeconds: 120,
+                maxAltitude: 100,
+            });
+        }, 2500);
+    }, [bonusScore, correctCount, wrongCount, onComplete]);
 
     // Xử lý khi hết giờ
     const handleTimeOut = useCallback(() => {
@@ -373,8 +404,8 @@ export default function AirplaneBonusGame({
             airplaneSfx.playBoostRocket();
             triggerHaptic([20, 35]);
 
-            // 1. Cộng +5 giây
-            setTimeLeft(prev => prev + 5);
+            // 1. Cộng +5 giây (Trần tối đa 25s để giữ độ hồi hộp, nghẹt thở)
+            setTimeLeft(prev => Math.min(25, prev + 5));
 
             // 2. Tăng độ cao
             setAltitude(prev => {
@@ -712,18 +743,28 @@ export default function AirplaneBonusGame({
                 </div>
             </div>
 
-            {/* Màn hình thông báo khi hết giờ / tiếp đất an toàn */}
+            {/* Màn hình thông báo khi hết giờ / tiếp đất an toàn / PHÁ ĐẢO */}
             {isEnding && (
-                <div className="absolute inset-0 bg-black/80 backdrop-blur-lg flex flex-col items-center justify-center p-6 text-center animate-fade-in z-50">
-                    <div className="text-6xl animate-bounce mb-3">🛬</div>
+                <div className="absolute inset-0 bg-black/85 backdrop-blur-lg flex flex-col items-center justify-center p-6 text-center animate-fade-in z-50">
+                    <div className="text-6xl sm:text-7xl animate-bounce mb-3">
+                        {isVictory ? '🏆' : altitude > 40 ? '🛬' : '✈️'}
+                    </div>
                     <h2 className="text-3xl sm:text-4xl font-black text-amber-400 mb-2">
-                        {altitude > 40 ? 'GIẢI CỨU THÀNH CÔNG!' : 'HẠ CÁNH AN TOÀN!'}
+                        {isVictory ? '👑 PHÁ ĐẢO GAME MÁY BAY 120S! 👑' : altitude > 40 ? 'GIẢI CỨU THÀNH CÔNG!' : 'HẠ CÁNH AN TOÀN!'}
                     </h2>
-                    <p className="text-sm text-gray-300 max-w-sm mb-4">
-                        Bạn đã duy trì chuyến bay trong <strong className="text-white text-base">{totalElapsed} giây</strong> và ghi được thêm <strong className="text-amber-300 text-base">+{bonusScore} điểm</strong>!
+                    <p className="text-sm text-gray-200 max-w-sm mb-4">
+                        {isVictory ? (
+                            <span>
+                                Xuất sắc không tưởng! Bạn đã sống sót trọn vẹn <strong className="text-amber-300 text-base">120 giây huyền thoại</strong>, chinh phục đỉnh cao HSK 5 và nhận thêm <strong className="text-amber-300 text-base">+{bonusScore} điểm</strong>!
+                            </span>
+                        ) : (
+                            <span>
+                                Bạn đã duy trì chuyến bay trong <strong className="text-white text-base">{totalElapsed} giây</strong> và ghi được thêm <strong className="text-amber-300 text-base">+{bonusScore} điểm</strong>!
+                            </span>
+                        )}
                     </p>
-                    <div className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-400 text-slate-950 font-black text-sm animate-pulse">
-                        Đang chuyển đến Bảng Vinh Danh...
+                    <div className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-400 via-amber-300 to-amber-500 text-slate-950 font-black text-sm shadow-xl shadow-amber-500/40 animate-pulse">
+                        Đang chuyển đến Bảng Vinh Danh Cơ Trưởng...
                     </div>
                 </div>
             )}

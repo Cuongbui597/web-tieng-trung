@@ -23,13 +23,13 @@ export interface PilotTier {
 }
 
 export function getPilotTier(rescuedSeconds: number): PilotTier {
-    if (rescuedSeconds >= 60) {
+    if (rescuedSeconds >= 120) {
         return {
             level: 1,
             rankCode: 'SSS+',
             title: 'CƠ TRƯỞNG HUYỀN THOẠI',
-            subtitle: 'Thống Lĩnh Bầu Trời 3000m',
-            description: 'Phản xạ thần thánh! Xuất sắc vượt qua thử thách HSK 5 tối thượng và làm chủ phi cơ hoàn hảo!',
+            subtitle: 'Phá Đảo Bầu Trời 120s · Độ Cao 3000m',
+            description: 'Đỉnh cao tuyệt đối! Sống sót trọn vẹn 120 giây phá đảo game, làm chủ toàn bộ thử thách HSK 5 tối thượng!',
             stars: 5,
             color: {
                 primary: '#fbbf24',
@@ -43,13 +43,13 @@ export function getPilotTier(rescuedSeconds: number): PilotTier {
             },
             icon: '👑',
         };
-    } else if (rescuedSeconds >= 45) {
+    } else if (rescuedSeconds >= 80) {
         return {
             level: 2,
             rankCode: 'SSS',
             title: 'ĐẠI BÀNG KHÔNG QUÂN',
-            subtitle: 'Át Chủ Bài Không Chiến',
-            description: 'Phản xạ phi thường! Chinh phục từ vựng HSK 4 & 5 nâng cao, làm chủ độ cao ngoạn mục!',
+            subtitle: 'Làm Chủ Tầng Bình Lưu HSK 5',
+            description: 'Phản xạ phi thường! Trụ vững hơn 80 giây trong bão từ vựng HSK 5, làm chủ độ cao ngoạn mục!',
             stars: 4,
             color: {
                 primary: '#f59e0b',
@@ -63,13 +63,13 @@ export function getPilotTier(rescuedSeconds: number): PilotTier {
             },
             icon: '🦅',
         };
-    } else if (rescuedSeconds >= 30) {
+    } else if (rescuedSeconds >= 50) {
         return {
             level: 3,
             rankCode: 'SS',
             title: 'PHI CÔNG THẦN TỐC',
-            subtitle: 'Vượt Rào Cản Âm Thanh',
-            description: 'Cực kỳ nhạy bén, liên tục tiếp nhiên liệu bốc đầu phi cơ thoát hiểm!',
+            subtitle: 'Đột Phá Bão Mây HSK 4 & 5',
+            description: 'Cực kỳ nhạy bén, xuất sắc vượt qua bão mây HSK 4 và tiến thẳng vào tầng bình lưu rực lửa!',
             stars: 3,
             color: {
                 primary: '#38bdf8',
@@ -83,13 +83,13 @@ export function getPilotTier(rescuedSeconds: number): PilotTier {
             },
             icon: '⚡',
         };
-    } else if (rescuedSeconds >= 15) {
+    } else if (rescuedSeconds >= 25) {
         return {
             level: 4,
             rankCode: 'S',
             title: 'DŨNG SĨ BẦU TRỜI',
-            subtitle: 'Phản Ứng Cứu Nguy Kịp Thời',
-            description: 'Bình tĩnh vượt qua cơn rơi tự do, điều khiển hạ cánh an toàn!',
+            subtitle: 'Chinh Phục Tầng Mây HSK 4',
+            description: 'Bình tĩnh vượt qua thử thách HSK 2 & 3 và bứt phá vươn tới mốc HSK 4 an toàn!',
             stars: 2,
             color: {
                 primary: '#10b981',

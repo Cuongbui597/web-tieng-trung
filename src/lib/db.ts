@@ -263,6 +263,25 @@ async function ensureTablesOnce() {
     );
   `;
 
+    await sql`
+    create table if not exists placement_submissions (
+      id text primary key,
+      created_at timestamptz not null default now(),
+      student_name text not null,
+      student_phone text not null,
+      target_note text,
+      score integer not null default 0,
+      total_questions integer not null default 20,
+      hsk1_score integer not null default 0,
+      hsk2_score integer not null default 0,
+      level_tier text not null default 'HSK 1',
+      level_title text not null default '',
+      time_spent_seconds integer not null default 0,
+      status text not null default 'new',
+      answers jsonb not null default '[]'::jsonb
+    );
+  `;
+
     globalForDb.__dbTablesReady_v2 = true;
 }
 

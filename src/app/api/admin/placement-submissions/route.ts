@@ -9,7 +9,7 @@ export const dynamic = 'force-dynamic';
 
 export async function GET() {
     try {
-        const submissions = getPlacementSubmissions();
+        const submissions = await getPlacementSubmissions();
         return NextResponse.json({
             ok: true,
             submissions,
@@ -36,7 +36,7 @@ export async function PATCH(request: NextRequest) {
             );
         }
 
-        const success = updatePlacementSubmissionStatus(id, status);
+        const success = await updatePlacementSubmissionStatus(id, status);
         if (!success) {
             return NextResponse.json(
                 { ok: false, error: 'Không tìm thấy bài thi cần cập nhật' },
@@ -69,7 +69,7 @@ export async function DELETE(request: NextRequest) {
             );
         }
 
-        const success = deletePlacementSubmission(id);
+        const success = await deletePlacementSubmission(id);
         if (!success) {
             return NextResponse.json(
                 { ok: false, error: 'Không tìm thấy bài thi cần xóa' },

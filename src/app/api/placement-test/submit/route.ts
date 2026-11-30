@@ -34,8 +34,8 @@ export async function POST(request: NextRequest) {
             );
         }
 
-        // Lưu bài nộp vào kho lưu trữ
-        const submission = savePlacementSubmission({
+        // Lưu bài nộp vào kho lưu trữ (PostgreSQL + file fallback)
+        const submission = await savePlacementSubmission({
             studentName,
             studentPhone: cleanPhone,
             targetNote,

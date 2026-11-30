@@ -8,33 +8,35 @@ import {
     PlacementQuestion,
     PlacementResultTier,
 } from './placementTestData';
-import { SITE_PHONE } from '@/lib/constants';
+import { SITE_PHONE, AUTHOR_INFO } from '@/lib/constants';
 
 export default function PlacementTestClient() {
+    // Trạng thái thông tin thí sinh
+    const [isStarted, setIsStarted] = useState(false);
+    const [studentName, setStudentName] = useState('');
+    const [studentPhone, setStudentPhone] = useState('');
+    const [studentTarget, setStudentTarget] = useState('');
+    const [formError, setFormError] = useState('');
+
+    // Trạng thái làm bài
     const [currentIndex, setCurrentIndex] = useState(0);
     const [userAnswers, setUserAnswers] = useState<Record<number, 'A' | 'B' | 'C' | 'D'>>({});
     const [isSubmitted, setIsSubmitted] = useState(false);
+    const [isSubmitting, setIsSubmitting] = useState(false);
     const [showPinyin, setShowPinyin] = useState(true);
     const [showQuestionDrawer, setShowQuestionDrawer] = useState(false);
     const [isReviewing, setIsReviewing] = useState(false);
     const [showConfirmModal, setShowConfirmModal] = useState(false);
     const [timeSpent, setTimeSpent] = useState(0);
 
-    // Lead capture form state
-    const [leadName, setLeadName] = useState('');
-    const [leadPhone, setLeadPhone] = useState('');
-    const [leadNote, setLeadNote] = useState('');
-    const [isSubmittingLead, setIsSubmittingLead] = useState(false);
-    const [leadSubmitted, setLeadSubmitted] = useState(false);
-
     // Speech voice synthesis
     const [isSpeaking, setIsSpeaking] = useState(false);
 
     const timerRef = useRef<NodeJS.Timeout | null>(null);
 
-    // Timer đếm thời gian làm bài
+    // Timer đếm thời gian làm bài khi đã bắt đầu
     useEffect(() => {
-        if (!isSubmitted) {
+        if (isStarted && !isSubmitted) {
             timerRef.current = setInterval(() => {
                 setTimeSpent(prev => prev + 1);
             }, 1000);
@@ -45,12 +47,33 @@ export default function PlacementTestClient() {
         return () => {
             if (timerRef.current) clearInterval(timerRef.current);
         };
-    }, [isSubmitted]);
+    }, [isStarted, isSubmitted]);
 
     const formatTimer = (seconds: number) => {
         const m = Math.floor(seconds / 60);
         const s = seconds % 60;
         return `${m < 10 ? '0' : ''}${m}:${s < 10 ? '0' : ''}${s}`;
+    };
+
+    // Bắt đầu làm bài sau khi điền thông tin
+    const handleStartTest = (e: React.FormEvent) => {
+        e.preventDefault();
+        const trimmedName = studentName.trim();
+        const cleanPhone = studentPhone.replace(/[\s.-]/g, '');
+
+        if (!trimmedName || trimmedName.length < 2) {
+            setFormError('Vui lòng nhập họ và tên của bạn (tối thiểu 2 ký tự)');
+            return;
+        }
+
+        if (!cleanPhone || cleanPhone.length < 9) {
+            setFormError('Vui lòng nhập số điện thoại hoặc Zalo hợp lệ (tối thiểu 9 số) để nhận kết quả');
+            return;
+        }
+
+        setFormError('');
+        setIsStarted(true);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
     };
 
     // Phát âm câu hỏi tiếng Trung
@@ -101,25 +124,6 @@ export default function PlacementTestClient() {
         }
     };
 
-    // Nộp bài
-    const handleSubmitTest = () => {
-        setShowConfirmModal(false);
-        setIsSubmitted(true);
-        setIsReviewing(false);
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-    };
-
-    // Làm lại bài test
-    const handleRetakeTest = () => {
-        setUserAnswers({});
-        setCurrentIndex(0);
-        setIsSubmitted(false);
-        setIsReviewing(false);
-        setTimeSpent(0);
-        setLeadSubmitted(false);
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-    };
-
     // Tính điểm
     const calculateScore = () => {
         let correctCount = 0;
@@ -148,31 +152,62 @@ export default function PlacementTestClient() {
 
     const resultTier = getResultTier();
 
-    // Xử lý gửi thông tin nhận tư vấn lộ trình
-    const handleSubmitLead = async (e: React.FormEvent) => {
-        e.preventDefault();
-        if (!leadPhone.trim()) return;
+    // Nộp bài và tự động gửi dữ liệu về máy chủ
+    const handleSubmitTest = async () => {
+        setShowConfirmModal(false);
+        setIsSubmitting(true);
 
-        setIsSubmittingLead(true);
+        const answersPayload = PLACEMENT_QUESTIONS.map(q => ({
+            questionId: q.id,
+            questionPrompt: q.questionPrompt,
+            sentenceHanzi: q.sentenceHanzi || '',
+            studentAnswer: userAnswers[q.id] || 'Chưa chọn',
+            correctAnswer: q.correctOption,
+            isCorrect: userAnswers[q.id] === q.correctOption,
+            topic: q.grammarTopic,
+        }));
+
         try {
-            await fetch('/api/contact', {
+            await fetch('/api/placement-test/submit', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
-                    name: leadName || 'Học viên Test Đầu Vào',
-                    phone: leadPhone,
-                    message: `[KẾT QUẢ TEST ĐẦU VÀO]: ${correctCount}/20 câu. Trình độ xếp loại: ${resultTier.level} (${resultTier.levelName}). Ghi chú: ${leadNote}`,
-                    type: 'placement_test',
+                    studentName: studentName.trim(),
+                    studentPhone: studentPhone.trim(),
+                    targetNote: studentTarget.trim(),
+                    score: correctCount,
+                    totalQuestions,
+                    hsk1Score: hsk1Correct,
+                    hsk2Score: hsk2Correct,
+                    levelTier: resultTier.level,
+                    levelTitle: resultTier.title,
+                    timeSpentSeconds: timeSpent,
+                    answers: answersPayload,
                 }),
-            }).catch(() => null);
-
-            setLeadSubmitted(true);
-        } catch {
-            setLeadSubmitted(true);
+            }).catch(err => console.error('Lỗi khi gửi bài thi:', err));
         } finally {
-            setIsSubmittingLead(false);
+            setIsSubmitting(false);
+            setIsSubmitted(true);
+            setIsReviewing(false);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
         }
     };
+
+    // Làm lại bài test
+    const handleRetakeTest = () => {
+        setUserAnswers({});
+        setCurrentIndex(0);
+        setIsSubmitted(false);
+        setIsReviewing(false);
+        setTimeSpent(0);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    // Đường dẫn chat Zalo soạn sẵn
+    const zaloMessage = encodeURIComponent(
+        `Chào cô Hồng Yên, em tên là ${studentName || 'Học viên'} (${studentPhone}). Em vừa hoàn thành bài test đầu vào tiếng Trung tại website với kết quả: ${correctCount}/20 câu (Xếp lớp: ${resultTier.level}). Cô xem bài thi và tư vấn lộ trình học phù hợp giúp em với ạ!`
+    );
+    const zaloDirectLink = `${AUTHOR_INFO.zaloUrl}?text=${zaloMessage}`;
 
     return (
         <div className="min-h-screen py-4 sm:py-8 px-3 sm:px-6 max-w-4xl mx-auto">
@@ -195,22 +230,146 @@ export default function PlacementTestClient() {
                 </div>
 
                 <div className="flex items-center gap-2">
-                    <div className="px-2.5 py-1 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-700 text-xs font-black flex items-center gap-1">
-                        <span>⏱️</span>
-                        <span>{formatTimer(timeSpent)}</span>
-                    </div>
+                    {isStarted && (
+                        <div className="px-2.5 py-1 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-700 text-xs font-black flex items-center gap-1">
+                            <span>⏱️</span>
+                            <span>{formatTimer(timeSpent)}</span>
+                        </div>
+                    )}
                 </div>
             </div>
 
             {/* ========================================================
+                TRƯỜNG HỢP 0: CHƯA BẮT ĐẦU - FORM ĐIỀN HỌ TÊN THÍ SINH
+                ======================================================== */}
+            {!isStarted && (
+                <div className="max-w-xl mx-auto space-y-6 animate-fade-in">
+                    <div className="card rounded-[2rem] p-6 sm:p-9 bg-white/95 backdrop-blur-xl border border-white/80 shadow-xl space-y-5">
+                        <div className="text-center space-y-2">
+                            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-rose-100 text-rose-800">
+                                <span>📝</span> Đăng Ký Thí Sinh Dự Thi
+                            </div>
+                            <h1 className="text-xl sm:text-2xl font-black text-slate-900">
+                                Kiểm Tra Trình Độ Tiếng Trung Đầu Vào
+                            </h1>
+                            <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                                Vui lòng điền thông tin để hệ thống tạo hồ sơ thi, tự động ghi nhận điểm và chuyển bài làm tới giáo viên kiểm tra chi tiết.
+                            </p>
+                        </div>
+
+                        {/* Tóm tắt thông tin bài thi */}
+                        <div className="grid grid-cols-3 gap-2.5 p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 text-center">
+                            <div>
+                                <span className="text-[10px] uppercase font-bold text-slate-400 block">Số lượng</span>
+                                <span className="text-sm sm:text-base font-black text-indigo-700">20 Câu</span>
+                            </div>
+                            <div className="border-x border-slate-200">
+                                <span className="text-[10px] uppercase font-bold text-slate-400 block">Độ khó</span>
+                                <span className="text-sm sm:text-base font-black text-emerald-700">HSK 1 - 2</span>
+                            </div>
+                            <div>
+                                <span className="text-[10px] uppercase font-bold text-slate-400 block">Thời gian</span>
+                                <span className="text-sm sm:text-base font-black text-amber-700">~10-15p</span>
+                            </div>
+                        </div>
+
+                        {/* Form điền thông tin */}
+                        <form onSubmit={handleStartTest} className="space-y-4 pt-1">
+                            {formError && (
+                                <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold animate-shake">
+                                    ⚠️ {formError}
+                                </div>
+                            )}
+
+                            <div className="space-y-1.5">
+                                <label className="text-xs font-bold text-slate-700 block">
+                                    Họ và tên thí sinh <span className="text-rose-500">(*)</span>
+                                </label>
+                                <input
+                                    type="text"
+                                    required
+                                    value={studentName}
+                                    onChange={e => setStudentName(e.target.value)}
+                                    placeholder="Ví dụ: Nguyễn Văn An"
+                                    className="w-full px-4 py-3 rounded-xl border border-slate-200 bg-white text-slate-900 text-sm placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-rose-500 transition"
+                                />
+                            </div>
+
+                            <div className="space-y-1.5">
+                                <label className="text-xs font-bold text-slate-700 block">
+                                    Số điện thoại / Zalo <span className="text-rose-500">(*)</span>
+                                </label>
+                                <input
+                                    type="tel"
+                                    required
+                                    value={studentPhone}
+                                    onChange={e => setStudentPhone(e.target.value)}
+                                    placeholder="Ví dụ: 0912 345 678"
+                                    className="w-full px-4 py-3 rounded-xl border border-slate-200 bg-white text-slate-900 text-sm placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-rose-500 transition"
+                                />
+                                <span className="text-[11px] text-slate-400 block">
+                                    Giáo viên sẽ gửi kết quả bài làm chi tiết qua Zalo/SĐT này cho bạn.
+                                </span>
+                            </div>
+
+                            <div className="space-y-1.5">
+                                <label className="text-xs font-bold text-slate-700 block">
+                                    Mục tiêu học tiếng Trung của bạn (Tùy chọn)
+                                </label>
+                                <input
+                                    type="text"
+                                    value={studentTarget}
+                                    onChange={e => setStudentTarget(e.target.value)}
+                                    placeholder="Ví dụ: Học giao tiếp đi làm công xưởng, luyện thi HSK 2 lấy bằng..."
+                                    className="w-full px-4 py-3 rounded-xl border border-slate-200 bg-white text-slate-900 text-sm placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-rose-500 transition"
+                                />
+                                <div className="flex flex-wrap gap-1.5 pt-1">
+                                    {[
+                                        'Người mới bắt đầu',
+                                        'Giao tiếp công xưởng',
+                                        'Luyện thi HSK 2',
+                                        'Phát âm Pinyin chuẩn',
+                                    ].map(chip => (
+                                        <button
+                                            key={chip}
+                                            type="button"
+                                            onClick={() => setStudentTarget(chip)}
+                                            className="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 text-slate-600 transition cursor-pointer"
+                                        >
+                                            + {chip}
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+
+                            <button
+                                type="submit"
+                                className="w-full py-3.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm sm:text-base shadow-lg shadow-rose-600/25 transition cursor-pointer hover:scale-[1.01] active:scale-[0.99] flex items-center justify-center gap-2"
+                            >
+                                <span>🚀</span> Bắt Đầu Làm Bài Test Ngay
+                            </button>
+                        </form>
+
+                        <div className="pt-2 text-center text-xs text-slate-400 border-t border-slate-100">
+                            Cần hỗ trợ trực tiếp? Hotline / Zalo: <a href={`tel:${SITE_PHONE}`} className="text-rose-600 font-bold underline">{SITE_PHONE}</a>
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {/* ========================================================
                 TRƯỜNG HỢP 1: ĐÃ NỘP BÀI VÀ ĐANG XEM TRANG BÁO CÁO KẾT QUẢ
                 ======================================================== */}
-            {isSubmitted && !isReviewing && (
+            {isStarted && isSubmitted && !isReviewing && (
                 <div className="space-y-6 animate-fade-in">
                     {/* Hero Card Tổng Kết Điểm & Phân Hạng Trình Độ */}
                     <div className="card rounded-[1.75rem] sm:rounded-[2.5rem] p-5 sm:p-10 bg-white/95 backdrop-blur-xl border border-white/80 shadow-xl text-center space-y-4">
-                        <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-indigo-100 text-indigo-800">
-                            <span>🏆</span> Báo Cáo Đánh Giá Trình Độ Đầu Vào
+                        <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-emerald-100 text-emerald-800">
+                            <span>✓</span> Đã Gửi Bài Thành Công Tới Giáo Viên
+                        </div>
+
+                        <div className="text-slate-800 text-sm sm:text-base font-bold">
+                            Thí sinh: <span className="text-rose-600 font-black">{studentName}</span> ({studentPhone})
                         </div>
 
                         <div className="py-2">
@@ -276,88 +435,31 @@ export default function PlacementTestClient() {
                             </div>
                         </div>
 
-                        {/* Khóa học gợi ý tối ưu nhất */}
-                        <div className="p-4 sm:p-6 rounded-2xl bg-gradient-to-r from-rose-50 to-indigo-50 border-2 border-rose-200 max-w-2xl mx-auto text-left flex flex-col sm:flex-row items-center justify-between gap-4">
-                            <div className="space-y-1">
-                                <span className="px-2 py-0.5 rounded-full text-[10px] font-black uppercase bg-rose-500 text-white shadow-2xs">
-                                    {resultTier.recommendedCourse.badge}
-                                </span>
-                                <h4 className="text-base sm:text-lg font-black text-slate-900">
-                                    {resultTier.recommendedCourse.title}
-                                </h4>
-                                <p className="text-xs text-slate-600 leading-snug">
-                                    {resultTier.recommendedCourse.description}
-                                </p>
-                            </div>
-                            <Link
-                                href={resultTier.recommendedCourse.href}
-                                className="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold shadow-md hover:scale-105 active:scale-95 transition whitespace-nowrap shrink-0"
-                            >
-                                Xem Chi Tiết Khóa →
-                            </Link>
-                        </div>
-
-                        {/* Biểu mẫu đăng ký tư vấn xếp lớp theo kết quả test */}
-                        <div className="p-5 sm:p-8 rounded-2xl bg-slate-900 text-white max-w-2xl mx-auto text-left space-y-4">
+                        {/* Nút hành động chính: Zalo 1 chạm gửi kết quả cho Giáo viên */}
+                        <div className="p-4 sm:p-6 rounded-2xl bg-gradient-to-r from-blue-50 to-indigo-50 border-2 border-blue-200 max-w-2xl mx-auto text-center space-y-3">
                             <div>
-                                <span className="text-xs font-bold text-amber-400 uppercase tracking-wider">
-                                    Nhận Tư Vấn Xếp Lớp Cá Nhân Hóa
+                                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-blue-600 text-white shadow-2xs">
+                                    Nhận Tư Vấn Xếp Lớp Ngay
                                 </span>
-                                <h3 className="text-lg sm:text-xl font-black mt-0.5">
-                                    Giữ Kết Quả & Nhận Lộ Trình Học Miễn Phí
-                                </h3>
-                                <p className="text-xs text-slate-300 mt-1">
-                                    Giáo viên chuyên môn sẽ phân tích bài làm {correctCount}/20 câu của bạn và gọi điện tư vấn xếp lịch học, giáo trình phù hợp nhất.
+                                <h4 className="text-base sm:text-lg font-black text-slate-900 mt-1">
+                                    Gửi Kết Quả Cho Giáo Viên Qua Zalo
+                                </h4>
+                                <p className="text-xs text-slate-600">
+                                    Giáo viên chuyên môn sẽ mở bài làm {correctCount}/20 câu của bạn và phân tích trực tiếp, tư vấn giáo trình phù hợp.
                                 </p>
                             </div>
-
-                            {leadSubmitted ? (
-                                <div className="p-4 rounded-xl bg-emerald-500/20 border border-emerald-400 text-emerald-300 text-xs sm:text-sm text-center font-bold animate-fade-in">
-                                    🎉 Cảm ơn bạn! Trung tâm đã nhận được kết quả bài test {correctCount}/20 câu. Giáo viên sẽ liên hệ hỗ trợ bạn trong thời gian sớm nhất!
-                                </div>
-                            ) : (
-                                <form onSubmit={handleSubmitLead} className="space-y-3">
-                                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                        <input
-                                            type="text"
-                                            value={leadName}
-                                            onChange={e => setLeadName(e.target.value)}
-                                            placeholder="Họ và tên của bạn..."
-                                            className="px-3.5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-xs sm:text-sm placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-rose-400"
-                                        />
-                                        <input
-                                            type="tel"
-                                            required
-                                            value={leadPhone}
-                                            onChange={e => setLeadPhone(e.target.value)}
-                                            placeholder="Số điện thoại / Zalo (*)"
-                                            className="px-3.5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-xs sm:text-sm placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-rose-400"
-                                        />
-                                    </div>
-                                    <input
-                                        type="text"
-                                        value={leadNote}
-                                        onChange={e => setLeadNote(e.target.value)}
-                                        placeholder="Mục tiêu của bạn (VD: Muốn học giao tiếp cấp tốc, thi HSK 2 lấy bằng...)"
-                                        className="w-full px-3.5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-white text-xs sm:text-sm placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-rose-400"
-                                    />
-                                    <button
-                                        type="submit"
-                                        disabled={isSubmittingLead}
-                                        className="w-full py-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs sm:text-sm font-bold shadow-md cursor-pointer transition active:scale-98 disabled:opacity-50"
-                                    >
-                                        {isSubmittingLead ? 'Đang gửi...' : 'Gửi Kết Quả Nhận Tư Vấn Xếp Lớp'}
-                                    </button>
-                                </form>
-                            )}
-
-                            <div className="text-center pt-1 text-xs text-slate-400">
-                                Hoặc gọi ngay Hotline: <a href={`tel:${SITE_PHONE}`} className="text-amber-300 font-bold underline">{SITE_PHONE}</a> (Tư vấn 08:00 - 21:00)
-                            </div>
+                            <a
+                                href={zaloDirectLink}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-xl bg-[#0068FF] hover:bg-[#0054cc] text-white font-bold text-sm shadow-md hover:scale-105 active:scale-95 transition"
+                            >
+                                <span>💬</span> Nhắn Zalo Nhận Nhận Xét Chi Tiết
+                            </a>
                         </div>
 
                         {/* Nút hành động phụ */}
-                        <div className="flex flex-wrap items-center justify-center gap-3 pt-4">
+                        <div className="flex flex-wrap items-center justify-center gap-3 pt-3">
                             <button
                                 type="button"
                                 onClick={() => {
@@ -384,20 +486,18 @@ export default function PlacementTestClient() {
             {/* ========================================================
                 TRƯỜNG HỢP 2: ĐANG LÀM BÀI TEST HOẶC ĐANG Ở CHẾ ĐỘ XEM LẠI LỜI GIẢI
                 ======================================================== */}
-            {(!isSubmitted || isReviewing) && (
+            {isStarted && (!isSubmitted || isReviewing) && (
                 <div className="space-y-4">
-                    {/* Thanh tiến độ 20 câu & Cấp độ độ khó */}
+                    {/* Thanh tiến độ 20 câu & Cấp độ độ khó & Tên thí sinh */}
                     <div className="card p-3 sm:p-4 rounded-2xl bg-white/95 backdrop-blur-md border border-white/80 shadow-sm space-y-2.5">
                         <div className="flex items-center justify-between gap-2">
                             <div className="flex items-center gap-2">
                                 <span className={`px-2.5 py-0.5 rounded-full text-[11px] sm:text-xs font-black border ${currentQuestion.levelBadgeColor}`}>
                                     {currentQuestion.levelLabel}
                                 </span>
-                                {isReviewing && (
-                                    <span className="text-[11px] sm:text-xs text-slate-500 font-bold hidden sm:inline">
-                                        Chủ đề: {currentQuestion.grammarTopic}
-                                    </span>
-                                )}
+                                <span className="text-[11px] sm:text-xs text-slate-600 font-bold hidden sm:inline">
+                                    👤 Thí sinh: <strong className="text-slate-900">{studentName}</strong>
+                                </span>
                             </div>
 
                             <div className="flex items-center gap-1.5 sm:gap-2">
@@ -646,12 +746,15 @@ export default function PlacementTestClient() {
                             Xác Nhận Nộp Bài Đánh Giá?
                         </h3>
                         <p className="text-xs sm:text-sm text-slate-600">
-                            Bạn đã hoàn thành <strong>{answeredCount} / {totalQuestions}</strong> câu hỏi.
+                            Thí sinh <strong>{studentName}</strong> đã hoàn thành <strong>{answeredCount} / {totalQuestions}</strong> câu hỏi.
                             {answeredCount < totalQuestions && (
                                 <span className="text-amber-600 font-bold block mt-1">
                                     ⚠️ Vẫn còn {totalQuestions - answeredCount} câu chưa chọn đáp án!
                                 </span>
                             )}
+                        </p>
+                        <p className="text-[11px] text-slate-400">
+                            Khi nộp bài, hệ thống sẽ tự động gửi kết quả đến Giáo viên để lưu trữ hồ sơ học tập.
                         </p>
                         <div className="flex items-center justify-center gap-3 pt-2">
                             <button
@@ -663,10 +766,11 @@ export default function PlacementTestClient() {
                             </button>
                             <button
                                 type="button"
+                                disabled={isSubmitting}
                                 onClick={handleSubmitTest}
-                                className="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold shadow-md transition cursor-pointer"
+                                className="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold shadow-md transition cursor-pointer disabled:opacity-50"
                             >
-                                Đồng ý nộp bài
+                                {isSubmitting ? 'Đang nộp...' : 'Đồng ý nộp bài'}
                             </button>
                         </div>
                     </div>

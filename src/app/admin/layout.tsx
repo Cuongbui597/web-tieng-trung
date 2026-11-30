@@ -6,6 +6,7 @@ export default function AdminLayout({
     children: React.ReactNode;
 }) {
     const navItems = [
+        { name: '📋 Bài test học viên', href: '/admin/bai-test' },
         { name: '📝 Danh sách bài viết', href: '/admin/articles' },
         { name: '➕ Viết bài mới', href: '/admin/articles/create' },
     ];

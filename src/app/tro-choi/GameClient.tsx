@@ -228,60 +228,68 @@ function fisherYatesShuffle<T>(array: T[]): T[] {
     return copy;
 }
 
-// Hàm sinh 4 đáp án trắc nghiệm siêu tốc (< 0.2ms), không quét qua 800 từ
-function generateWordChoices(targetWord: WordItem, pool: WordItem[]): ChoiceOption[] {
+// Hàm sinh 4 đáp án trắc nghiệm với vị trí đáp án đúng được định sẵn (cân bằng A-B-C-D)
+// và 3 đáp án gây nhiễu được bốc ngẫu nhiên từ kho tổng ALL_VOCAB_DATABASE
+function generateWordChoices(
+    targetWord: WordItem,
+    targetSlot: number = 0,
+    distractorPool: WordItem[] = ALL_VOCAB_DATABASE
+): ChoiceOption[] {
     const correctText = targetWord.meanings[0];
     const targetClean = cleanInput(correctText);
+    const targetAllCleans = new Set(targetWord.meanings.map(m => cleanInput(m)));
 
     const chosenMeanings = new Set<string>([targetClean]);
     const distractors: string[] = [];
 
-    // 1. Ưu tiên bốc từ chính pool bài học hiện tại (xáo trộn nhanh)
-    const localShuffled = fisherYatesShuffle(pool);
-    for (const w of localShuffled) {
-        if (w.id === targetWord.id || w.hanzi === targetWord.hanzi) continue;
-        const cleanM = cleanInput(w.meanings[0]);
-        if (!chosenMeanings.has(cleanM)) {
-            chosenMeanings.add(cleanM);
-            distractors.push(w.meanings[0]);
-            if (distractors.length >= 3) break;
-        }
-    }
+    // Bốc ngẫu nhiên 3 đáp án gây nhiễu từ kho distractorPool phong phú (900+ từ)
+    const total = distractorPool.length;
+    let attempts = 0;
+    const startOffset = Math.floor(Math.random() * total);
 
-    // 2. Nếu pool bài học ít hơn 3 từ gây nhiễu, bốc ngẫu nhiên trực tiếp theo index từ ALL_VOCAB_DATABASE
-    if (distractors.length < 3) {
-        const total = ALL_VOCAB_DATABASE.length;
-        let attempts = 0;
-        while (distractors.length < 3 && attempts < 40) {
-            attempts++;
-            const randIdx = Math.floor(Math.random() * total);
-            const candidate = ALL_VOCAB_DATABASE[randIdx];
-            if (candidate && candidate.id !== targetWord.id) {
-                const cleanM = cleanInput(candidate.meanings[0]);
-                if (!chosenMeanings.has(cleanM)) {
-                    chosenMeanings.add(cleanM);
-                    distractors.push(candidate.meanings[0]);
-                }
+    while (distractors.length < 3 && attempts < 120) {
+        attempts++;
+        const randIdx = (startOffset + Math.floor(Math.random() * total)) % total;
+        const candidate = distractorPool[randIdx];
+        if (candidate && candidate.id !== targetWord.id && candidate.hanzi !== targetWord.hanzi) {
+            const cleanM = cleanInput(candidate.meanings[0]);
+            // Không trùng với bất kỳ nghĩa nào của đáp án đúng và không trùng với các distractor đã chọn
+            if (!targetAllCleans.has(cleanM) && !chosenMeanings.has(cleanM)) {
+                chosenMeanings.add(cleanM);
+                distractors.push(candidate.meanings[0]);
             }
         }
     }
 
-    // 3. Dự phòng an toàn tuyệt đối
-    const defaultFallbacks = ['thời gian', 'chuẩn bị', 'bệnh viện', 'du lịch', 'giúp đỡ', 'cố gắng', 'thói quen', 'giải quyết'];
+    // Dự phòng an toàn tuyệt đối nếu distractorPool ít từ
+    const defaultFallbacks = ['thời gian', 'chuẩn bị', 'bệnh viện', 'du lịch', 'giúp đỡ', 'cố gắng', 'thói quen', 'giải quyết', 'ngân hàng', 'thoải mái', 'kiểm tra'];
     for (const fb of defaultFallbacks) {
         if (distractors.length >= 3) break;
-        if (!chosenMeanings.has(cleanInput(fb))) {
-            chosenMeanings.add(cleanInput(fb));
+        const cleanFb = cleanInput(fb);
+        if (!targetAllCleans.has(cleanFb) && !chosenMeanings.has(cleanFb)) {
+            chosenMeanings.add(cleanFb);
             distractors.push(fb);
         }
     }
 
-    const options: ChoiceOption[] = [
-        { id: `c_correct_${targetWord.id}`, text: correctText, isCorrect: true },
-        ...distractors.slice(0, 3).map((d, i) => ({ id: `c_dist_${i}_${targetWord.id}`, text: d, isCorrect: false })),
-    ];
+    // Gán vào 4 vị trí với targetSlot định sẵn (0: A, 1: B, 2: C, 3: D)
+    const normalizedSlot = Math.max(0, Math.min(3, Math.floor(targetSlot)));
+    const options: ChoiceOption[] = new Array(4);
+    options[normalizedSlot] = { id: `c_correct_${targetWord.id}`, text: correctText, isCorrect: true };
 
-    return fisherYatesShuffle(options);
+    let distractorIdx = 0;
+    for (let i = 0; i < 4; i++) {
+        if (i !== normalizedSlot) {
+            options[i] = {
+                id: `c_dist_${distractorIdx}_${targetWord.id}`,
+                text: distractors[distractorIdx] || defaultFallbacks[distractorIdx] || 'khác',
+                isCorrect: false
+            };
+            distractorIdx++;
+        }
+    }
+
+    return options;
 }
 
 // Bộ tạo âm thanh chuẩn Web Audio API (Offline, không cần MP3 ngoài)
@@ -672,6 +680,10 @@ export default function GameClient() {
 
     // Bộ nhớ theo dõi ID các từ vừa chơi ở các ván gần nhất để chống lặp từ
     const recentlyPlayedIdsRef = useRef<Set<string>>(new Set());
+    // Bộ đếm số lần chơi của từng từ (Spaced Frequency Queue) để xoay vòng 100% từ vựng
+    const wordPlayCountMapRef = useRef<Record<string, number>>({});
+    // Mảng phân bổ vị trí đáp án đúng cân bằng A, B, C, D (mỗi vị trí 4 lần trong 16 câu)
+    const correctPositionsRef = useRef<number[]>([]);
 
     const recordHistory = useCallback((item: {
         hanzi: string;
@@ -728,29 +740,38 @@ export default function GameClient() {
             pool = ALL_VOCAB_DATABASE.filter(w => w.category === activeCategory);
         }
 
-        // Cơ chế chống lặp từ thông minh: Ưu tiên bốc các từ CHƯA chơi trong các ván gần nhất
-        const unplayed = pool.filter(w => !recentlyPlayedIdsRef.current.has(w.id));
+        // Khởi tạo phân bổ vị trí đáp án đúng cân bằng A-B-C-D (mỗi chữ cái đúng 4 lần trong 16 câu)
+        correctPositionsRef.current = fisherYatesShuffle([0, 0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 3, 3]);
+
+        // THUẬT TOÁN XOAY VÒNG TẦN SUẤT (SPACED FREQUENCY QUEUE):
+        // Gom các từ theo số lần chơi tăng dần để các từ ít chơi nhất luôn được ưu tiên 100%
+        const playCounts = pool.map(w => wordPlayCountMapRef.current[w.id] || 0);
+        const minCount = playCounts.length > 0 ? Math.min(...playCounts) : 0;
+
+        const minTier = pool.filter(w => (wordPlayCountMapRef.current[w.id] || 0) === minCount);
+        const nextTier = pool.filter(w => (wordPlayCountMapRef.current[w.id] || 0) > minCount)
+            .sort((a, b) => (wordPlayCountMapRef.current[a.id] || 0) - (wordPlayCountMapRef.current[b.id] || 0));
 
         let selected16: WordItem[] = [];
-        if (unplayed.length >= TOTAL_ROUND_WORDS) {
-            // Còn đủ từ mới toanh: bốc 16 từ hoàn toàn mới không trùng lặp!
-            selected16 = fisherYatesShuffle(unplayed).slice(0, TOTAL_ROUND_WORDS);
+        if (minTier.length >= TOTAL_ROUND_WORDS) {
+            // Còn đủ từ ở bậc chơi ít nhất: Bốc ngẫu nhiên 16 từ bằng Fisher-Yates
+            selected16 = fisherYatesShuffle(minTier).slice(0, TOTAL_ROUND_WORDS);
         } else {
-            // Nếu từ chưa chơi ít hơn 16: lấy toàn bộ từ chưa chơi, sau đó bổ sung thêm từ cũ
-            const alreadyPlayed = pool.filter(w => recentlyPlayedIdsRef.current.has(w.id));
-            const neededMore = TOTAL_ROUND_WORDS - unplayed.length;
+            // Lấy toàn bộ từ bậc minTier, sau đó bổ sung thêm từ bậc tiếp theo
+            const neededMore = TOTAL_ROUND_WORDS - minTier.length;
             selected16 = [
-                ...fisherYatesShuffle(unplayed),
-                ...fisherYatesShuffle(alreadyPlayed).slice(0, neededMore),
+                ...fisherYatesShuffle(minTier),
+                ...fisherYatesShuffle(nextTier).slice(0, neededMore),
             ];
-            // Xáo trộn lại vị trí
+            // Xáo trộn vị trí tổng thể để các từ mới và cũ trộn lẫn tự nhiên
             selected16 = fisherYatesShuffle(selected16);
-            // Xóa bộ nhớ lịch sử để bắt đầu chu kỳ xoay vòng mới
-            recentlyPlayedIdsRef.current.clear();
         }
 
-        // Ghi nhận 16 từ vừa bốc vào bộ nhớ đã chơi
-        selected16.forEach(w => recentlyPlayedIdsRef.current.add(w.id));
+        // Cập nhật số lần chơi cho 16 từ vừa bốc
+        selected16.forEach(w => {
+            wordPlayCountMapRef.current[w.id] = (wordPlayCountMapRef.current[w.id] || 0) + 1;
+            recentlyPlayedIdsRef.current.add(w.id);
+        });
 
         setRoundWords(selected16);
         setCurrentIndex(0);
@@ -771,7 +792,8 @@ export default function GameClient() {
         setChoiceResult(null);
         setIsAnswering(false);
         if (selected16[0]) {
-            setCurrentChoices(generateWordChoices(selected16[0], selected16));
+            const targetSlot = correctPositionsRef.current[0] ?? 0;
+            setCurrentChoices(generateWordChoices(selected16[0], targetSlot, ALL_VOCAB_DATABASE));
         }
         setGameState('playing');
 
@@ -829,7 +851,7 @@ export default function GameClient() {
         });
     }, []);
 
-    // Hiệu ứng phản hồi chữ Hán khi trả lời đúng (Siêu nhạy 120ms)
+    // Hiệu ứng phản hồi chữ Hán khi trả lời đúng (280ms mượt mà, cảm nhận rõ hiệu ứng tan biến)
     const triggerDissolve = (onComplete: () => void) => {
         setIsDissolving(true);
         triggerHaptic(15);
@@ -851,12 +873,12 @@ export default function GameClient() {
         }
         setParticles(newParticles);
 
-        // Chuyển sang câu tiếp theo ngay sau 120ms (phản xạ 1 chạm cực nhạy)
+        // Chuyển sang câu tiếp theo sau 280ms (vừa nhạy vừa mượt mà, mắt theo kịp hiệu ứng nổ tan)
         setTimeout(() => {
             setIsDissolving(false);
             setParticles([]);
             onComplete();
-        }, 120);
+        }, 280);
     };
 
     // Chuyển sang câu tiếp theo
@@ -888,7 +910,8 @@ export default function GameClient() {
             setChoiceResult(null);
             setIsAnswering(false);
             if (roundWords[nextIdx]) {
-                setCurrentChoices(generateWordChoices(roundWords[nextIdx], roundWords));
+                const targetSlot = correctPositionsRef.current[nextIdx] ?? (nextIdx % 4);
+                setCurrentChoices(generateWordChoices(roundWords[nextIdx], targetSlot, ALL_VOCAB_DATABASE));
                 if (autoVoice) {
                     setTimeout(() => speakChinese(roundWords[nextIdx].hanzi), 200);
                 }
@@ -945,9 +968,9 @@ export default function GameClient() {
         }
     };
 
-    // Bỏ qua từ hiện tại -> Hiện đáp án đúng và ghi nhận sai
+    // Bỏ qua từ hiện tại -> Hiện đáp án đúng và ghi nhận sai (dừng 1000ms để học viên đọc đáp án)
     const handleSkip = () => {
-        if (!currentWord || isDissolving || isRevealingWrong || gameState !== 'playing') return;
+        if (!currentWord || isDissolving || isRevealingWrong || isAnswering || gameState !== 'playing') return;
         triggerHaptic(30);
         sfx.playWrong();
         setStreak(0);
@@ -983,19 +1006,21 @@ export default function GameClient() {
             setChoiceResult(null);
             setIsAnswering(false);
 
+            if (timeLeftRef.current <= 0) return;
             const nextIdx = currentIndex + 1;
             if (nextIdx >= roundWords.length) {
                 endGame('completed');
             } else {
                 setCurrentIndex(nextIdx);
                 if (roundWords[nextIdx]) {
-                    setCurrentChoices(generateWordChoices(roundWords[nextIdx], roundWords));
+                    const targetSlot = correctPositionsRef.current[nextIdx] ?? (nextIdx % 4);
+                    setCurrentChoices(generateWordChoices(roundWords[nextIdx], targetSlot, ALL_VOCAB_DATABASE));
                     if (autoVoice) {
                         setTimeout(() => speakChinese(roundWords[nextIdx].hanzi), 100);
                     }
                 }
             }
-        }, 320);
+        }, 1000);
     };
 
     // Xử lý khi người chơi bấm chọn 1 trong 4 đáp án trắc nghiệm
@@ -1022,13 +1047,13 @@ export default function GameClient() {
                 moveToNextWord(true);
             });
         } else {
-            // Chọn sai! Rung lắc đỏ và làm nổi bật đáp án đúng trong 240ms để học viên ghi nhớ
+            // Chọn sai! Rung lắc đỏ và làm nổi bật đáp án đúng trong 1100ms để học viên quan sát rõ lỗi sai và ghi nhớ từ vựng
             setChoiceResult('wrong');
-            triggerHaptic(30);
+            triggerHaptic(35);
             sfx.playWrong();
             setStreak(0);
             setWrongShake(true);
-            setTimeout(() => setWrongShake(false), 240);
+            setTimeout(() => setWrongShake(false), 450);
 
             recordHistory({
                 hanzi: currentWord.hanzi,
@@ -1043,6 +1068,7 @@ export default function GameClient() {
             });
 
             setTimeout(() => {
+                if (timeLeftRef.current <= 0) return;
                 const nextIdx = currentIndex + 1;
                 if (nextIdx >= roundWords.length) {
                     endGame('completed');
@@ -1052,13 +1078,14 @@ export default function GameClient() {
                     setChoiceResult(null);
                     setIsAnswering(false);
                     if (roundWords[nextIdx]) {
-                        setCurrentChoices(generateWordChoices(roundWords[nextIdx], roundWords));
+                        const targetSlot = correctPositionsRef.current[nextIdx] ?? (nextIdx % 4);
+                        setCurrentChoices(generateWordChoices(roundWords[nextIdx], targetSlot, ALL_VOCAB_DATABASE));
                         if (autoVoice) {
                             setTimeout(() => speakChinese(roundWords[nextIdx].hanzi), 100);
                         }
                     }
                 }
-            }, 250);
+            }, 1100);
         }
     };
 
@@ -1312,9 +1339,18 @@ export default function GameClient() {
                         <div className={`card bg-white/80 backdrop-blur-xl border border-white/80 shadow-md p-2.5 sm:p-4 my-1.5 sm:my-2 rounded-2xl transition-all ${
                             wrongShake ? 'animate-[shake_0.5s_ease-in-out]' : ''
                         }`}>
-                            <div className="text-[11px] font-bold text-[var(--muted)] uppercase tracking-wider text-center mb-2">
-                                Chọn 1 trong 4 nghĩa tiếng Việt chính xác:
-                            </div>
+                            {choiceResult === 'wrong' ? (
+                                <div className="mb-2 py-1.5 px-3 bg-rose-50 border border-rose-200 rounded-xl text-center flex items-center justify-center gap-1.5 shadow-xs animate-fade-in">
+                                    <span className="text-rose-600 font-extrabold text-xs sm:text-sm">❌ Sai rồi! Đáp án đúng là:</span>
+                                    <span className="text-emerald-700 font-black text-xs sm:text-sm underline decoration-emerald-500 underline-offset-2">
+                                        &quot;{currentChoices.find(c => c.isCorrect)?.text}&quot;
+                                    </span>
+                                </div>
+                            ) : (
+                                <div className="text-[11px] font-bold text-[var(--muted)] uppercase tracking-wider text-center mb-2">
+                                    Chọn 1 trong 4 nghĩa tiếng Việt chính xác:
+                                </div>
+                            )}
                             <div className="grid grid-cols-2 gap-2 sm:gap-2.5">
                                 {currentChoices.map((choice, idx) => {
                                     const letters = ['A', 'B', 'C', 'D'];
@@ -1357,6 +1393,9 @@ export default function GameClient() {
                                             )}
                                             {isSelected && choiceResult === 'wrong' && (
                                                 <span className="text-base sm:text-lg font-bold shrink-0">✕</span>
+                                            )}
+                                            {showCorrectHighlight && (
+                                                <span className="text-[10px] sm:text-xs font-bold bg-white text-emerald-700 px-1.5 py-0.5 rounded shadow-xs shrink-0 whitespace-nowrap">✓ Đúng</span>
                                             )}
                                         </button>
                                     );

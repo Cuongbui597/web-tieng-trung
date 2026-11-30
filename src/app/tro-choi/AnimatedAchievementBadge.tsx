@@ -29,7 +29,7 @@ export function getPilotTier(rescuedSeconds: number): PilotTier {
             rankCode: 'SSS+',
             title: 'CƠ TRƯỞNG HUYỀN THOẠI',
             subtitle: 'Thống Lĩnh Bầu Trời 3000m',
-            description: 'Phản xạ thần thánh! Xuất sắc thống lĩnh bầu trời và làm chủ phi cơ hoàn hảo!',
+            description: 'Phản xạ thần thánh! Xuất sắc vượt qua thử thách HSK 5 tối thượng và làm chủ phi cơ hoàn hảo!',
             stars: 5,
             color: {
                 primary: '#fbbf24',
@@ -49,7 +49,7 @@ export function getPilotTier(rescuedSeconds: number): PilotTier {
             rankCode: 'SSS',
             title: 'ĐẠI BÀNG KHÔNG QUÂN',
             subtitle: 'Át Chủ Bài Không Chiến',
-            description: 'Phản xạ phi thường với từ vựng HSK 2 & 3, làm chủ độ cao ngoạn mục!',
+            description: 'Phản xạ phi thường! Chinh phục từ vựng HSK 4 & 5 nâng cao, làm chủ độ cao ngoạn mục!',
             stars: 4,
             color: {
                 primary: '#f59e0b',

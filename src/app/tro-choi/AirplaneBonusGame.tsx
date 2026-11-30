@@ -74,24 +74,71 @@ export default function AirplaneBonusGame({
     onQuit,
     soundEnabled = true,
 }: AirplaneBonusGameProps) {
-    // 1. Lọc kho từ vựng: CHỈ LẤY TỪ HSK 2 VÀ HSK 3 ĐỂ TĂNG ĐỘ KHÓ THEO YÊU CẦU CỦA NGƯỜI DÙNG
-    const hsk2And3Pool = useMemo(() => {
-        const filtered = allVocab.filter(w => w.category === 'hsk-2' || w.category === 'hsk-3');
-        if (filtered.length >= 10) return filtered;
-        // Dự phòng an toàn nếu pool rỗng
-        return allVocab;
-    }, [allVocab]);
+    // 1. Phân nhóm kho từ vựng theo chuẩn cấp bậc HSK để tăng dần độ khó
+    const hsk2Pool = useMemo(() => allVocab.filter(w => w.category === 'hsk-2'), [allVocab]);
+    const hsk3Pool = useMemo(() => allVocab.filter(w => w.category === 'hsk-3'), [allVocab]);
+    const hsk4Pool = useMemo(() => allVocab.filter(w => w.category === 'hsk-4'), [allVocab]);
+    const hsk5Pool = useMemo(() => allVocab.filter(w => w.category === 'hsk-5'), [allVocab]);
 
-    // Hàng đợi từ vựng xáo trộn ngẫu nhiên
-    const [shuffledQueue, setShuffledQueue] = useState<AirplaneWordItem[]>(() => {
-        return [...hsk2And3Pool].sort(() => Math.random() - 0.5);
-    });
+    // Bộ nhớ lịch sử từ vừa hỏi để không lặp lại trong cùng một lượt bay
+    const recentlyUsedWordIdsRef = useRef<Set<string>>(new Set());
 
-    const [currentIndex, setCurrentIndex] = useState(0);
+    // Hàm chọn ngẫu nhiên từ theo tầng độ khó thời gian sinh tồn:
+    // Tầng 1 (0s - 24s): 50% HSK 2 + 50% HSK 3
+    // Tầng 2 (25s - 49s): 70% HSK 4 + 30% HSK 3
+    // Tầng 3 (>= 50s): 75% HSK 5 + 25% HSK 4
+    const getRandomWord = useCallback((elapsedSec: number): AirplaneWordItem => {
+        let targetPool: AirplaneWordItem[] = [];
+        const r = Math.random();
+
+        if (elapsedSec >= 50) {
+            // TẦNG 3: Bầu trời bình lưu tối thượng
+            if (r < 0.75 && hsk5Pool.length > 0) {
+                targetPool = hsk5Pool;
+            } else if (hsk4Pool.length > 0) {
+                targetPool = hsk4Pool;
+            } else {
+                targetPool = hsk3Pool.length > 0 ? hsk3Pool : allVocab;
+            }
+        } else if (elapsedSec >= 25) {
+            // TẦNG 2: Vượt mây dày đặc
+            if (r < 0.70 && hsk4Pool.length > 0) {
+                targetPool = hsk4Pool;
+            } else if (hsk3Pool.length > 0) {
+                targetPool = hsk3Pool;
+            } else {
+                targetPool = hsk2Pool.length > 0 ? hsk2Pool : allVocab;
+            }
+        } else {
+            // TẦNG 1: Khởi động sinh tồn
+            if (r < 0.50 && hsk2Pool.length > 0) {
+                targetPool = hsk2Pool;
+            } else if (hsk3Pool.length > 0) {
+                targetPool = hsk3Pool;
+            } else {
+                targetPool = allVocab;
+            }
+        }
+
+        // Lọc các từ chưa hỏi trong lượt bay hiện tại
+        let unplayed = targetPool.filter(w => !recentlyUsedWordIdsRef.current.has(w.id));
+        if (unplayed.length === 0) {
+            recentlyUsedWordIdsRef.current.clear();
+            unplayed = targetPool;
+        }
+
+        const chosen = unplayed[Math.floor(Math.random() * unplayed.length)] || targetPool[0] || allVocab[0];
+        recentlyUsedWordIdsRef.current.add(chosen.id);
+        return chosen;
+    }, [hsk2Pool, hsk3Pool, hsk4Pool, hsk5Pool, allVocab]);
+
+    // Từ hiện tại đang hiển thị
+    const [currentWord, setCurrentWord] = useState<AirplaneWordItem | null>(null);
 
     // Đồng hồ đếm ngược: Khởi điểm đúng 20 giây
     const [timeLeft, setTimeLeft] = useState<number>(20);
     const [totalElapsed, setTotalElapsed] = useState<number>(0);
+    const totalElapsedRef = useRef<number>(0);
 
     // Điểm thưởng & thống kê
     const [bonusScore, setBonusScore] = useState<number>(0);
@@ -115,6 +162,13 @@ export default function AirplaneBonusGame({
         y: number;
     }>>([]);
 
+    // Banner thông báo tăng cấp độ khó (chuyển tầng)
+    const [tierAlert, setTierAlert] = useState<{
+        title: string;
+        subtitle: string;
+        icon: string;
+    } | null>(null);
+
     // 4 đáp án trắc nghiệm hiện tại
     const [choices, setChoices] = useState<ChoiceOption[]>([]);
     const [selectedChoiceIdx, setSelectedChoiceIdx] = useState<number | null>(null);
@@ -124,19 +178,31 @@ export default function AirplaneBonusGame({
     const [voiceOn, setVoiceOn] = useState<boolean>(true);
 
     const timerRef = useRef<NodeJS.Timeout | null>(null);
-    const currentWord = shuffledQueue[currentIndex] || null;
 
-    // Sinh 4 đáp án cho từ hiện tại
+    // Sinh 4 đáp án trắc nghiệm thông minh phù hợp với cấp bậc từ hỏi
     const makeChoices = useCallback((targetWord: AirplaneWordItem): ChoiceOption[] => {
         const correctText = targetWord.meanings[0];
-        const distractorsPool = hsk2And3Pool
-            .filter(w => w.id !== targetWord.id && w.meanings[0] !== correctText)
-            .sort(() => Math.random() - 0.5);
+        const cleanCorrect = correctText.toLowerCase().trim();
 
-        const chosenMeanings = new Set<string>([correctText.toLowerCase().trim()]);
+        // Nguồn gây nhiễu cùng hoặc lân cận cấp độ để giữ tính học thuật
+        let distractorSource: AirplaneWordItem[] = [];
+        if (targetWord.category === 'hsk-5') {
+            distractorSource = [...hsk5Pool, ...hsk4Pool];
+        } else if (targetWord.category === 'hsk-4') {
+            distractorSource = [...hsk4Pool, ...hsk3Pool];
+        } else {
+            distractorSource = [...hsk3Pool, ...hsk2Pool];
+        }
+        if (distractorSource.length < 5) distractorSource = allVocab;
+
+        const chosenMeanings = new Set<string>([cleanCorrect]);
         const distractors: string[] = [];
 
-        for (const item of distractorsPool) {
+        // Xáo trộn nhanh nguồn gây nhiễu
+        const shuffledSource = [...distractorSource].sort(() => Math.random() - 0.5);
+
+        for (const item of shuffledSource) {
+            if (item.id === targetWord.id || item.hanzi === targetWord.hanzi) continue;
             const m = item.meanings[0];
             const clean = m.toLowerCase().trim();
             if (!chosenMeanings.has(clean)) {
@@ -146,8 +212,11 @@ export default function AirplaneBonusGame({
             }
         }
 
-        // Dự phòng nếu không đủ 3 từ
-        const fallbacks = ['thời gian', 'chuẩn bị', 'bệnh viện', 'du lịch', 'giúp đỡ', 'cố gắng', 'thói quen', 'giải quyết'];
+        // Dự phòng an toàn nếu không đủ 3 từ
+        const fallbacks = [
+            'thời gian', 'chuẩn bị', 'bệnh viện', 'du lịch', 'giúp đỡ',
+            'cố gắng', 'thói quen', 'giải quyết', 'kinh nghiệm', 'tổng hợp', 'khái niệm'
+        ];
         for (const fb of fallbacks) {
             if (distractors.length >= 3) break;
             if (!chosenMeanings.has(fb)) {
@@ -162,24 +231,27 @@ export default function AirplaneBonusGame({
         ];
 
         return options.sort(() => Math.random() - 0.5);
-    }, [hsk2And3Pool]);
+    }, [hsk2Pool, hsk3Pool, hsk4Pool, hsk5Pool, allVocab]);
 
     // Khởi tạo câu hỏi đầu tiên
     useEffect(() => {
         airplaneSfx.enabled = soundEnabled;
         airplaneSfx.init();
-        if (currentWord) {
-            setChoices(makeChoices(currentWord));
-            if (voiceOn) {
-                setTimeout(() => speakChinese(currentWord.hanzi), 350);
-            }
+
+        const firstWord = getRandomWord(0);
+        setCurrentWord(firstWord);
+        setChoices(makeChoices(firstWord));
+
+        if (voiceOn) {
+            setTimeout(() => speakChinese(firstWord.hanzi), 350);
         }
+
         return () => {
             stopChineseSpeech();
         };
     }, []);
 
-    // Bộ đếm thời gian đếm ngược chính xác mỗi 1 giây
+    // Bộ đếm thời gian đếm ngược chính xác mỗi 1 giây & giám sát phân tầng độ khó
     useEffect(() => {
         if (isEnding) return;
 
@@ -199,7 +271,37 @@ export default function AirplaneBonusGame({
 
             // Tự động hạ nhẹ độ cao mỗi giây do trọng lực
             setAltitude(prev => Math.max(10, prev - 1.2));
-            setTotalElapsed(prev => prev + 1);
+
+            // Tăng số giây sống sót và kiểm tra mốc kích hoạt chuyển tầng HSK 4 & HSK 5
+            setTotalElapsed(prev => {
+                const nextSec = prev + 1;
+                totalElapsedRef.current = nextSec;
+
+                // MỐC 1: 25 giây -> KÍCH HOẠT HSK 4
+                if (nextSec === 25) {
+                    setTierAlert({
+                        title: '🌪️ ĐỘ KHÓ TĂNG CẤP: KÍCH HOẠT HSK 4!',
+                        subtitle: 'Đang vượt tầng mây dày đặc · Điểm thưởng +150đ/câu!',
+                        icon: '⚡',
+                    });
+                    airplaneSfx.playBoostRocket();
+                    triggerHaptic([30, 45, 60]);
+                    setTimeout(() => setTierAlert(null), 3500);
+                }
+                // MỐC 2: 50 giây -> KÍCH HOẠT HSK 5 TỐI THƯỢNG
+                else if (nextSec === 50) {
+                    setTierAlert({
+                        title: '👑 CẢNH BÁO TỐI THƯỢNG: KÍCH HOẠT HSK 5!',
+                        subtitle: 'Vượt tầng bình lưu 2600m+ · Điểm thưởng cực đại +200đ/câu!',
+                        icon: '🔥',
+                    });
+                    airplaneSfx.playBoostRocket();
+                    triggerHaptic([40, 50, 70]);
+                    setTimeout(() => setTierAlert(null), 3500);
+                }
+
+                return nextSec;
+            });
         }, 1000);
 
         return () => {
@@ -218,11 +320,11 @@ export default function AirplaneBonusGame({
                 bonusScore,
                 correctCount,
                 wrongCount,
-                totalRescuedSeconds: totalElapsed,
+                totalRescuedSeconds: totalElapsedRef.current,
                 maxAltitude: Math.round(maxAltitude),
             });
         }, 1600);
-    }, [bonusScore, correctCount, wrongCount, totalElapsed, maxAltitude, onComplete]);
+    }, [bonusScore, correctCount, wrongCount, maxAltitude, onComplete]);
 
     // Rung phản hồi haptic
     const triggerHaptic = (ms: number | number[] = 25) => {
@@ -242,33 +344,18 @@ export default function AirplaneBonusGame({
         }, 850);
     };
 
-    // Chuyển sang câu hỏi tiếp theo
+    // Chuyển sang câu hỏi tiếp theo (Bốc từ động theo tầng độ khó tương ứng với giây bay hiện tại)
     const nextQuestion = () => {
         setSelectedChoiceIdx(null);
         setChoiceResult(null);
         setIsAnswering(false);
 
-        let nextIdx = currentIndex + 1;
-        if (nextIdx >= shuffledQueue.length) {
-            // Nếu đã trả lời hết kho từ, xáo trộn lại một mẻ mới không dừng lại!
-            const newShuffled = [...hsk2And3Pool].sort(() => Math.random() - 0.5);
-            setShuffledQueue(newShuffled);
-            nextIdx = 0;
-            setCurrentIndex(0);
-            if (newShuffled[0]) {
-                setChoices(makeChoices(newShuffled[0]));
-                if (voiceOn) {
-                    setTimeout(() => speakChinese(newShuffled[0].hanzi), 150);
-                }
-            }
-        } else {
-            setCurrentIndex(nextIdx);
-            if (shuffledQueue[nextIdx]) {
-                setChoices(makeChoices(shuffledQueue[nextIdx]));
-                if (voiceOn) {
-                    setTimeout(() => speakChinese(shuffledQueue[nextIdx].hanzi), 150);
-                }
-            }
+        const nextWord = getRandomWord(totalElapsedRef.current);
+        setCurrentWord(nextWord);
+        setChoices(makeChoices(nextWord));
+
+        if (voiceOn) {
+            setTimeout(() => speakChinese(nextWord.hanzi), 120);
         }
     };
 
@@ -300,15 +387,17 @@ export default function AirplaneBonusGame({
             setPlaneAction('boosting');
             setTimeout(() => setPlaneAction('normal'), 650);
 
-            // 4. Cộng điểm tăng tốc (+150đ) + Combo
+            // 4. Cộng điểm tăng tốc theo độ khó câu hỏi (HSK 5: +200đ, HSK 4: +150đ, HSK 2-3: +100đ) + Combo
+            const basePoints = currentWord.category === 'hsk-5' ? 200 : currentWord.category === 'hsk-4' ? 150 : 100;
             const newStreak = streak + 1;
             setStreak(newStreak);
             const comboBonus = Math.min(100, newStreak * 25);
-            setBonusScore(prev => prev + 150 + comboBonus);
+            const earnedScore = basePoints + comboBonus;
+            setBonusScore(prev => prev + earnedScore);
             setCorrectCount(prev => prev + 1);
 
             // 5. Hiệu ứng chữ nổi +5s
-            triggerPopup('+5s! 🚀', '#10b981');
+            triggerPopup(`+5s! (+${earnedScore}đ) 🚀`, '#10b981');
 
             setTimeout(() => {
                 nextQuestion();
@@ -415,6 +504,21 @@ export default function AirplaneBonusGame({
                     </div>
                 </div>
 
+                {/* Banner thông báo tăng cấp độ khó khi chuyển tầng */}
+                {tierAlert && (
+                    <div className="absolute top-16 inset-x-3 sm:inset-x-auto sm:left-1/2 sm:-translate-x-1/2 max-w-md p-3 sm:p-4 rounded-2xl bg-gradient-to-r from-slate-900/95 via-indigo-950/95 to-slate-900/95 border-2 border-amber-400 shadow-[0_0_35px_rgba(245,158,11,0.6)] backdrop-blur-md flex items-center gap-3 z-40 animate-[bounce_0.6s_ease-out]">
+                        <span className="text-3xl sm:text-4xl">{tierAlert.icon}</span>
+                        <div className="flex-1 text-left">
+                            <div className="text-xs sm:text-sm font-black text-amber-300 tracking-wide uppercase">
+                                {tierAlert.title}
+                            </div>
+                            <div className="text-[11px] sm:text-xs text-gray-200 font-medium mt-0.5">
+                                {tierAlert.subtitle}
+                            </div>
+                        </div>
+                    </div>
+                )}
+
                 {/* Vùng bay của chiếc máy bay */}
                 <div className="relative flex-1 w-full flex items-center justify-center">
                     {/* Thanh đo độ cao (Altitude Meter) ở cạnh trái */}
@@ -512,10 +616,23 @@ export default function AirplaneBonusGame({
                     ))}
                 </div>
 
-                {/* Huy hiệu Cấp độ khó: HSK 2 & 3 */}
+                {/* Huy hiệu Cấp độ khó động theo thời gian bay */}
                 <div className="relative z-10 flex items-center justify-center gap-2 pb-2">
-                    <span className="px-3 py-1 rounded-full text-[11px] font-black uppercase tracking-wider bg-rose-500/20 text-rose-300 border border-rose-500/40">
-                        🔥 Tăng Tốc: Từ Vựng HSK 2 & 3 Ngẫu Nhiên
+                    <span className={`px-3 py-1 rounded-full text-[11px] font-black uppercase tracking-wider border shadow-md flex items-center gap-1.5 transition-all ${
+                        totalElapsed >= 50
+                            ? 'bg-gradient-to-r from-purple-600 via-pink-600 to-rose-600 text-white border-purple-300 shadow-purple-500/40 animate-pulse'
+                            : totalElapsed >= 25
+                            ? 'bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 text-slate-950 border-amber-300 shadow-amber-500/30 font-extrabold'
+                            : 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
+                    }`}>
+                        <span>{totalElapsed >= 50 ? '👑' : totalElapsed >= 25 ? '⚡' : '🌱'}</span>
+                        <span>
+                            {totalElapsed >= 50
+                                ? 'Tầng Bình Lưu: Thử Thách HSK 5 Tối Thượng (+200đ)'
+                                : totalElapsed >= 25
+                                ? 'Vượt Mây: Đang Chinh Phục HSK 4 (+150đ)'
+                                : 'Khởi Động: Từ Vựng HSK 2 & 3 (+100đ)'}
+                        </span>
                     </span>
                     {streak >= 2 && (
                         <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-amber-400 text-slate-950 animate-pulse">
@@ -546,7 +663,15 @@ export default function AirplaneBonusGame({
                         <div className="text-xs sm:text-sm font-semibold text-slate-400 mt-1 flex items-center justify-center gap-2">
                             <span>[{currentWord.pinyin}]</span>
                             <span>·</span>
-                            <span className="text-amber-400 font-bold uppercase">{currentWord.categoryLabel || 'HSK'}</span>
+                            <span className={`px-2 py-0.5 rounded-md text-[11px] font-black uppercase tracking-wider ${
+                                currentWord.category === 'hsk-5'
+                                    ? 'bg-purple-600/30 text-purple-300 border border-purple-500/50'
+                                    : currentWord.category === 'hsk-4'
+                                    ? 'bg-amber-500/30 text-amber-300 border border-amber-500/50'
+                                    : 'bg-sky-500/30 text-sky-300 border border-sky-500/50'
+                            }`}>
+                                {currentWord.categoryLabel || currentWord.category.toUpperCase()}
+                            </span>
                         </div>
                     </div>
                 )}
@@ -581,8 +706,9 @@ export default function AirplaneBonusGame({
 
                 {/* Chú thích luật chơi bên dưới */}
                 <div className="flex items-center justify-between text-[11px] text-slate-400 px-1 pt-1 border-t border-slate-800">
-                    <span className="text-emerald-400 font-bold">✓ Đúng: +5 giây ⏱️, bay cao hơn 🚀</span>
-                    <span className="text-rose-400 font-bold">✗ Sai: -2 giây ⚠️, giảm độ cao 💥</span>
+                    <span className="text-emerald-400 font-bold">✓ Đúng: +5s ⏱️ & tăng độ cao 🚀</span>
+                    <span className="text-amber-300 font-bold hidden sm:inline">⚡ Càng bay lâu điểm càng khủng (+100/+150/+200đ)</span>
+                    <span className="text-rose-400 font-bold">✗ Sai: -2s ⚠️, giảm độ cao 💥</span>
                 </div>
             </div>
 

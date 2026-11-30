@@ -34,7 +34,7 @@ export default function Footer() {
                             <li><Link href="/" className="text-[var(--muted)] hover:text-[var(--text)] transition text-sm">Trang chủ</Link></li>
                             <li><Link href="/khoa-hoc" className="text-[var(--muted)] hover:text-[var(--text)] transition text-sm">Các khóa học</Link></li>
                             <li><Link href="/hoc-phi" className="text-[var(--muted)] hover:text-[var(--text)] transition text-sm">Bảng học phí</Link></li>
-                            <li><Link href="/dang-ky" className="text-[var(--muted)] hover:text-[var(--text)] transition text-sm">Đăng ký học thử</Link></li>
+                            <li><Link href="/kiem-tra-trinh-do" className="text-[var(--muted)] hover:text-[var(--text)] transition text-sm">📝 Test đầu vào HSK (20 câu)</Link></li>
                             <li><Link href="/bai-viet" className="text-[var(--muted)] hover:text-[var(--text)] transition text-sm">Góc học tập & Blog</Link></li>
                             <li><Link href="/gioi-thieu" className="text-[var(--muted)] hover:text-[var(--text)] transition text-sm">Về trung tâm</Link></li>
                         </ul>
@@ -94,8 +94,8 @@ export default function Footer() {
                                 TikTok Học Tiếng Trung
                             </a>
                         </div>
-                        <Link href="/dang-ky" className="text-sm font-semibold link-accent">
-                            Đăng ký nhận lộ trình học miễn phí →
+                        <Link href="/kiem-tra-trinh-do" className="text-sm font-semibold link-accent">
+                            📝 Test trình độ & nhận lộ trình miễn phí →
                         </Link>
                     </div>
                 </div>

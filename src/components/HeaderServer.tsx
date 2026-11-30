@@ -13,6 +13,7 @@ export default function HeaderServer() {
         { label: '🏭 Giao tiếp Công xưởng', href: '/khoa-hoc/cong-xuong' },
         { label: '🏢 Giao tiếp Công ty', href: '/khoa-hoc/cong-ty' },
         { label: '🎨 Tiếng Trung Trẻ em', href: '/tre-em' },
+        { label: '📝 Test Trình Độ Đầu Vào', href: '/kiem-tra-trinh-do' },
         { label: '🎮 Game Từ Vựng', href: '/tro-choi' },
     ];
 
@@ -134,8 +135,8 @@ export default function HeaderServer() {
                     </nav>
 
                     <div className="flex items-center gap-2 sm:gap-3">
-                        <Link href="/dang-ky" className="hidden sm:inline-flex btn btn-primary font-semibold shadow-sm hover:shadow transition-transform hover:-translate-y-0.5">
-                            Đăng Ký Học Thử
+                        <Link href="/kiem-tra-trinh-do" className="hidden sm:inline-flex btn btn-primary font-semibold shadow-sm hover:shadow transition-transform hover:-translate-y-0.5 animate-pulse">
+                            📝 Test Đầu Vào HSK
                         </Link>
 
                         <div className="hidden lg:block">

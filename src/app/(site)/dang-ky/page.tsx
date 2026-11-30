@@ -18,9 +18,17 @@ export default function DangKyPage() {
                     <h1 className="text-3xl sm:text-5xl font-bold text-[var(--text)] mb-4 tracking-tight">
                         Đăng Ký Khóa Học Tiếng Trung
                     </h1>
-                    <p className="text-base sm:text-lg text-[var(--muted)] max-w-2xl mx-auto leading-relaxed">
-                        Điền thông tin bên dưới để đăng ký khóa học hoặc nhận 1 buổi học thử miễn phí. Chuyên viên tư vấn sẽ liên hệ lại với bạn trong vòng 24 giờ.
+                    <p className="text-base sm:text-lg text-[var(--muted)] max-w-2xl mx-auto leading-relaxed mb-6">
+                        Điền thông tin bên dưới để đăng ký khóa học hoặc nhận tư vấn xếp lớp. Chuyên viên tư vấn sẽ liên hệ lại với bạn trong vòng 24 giờ.
                     </p>
+                    <div className="inline-block p-4 rounded-2xl bg-gradient-to-r from-indigo-50 to-rose-50 border border-indigo-200 shadow-sm max-w-xl mx-auto">
+                        <p className="text-xs sm:text-sm font-bold text-slate-800 mb-2">
+                            💡 Bạn chưa biết mình nên bắt đầu từ lớp HSK 1, 2 hay 3?
+                        </p>
+                        <Link href="/kiem-tra-trinh-do" className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-bold shadow-xs transition hover:scale-105 active:scale-95">
+                            <span>📝</span> Làm bài Test đầu vào 20 câu (Miễn phí) →
+                        </Link>
+                    </div>
                 </div>
 
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">

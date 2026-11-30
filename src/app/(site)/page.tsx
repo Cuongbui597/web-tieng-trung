@@ -121,8 +121,8 @@ export default async function Home() {
                                 <Link href="/khoa-hoc/hsk-1" className="btn btn-gradient shine-gradient px-8 py-3 text-lg shadow-xl hover:scale-105 transition-transform">
                                     Xem khóa học
                                 </Link>
-                                <Link href="/dang-ky" className="btn bg-white/30 backdrop-blur-xl text-gray-900 border-white/30 hover:bg-white/60 px-8 py-3 text-lg shadow-lg hover:scale-105 transition-transform">
-                                    Đăng ký miễn phí
+                                <Link href="/kiem-tra-trinh-do" className="btn bg-white/30 backdrop-blur-xl text-gray-900 border-white/30 hover:bg-white/60 px-8 py-3 text-lg shadow-lg hover:scale-105 transition-transform font-bold inline-flex items-center gap-2">
+                                    <span>📝</span> Test Đầu Vào (20 câu)
                                 </Link>
                             </div>
                         </div>
@@ -301,10 +301,10 @@ export default async function Home() {
                             <div className="p-10 md:p-14 bg-gradient-to-br from-white/10 to-white/5">
                                 <div className="max-w-2xl">
                                     <div className="text-5xl mb-4">汉语</div>
-                                    <h2 className="text-3xl md:text-4xl font-semibold text-[var(--text)] mb-4 tracking-tight">Bắt đầu học tiếng Trung ngay hôm nay!</h2>
-                                    <p className="text-[var(--muted)] mb-8">Tư vấn miễn phí lộ trình học phù hợp. Đăng ký thử học 1 buổi không mất phí.</p>
+                                    <h2 className="text-3xl md:text-4xl font-semibold text-[var(--text)] mb-4 tracking-tight">Bạn Đang Ở Trình Độ Tiếng Trung Nào?</h2>
+                                    <p className="text-[var(--muted)] mb-8">Làm bài test 20 câu trắc nghiệm (HSK 1 → 3) hoàn toàn miễn phí. Biết ngay kết quả và xếp lớp chuẩn xác.</p>
                                     <div className="flex gap-3 flex-wrap">
-                                        <Link href="/dang-ky" className="btn btn-primary">Đăng ký ngay</Link>
+                                        <Link href="/kiem-tra-trinh-do" className="btn btn-primary font-bold shadow-md hover:scale-105 transition">📝 Làm Bài Test Đầu Vào (Miễn Phí)</Link>
                                         <Link href="/lien-he" className="btn btn-secondary">Liên hệ tư vấn</Link>
                                     </div>
                                 </div>

@@ -9,6 +9,7 @@ import { ALL_LIVING_VOCAB } from './livingVocab';
 import { useVirtualKeyboard } from '@/hooks/useVirtualKeyboard';
 import { airplaneSfx } from './airplaneSfx';
 import AirplaneBonusGame from './AirplaneBonusGame';
+import AnimatedAchievementBadge from './AnimatedAchievementBadge';
 
 interface WordItem {
     id: string;
@@ -1755,47 +1756,13 @@ export default function GameClient() {
                             </div>
                         </div>
 
-                        {/* Thẻ vinh danh Cơ Chế Ẩn: Cứu Nguy Máy Bay (nếu người chơi vừa hoàn thành) */}
+                        {/* HUY HIỆU ĐỘNG TO LỚN 3D & CHỨNG NHẬN PHI CÔNG 5 CẤP BẬC */}
                         {airplaneStats && (
-                            <div className="p-4 sm:p-6 rounded-3xl bg-gradient-to-br from-amber-500/15 via-indigo-500/10 to-sky-500/15 border-2 border-amber-400/60 shadow-lg text-left max-w-lg mx-auto space-y-3 animate-fade-in">
-                                <div className="flex items-center justify-between pb-2 border-b border-amber-300/30 flex-wrap gap-2">
-                                    <div className="flex items-center gap-2">
-                                        <span className="text-2xl animate-bounce">✈️</span>
-                                        <span className="text-xs sm:text-sm font-black uppercase tracking-wider text-amber-700">
-                                            Cơ Chế Ẩn: Cứu Nguy Máy Bay
-                                        </span>
-                                    </div>
-                                    <span className="px-3 py-1 rounded-full text-[11px] font-black uppercase bg-amber-400 text-slate-950 shadow-xs">
-                                        {airplaneStats.totalRescuedSeconds >= 45
-                                            ? '👨‍✈️ Cơ Trưởng Huyền Thoại'
-                                            : airplaneStats.totalRescuedSeconds >= 25
-                                            ? '✈️ Phi Công Thần Tốc'
-                                            : airplaneStats.totalRescuedSeconds >= 12
-                                            ? '🛩️ Dũng Sĩ Bầu Trời'
-                                            : '🎖️ Học Viên Bay Tiềm Năng'}
-                                    </span>
-                                </div>
-
-                                <div className="grid grid-cols-3 gap-2 text-center text-xs">
-                                    <div className="p-2.5 bg-white/70 rounded-xl border border-amber-200">
-                                        <div className="text-[10px] text-gray-500 uppercase font-semibold">Thưởng tăng tốc</div>
-                                        <div className="text-base sm:text-lg font-black text-amber-600 mt-0.5">+{airplaneStats.bonusScore}</div>
-                                    </div>
-                                    <div className="p-2.5 bg-white/70 rounded-xl border border-amber-200">
-                                        <div className="text-[10px] text-gray-500 uppercase font-semibold">Đúng HSK 2 & 3</div>
-                                        <div className="text-base sm:text-lg font-black text-emerald-600 mt-0.5">{airplaneStats.correctCount} câu</div>
-                                    </div>
-                                    <div className="p-2.5 bg-white/70 rounded-xl border border-amber-200">
-                                        <div className="text-[10px] text-gray-500 uppercase font-semibold">Thời gian duy trì</div>
-                                        <div className="text-base sm:text-lg font-black text-indigo-600 mt-0.5">{airplaneStats.totalRescuedSeconds}s</div>
-                                    </div>
-                                </div>
-
-                                <div className="text-[11px] text-gray-600 flex items-center justify-between pt-1">
-                                    <span>Độ cao kỷ lục: <strong className="text-gray-900">{Math.round((airplaneStats.maxAltitude / 100) * 3000)}m</strong> ({airplaneStats.maxAltitude}%)</span>
-                                    <span>Sai: <strong className="text-rose-600">{airplaneStats.wrongCount}</strong></span>
-                                </div>
-                            </div>
+                            <AnimatedAchievementBadge
+                                airplaneStats={airplaneStats}
+                                baseScore={score - airplaneStats.bonusScore}
+                                totalScore={score}
+                            />
                         )}
 
                         {/* Đánh giá tỷ lệ chính xác */}

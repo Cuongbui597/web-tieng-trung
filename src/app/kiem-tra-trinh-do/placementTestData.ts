@@ -144,9 +144,7 @@ export const PLACEMENT_QUESTIONS: PlacementQuestion[] = [
         levelNumber: 1,
         levelLabel: 'HSK 1 - Dễ',
         levelBadgeColor: 'bg-emerald-100 text-emerald-800 border-emerald-300',
-        questionPrompt: 'Khi kết thúc cuộc gặp gỡ và chào tạm biệt ra về, người ta nói câu nào?',
-        sentenceHanzi: '再见！',
-        sentencePinyin: 'Zàijiàn!',
+        questionPrompt: 'Khi kết thúc cuộc gặp gỡ và chào tạm biệt ra về, người ta nói câu nào sau đây?',
         options: [
             { id: 'A', text: '再见！', pinyin: 'Zàijiàn!', subtext: 'Tạm biệt!' },
             { id: 'B', text: '你好！', pinyin: 'Nǐ hǎo!', subtext: 'Xin chào!' },
@@ -154,7 +152,7 @@ export const PLACEMENT_QUESTIONS: PlacementQuestion[] = [
             { id: 'D', text: '对不起！', pinyin: 'Duìbuqǐ!', subtext: 'Xin lỗi!' },
         ],
         correctOption: 'A',
-        explanation: '"再见" (Zàijiàn) có nghĩa là "Tạm biệt" (hẹn gặp lại).',
+        explanation: '"再见" (Zàijiàn) có nghĩa là "Tạm biệt" (hẹn gặp lại). Khi kết thúc cuộc gặp gỡ và chào tạm biệt ra về, người ta nói "再见！".',
         grammarTopic: 'Khẩu ngữ tạm biệt HSK 1',
     },
     {

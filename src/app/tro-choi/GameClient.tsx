@@ -7,6 +7,8 @@ import { ALL_HSK_EXTRA_VOCAB } from './hskVocab';
 import { FACTORY_EXTRA_VOCAB } from './factoryVocab';
 import { ALL_LIVING_VOCAB } from './livingVocab';
 import { useVirtualKeyboard } from '@/hooks/useVirtualKeyboard';
+import { airplaneSfx } from './airplaneSfx';
+import AirplaneBonusGame from './AirplaneBonusGame';
 
 interface WordItem {
     id: string;
@@ -580,8 +582,17 @@ export default function GameClient() {
     const [selectedCategory, setSelectedCategory] = useState<string>('buoi-1');
     const [selectedLesson, setSelectedLesson] = useState<string>('b1');
     const [showGarmentPicker, setShowGarmentPicker] = useState<boolean>(false);
-    const [gameState, setGameState] = useState<'idle' | 'playing' | 'gameover'>('idle');
+    const [gameState, setGameState] = useState<'idle' | 'playing' | 'secret_unlocked' | 'airplane_mode' | 'gameover'>('idle');
     const [endReason, setEndReason] = useState<'completed' | 'timeout'>('completed');
+
+    // Thống kê thưởng từ màn chơi Cứu Máy Bay Rơi
+    const [airplaneStats, setAirplaneStats] = useState<{
+        bonusScore: number;
+        correctCount: number;
+        wrongCount: number;
+        totalRescuedSeconds: number;
+        maxAltitude: number;
+    } | null>(null);
 
     // Bộ 16 từ cho mỗi lượt chơi (Tuần tự theo bài học hoặc ngẫu nhiên)
     const [roundWords, setRoundWords] = useState<WordItem[]>([]);
@@ -589,6 +600,7 @@ export default function GameClient() {
 
     // Đồng hồ đếm ngược đúng 1 phút (60 giây) cho cả lượt chơi
     const [totalTimeLeft, setTotalTimeLeft] = useState<number>(ROUND_TIME_LIMIT);
+    const timeLeftRef = useRef<number>(ROUND_TIME_LIMIT);
 
     const [score, setScore] = useState(0);
     const [streak, setStreak] = useState(0);
@@ -621,7 +633,7 @@ export default function GameClient() {
         isSkip?: boolean;
     } | null>(null);
 
-    // Lịch sử kết quả cho từng từ trong 16 từ
+    // Lịch sử kết quả cho từng từ trong 16 từ (kèm historyRef để truy xuất tức thời không lo stale state)
     const [history, setHistory] = useState<Array<{
         hanzi: string;
         pinyin: string;
@@ -633,6 +645,32 @@ export default function GameClient() {
             grammarNote?: string;
         };
     }>>([]);
+    const historyRef = useRef<Array<{
+        hanzi: string;
+        pinyin: string;
+        meaning: string;
+        correct: boolean;
+        example?: {
+            hanzi: string;
+            vietnamese: string;
+            grammarNote?: string;
+        };
+    }>>([]);
+
+    const recordHistory = useCallback((item: {
+        hanzi: string;
+        pinyin: string;
+        meaning: string;
+        correct: boolean;
+        example?: {
+            hanzi: string;
+            vietnamese: string;
+            grammarNote?: string;
+        };
+    }) => {
+        historyRef.current = [...historyRef.current, item];
+        setHistory(prev => [...prev, item]);
+    }, []);
 
     const timerRef = useRef<NodeJS.Timeout | null>(null);
 
@@ -681,6 +719,9 @@ export default function GameClient() {
         setRoundWords(selected16);
         setCurrentIndex(0);
         setTotalTimeLeft(ROUND_TIME_LIMIT);
+        timeLeftRef.current = ROUND_TIME_LIMIT;
+        historyRef.current = [];
+        setAirplaneStats(null);
         setScore(0);
         setStreak(0);
         setHistory([]);
@@ -703,16 +744,41 @@ export default function GameClient() {
         }
     };
 
-    // Kết thúc lượt chơi
+    // Kết thúc lượt chơi & Kiểm tra mở khóa CƠ CHẾ ẨN: CỨU MÁY BAY RƠI
     const endGame = useCallback((reason: 'completed' | 'timeout') => {
         if (timerRef.current) clearInterval(timerRef.current);
         setEndReason(reason);
-        setGameState('gameover');
 
-        if (reason === 'completed') {
-            sfx.playWin();
+        // Kiểm tra điều kiện bí mật:
+        // 1. Hoàn thành toàn bộ 16 từ (reason === 'completed')
+        // 2. Thời gian hoàn thành trong vòng 60 giây (timeSpent <= 60)
+        // 3. Tỷ lệ chính xác trên 80% (tối thiểu 13/16 từ đúng, tức >= 81.25%)
+        const currentHistory = historyRef.current;
+        const correctAnswers = currentHistory.filter(h => h.correct).length;
+        const timeSpent = ROUND_TIME_LIMIT - timeLeftRef.current;
+
+        const isSecretUnlocked = (
+            reason === 'completed' &&
+            timeSpent <= 60 &&
+            correctAnswers >= 13
+        );
+
+        if (isSecretUnlocked) {
+            // KÍCH HOẠT CƠ CHẾ ẨN!
+            airplaneSfx.playEmergencySiren();
+            if (typeof window !== 'undefined' && 'navigator' in window && navigator.vibrate) {
+                try {
+                    navigator.vibrate([100, 50, 100, 50, 200]);
+                } catch {}
+            }
+            setGameState('secret_unlocked');
         } else {
-            sfx.playTimeOver();
+            setGameState('gameover');
+            if (reason === 'completed') {
+                sfx.playWin();
+            } else {
+                sfx.playTimeOver();
+            }
         }
 
         setScore(currentScore => {
@@ -760,20 +826,17 @@ export default function GameClient() {
     const moveToNextWord = useCallback((wasCorrect: boolean) => {
         if (!currentWord) return;
 
-        setHistory(prev => [
-            ...prev,
-            {
-                hanzi: currentWord.hanzi,
-                pinyin: currentWord.pinyin,
-                meaning: currentWord.meanings[0],
-                correct: wasCorrect,
-                example: currentWord.exampleSentence ? {
-                    hanzi: currentWord.exampleSentence.hanzi,
-                    vietnamese: currentWord.exampleSentence.vietnamese,
-                    grammarNote: currentWord.exampleSentence.grammarNote,
-                } : undefined,
-            },
-        ]);
+        recordHistory({
+            hanzi: currentWord.hanzi,
+            pinyin: currentWord.pinyin,
+            meaning: currentWord.meanings[0],
+            correct: wasCorrect,
+            example: currentWord.exampleSentence ? {
+                hanzi: currentWord.exampleSentence.hanzi,
+                vietnamese: currentWord.exampleSentence.vietnamese,
+                grammarNote: currentWord.exampleSentence.grammarNote,
+            } : undefined,
+        });
 
         setFeedbackMessage(null);
         setShowHint(false);
@@ -794,7 +857,7 @@ export default function GameClient() {
                 }
             }
         }
-    }, [currentWord, currentIndex, roundWords, autoVoice, endGame]);
+    }, [currentWord, currentIndex, roundWords, autoVoice, endGame, recordHistory]);
 
     // Kiểm tra đáp án
     const checkAnswer = (text: string, isExplicitSubmit: boolean = false) => {
@@ -862,20 +925,17 @@ export default function GameClient() {
         });
 
         // Ghi nhận sai
-        setHistory(prev => [
-            ...prev,
-            {
-                hanzi: currentWord.hanzi,
-                pinyin: currentWord.pinyin,
-                meaning: currentWord.meanings[0],
-                correct: false,
-                example: currentWord.exampleSentence ? {
-                    hanzi: currentWord.exampleSentence.hanzi,
-                    vietnamese: currentWord.exampleSentence.vietnamese,
-                    grammarNote: currentWord.exampleSentence.grammarNote,
-                } : undefined,
-            },
-        ]);
+        recordHistory({
+            hanzi: currentWord.hanzi,
+            pinyin: currentWord.pinyin,
+            meaning: currentWord.meanings[0],
+            correct: false,
+            example: currentWord.exampleSentence ? {
+                hanzi: currentWord.exampleSentence.hanzi,
+                vietnamese: currentWord.exampleSentence.vietnamese,
+                grammarNote: currentWord.exampleSentence.grammarNote,
+            } : undefined,
+        });
 
         setTimeout(() => {
             setIsRevealingWrong(false);
@@ -933,20 +993,17 @@ export default function GameClient() {
             setWrongShake(true);
             setTimeout(() => setWrongShake(false), 500);
 
-            setHistory(prev => [
-                ...prev,
-                {
-                    hanzi: currentWord.hanzi,
-                    pinyin: currentWord.pinyin,
-                    meaning: currentWord.meanings[0],
-                    correct: false,
-                    example: currentWord.exampleSentence ? {
-                        hanzi: currentWord.exampleSentence.hanzi,
-                        vietnamese: currentWord.exampleSentence.vietnamese,
-                        grammarNote: currentWord.exampleSentence.grammarNote,
-                    } : undefined,
-                },
-            ]);
+            recordHistory({
+                hanzi: currentWord.hanzi,
+                pinyin: currentWord.pinyin,
+                meaning: currentWord.meanings[0],
+                correct: false,
+                example: currentWord.exampleSentence ? {
+                    hanzi: currentWord.exampleSentence.hanzi,
+                    vietnamese: currentWord.exampleSentence.vietnamese,
+                    grammarNote: currentWord.exampleSentence.grammarNote,
+                } : undefined,
+            });
 
             setTimeout(() => {
                 const nextIdx = currentIndex + 1;
@@ -977,12 +1034,14 @@ export default function GameClient() {
 
         timerRef.current = setInterval(() => {
             setTotalTimeLeft(prev => {
+                const nextVal = prev <= 1 ? 0 : prev - 1;
+                timeLeftRef.current = nextVal;
                 if (prev <= 1) {
                     clearInterval(timerRef.current!);
                     endGame('timeout');
                     return 0;
                 }
-                return prev - 1;
+                return nextVal;
             });
         }, 1000);
 
@@ -1356,6 +1415,101 @@ export default function GameClient() {
         );
     }
 
+    // ==================== MÀN HÌNH TĂNG TỐC: CỨU MÁY BAY RƠI (CHẾ ĐỘ ẨN) ====================
+    if (gameState === 'airplane_mode') {
+        return (
+            <AirplaneBonusGame
+                allVocab={ALL_VOCAB_DATABASE as unknown as WordItem[]}
+                soundEnabled={soundOn}
+                onComplete={(stats) => {
+                    setAirplaneStats(stats);
+                    setScore(currentScore => {
+                        const totalFinal = currentScore + stats.bonusScore;
+                        setBestScore(prevBest => {
+                            if (totalFinal > prevBest) {
+                                localStorage.setItem('hsk_game_highscore_16', totalFinal.toString());
+                                return totalFinal;
+                            }
+                            return prevBest;
+                        });
+                        return totalFinal;
+                    });
+                    setGameState('gameover');
+                }}
+                onQuit={() => {
+                    setGameState('gameover');
+                }}
+            />
+        );
+    }
+
+    // ==================== MÀN HÌNH THÔNG BÁO MỞ KHÓA CƠ CHẾ ẨN ====================
+    if (gameState === 'secret_unlocked') {
+        const accurateRate = Math.round((historyRef.current.filter(h => h.correct).length / TOTAL_ROUND_WORDS) * 100);
+        const elapsed = ROUND_TIME_LIMIT - timeLeftRef.current;
+
+        return (
+            <div className="fixed inset-0 z-[250] bg-slate-950/95 backdrop-blur-xl flex items-center justify-center p-4 select-none touch-manipulation">
+                <div className="max-w-md w-full bg-gradient-to-b from-slate-900 via-indigo-950 to-slate-900 border-2 border-amber-400 rounded-3xl p-6 sm:p-8 text-center text-white shadow-2xl shadow-amber-500/30 animate-[bounce_0.6s_ease-out]">
+                    <div className="relative inline-block mb-3">
+                        <span className="text-6xl animate-pulse">🚨</span>
+                        <span className="absolute -top-1 -right-2 text-3xl animate-bounce">✈️</span>
+                    </div>
+
+                    <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black uppercase bg-amber-400 text-slate-950 tracking-wider mb-3">
+                        ⚡ KÍCH HOẠT CƠ CHẾ ẨN
+                    </div>
+
+                    <h2 className="text-2xl sm:text-3xl font-black text-amber-300 uppercase tracking-tight mb-2">
+                        Cứu Nguy Máy Bay Rơi!
+                    </h2>
+
+                    <p className="text-xs sm:text-sm text-gray-300 mb-4 leading-relaxed">
+                        Phản xạ thần tốc! Bạn vừa đạt <strong className="text-emerald-400 font-bold">{accurateRate}% chính xác</strong> trong <strong className="text-amber-300 font-bold">{elapsed}s</strong>!
+                    </p>
+
+                    <div className="bg-white/5 border border-white/10 rounded-2xl p-4 text-left text-xs sm:text-sm space-y-2 mb-6">
+                        <div className="font-bold text-amber-400 flex items-center gap-1.5">
+                            <span>📋</span> Thử thách tăng tốc 20 giây:
+                        </div>
+                        <div className="text-gray-300 text-xs space-y-1.5 pl-1">
+                            <p>• Trắc nghiệm phản xạ từ vựng <strong className="text-amber-300">HSK 2 & HSK 3</strong> ngẫu nhiên.</p>
+                            <p className="text-emerald-400 font-semibold">• Đúng: <span className="text-white">+5 giây ⏱️</span>, máy bay vút bay cao 🚀</p>
+                            <p className="text-rose-400 font-semibold">• Sai: <span className="text-white">-2 giây ⚠️</span>, máy bay hạ độ cao 💥</p>
+                        </div>
+                    </div>
+
+                    <div className="flex flex-col gap-2.5">
+                        <button
+                            type="button"
+                            onClick={() => {
+                                if (typeof window !== 'undefined' && 'navigator' in window && navigator.vibrate) {
+                                    try { navigator.vibrate(20); } catch {}
+                                }
+                                setGameState('airplane_mode');
+                            }}
+                            className="w-full py-3.5 px-6 rounded-2xl font-black text-base bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 shadow-lg shadow-amber-500/30 hover:scale-105 active:scale-95 transition-all cursor-pointer touch-manipulation"
+                        >
+                            🚀 SẴN SÀNG GIẢI CỨU NGAY!
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => {
+                                if (typeof window !== 'undefined' && 'navigator' in window && navigator.vibrate) {
+                                    try { navigator.vibrate(10); } catch {}
+                                }
+                                setGameState('gameover');
+                            }}
+                            className="w-full py-2.5 px-4 rounded-xl text-xs font-semibold text-gray-400 hover:text-white transition cursor-pointer touch-manipulation"
+                        >
+                            Bỏ qua & Xem kết quả thường →
+                        </button>
+                    </div>
+                </div>
+            </div>
+        );
+    }
+
     const timeSpent = ROUND_TIME_LIMIT - totalTimeLeft;
     const correctCount = history.filter(h => h.correct).length;
 
@@ -1384,6 +1538,9 @@ export default function GameClient() {
                             <p className="text-xs sm:text-sm text-[var(--muted)] max-w-lg mx-auto">
                                 Đúng <strong>16 từ vựng không lặp lại</strong> trong vòng <strong>60 giây</strong>. Gõ nhanh tiếng Việt chuẩn để ghi điểm combo tối đa!
                             </p>
+                            <div className="mt-2.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-amber-500/10 border border-amber-300/40 text-amber-800">
+                                <span>🕵️‍♂️ Gợi ý ẩn:</span> Đạt trên 80% đúng trong 60s để kích hoạt Màn Tăng Tốc Cứu Máy Bay Rơi ✈️
+                            </div>
                         </div>
 
                         <div className="card rounded-[1.5rem] sm:rounded-[2.5rem] p-4 sm:p-12 bg-white/40 backdrop-blur-xl border border-white/40 shadow-2xl text-center">
@@ -1597,6 +1754,49 @@ export default function GameClient() {
                                 <div className="text-2xl sm:text-3xl font-extrabold text-amber-600 mt-1">{bestScore}</div>
                             </div>
                         </div>
+
+                        {/* Thẻ vinh danh Cơ Chế Ẩn: Cứu Nguy Máy Bay (nếu người chơi vừa hoàn thành) */}
+                        {airplaneStats && (
+                            <div className="p-4 sm:p-6 rounded-3xl bg-gradient-to-br from-amber-500/15 via-indigo-500/10 to-sky-500/15 border-2 border-amber-400/60 shadow-lg text-left max-w-lg mx-auto space-y-3 animate-fade-in">
+                                <div className="flex items-center justify-between pb-2 border-b border-amber-300/30 flex-wrap gap-2">
+                                    <div className="flex items-center gap-2">
+                                        <span className="text-2xl animate-bounce">✈️</span>
+                                        <span className="text-xs sm:text-sm font-black uppercase tracking-wider text-amber-700">
+                                            Cơ Chế Ẩn: Cứu Nguy Máy Bay
+                                        </span>
+                                    </div>
+                                    <span className="px-3 py-1 rounded-full text-[11px] font-black uppercase bg-amber-400 text-slate-950 shadow-xs">
+                                        {airplaneStats.totalRescuedSeconds >= 45
+                                            ? '👨‍✈️ Cơ Trưởng Huyền Thoại'
+                                            : airplaneStats.totalRescuedSeconds >= 25
+                                            ? '✈️ Phi Công Thần Tốc'
+                                            : airplaneStats.totalRescuedSeconds >= 12
+                                            ? '🛩️ Dũng Sĩ Bầu Trời'
+                                            : '🎖️ Học Viên Bay Tiềm Năng'}
+                                    </span>
+                                </div>
+
+                                <div className="grid grid-cols-3 gap-2 text-center text-xs">
+                                    <div className="p-2.5 bg-white/70 rounded-xl border border-amber-200">
+                                        <div className="text-[10px] text-gray-500 uppercase font-semibold">Thưởng tăng tốc</div>
+                                        <div className="text-base sm:text-lg font-black text-amber-600 mt-0.5">+{airplaneStats.bonusScore}</div>
+                                    </div>
+                                    <div className="p-2.5 bg-white/70 rounded-xl border border-amber-200">
+                                        <div className="text-[10px] text-gray-500 uppercase font-semibold">Đúng HSK 2 & 3</div>
+                                        <div className="text-base sm:text-lg font-black text-emerald-600 mt-0.5">{airplaneStats.correctCount} câu</div>
+                                    </div>
+                                    <div className="p-2.5 bg-white/70 rounded-xl border border-amber-200">
+                                        <div className="text-[10px] text-gray-500 uppercase font-semibold">Thời gian duy trì</div>
+                                        <div className="text-base sm:text-lg font-black text-indigo-600 mt-0.5">{airplaneStats.totalRescuedSeconds}s</div>
+                                    </div>
+                                </div>
+
+                                <div className="text-[11px] text-gray-600 flex items-center justify-between pt-1">
+                                    <span>Độ cao kỷ lục: <strong className="text-gray-900">{Math.round((airplaneStats.maxAltitude / 100) * 3000)}m</strong> ({airplaneStats.maxAltitude}%)</span>
+                                    <span>Sai: <strong className="text-rose-600">{airplaneStats.wrongCount}</strong></span>
+                                </div>
+                            </div>
+                        )}
 
                         {/* Đánh giá tỷ lệ chính xác */}
                         <div className="p-3 bg-white/50 rounded-2xl max-w-md mx-auto border border-white/60 text-xs sm:text-sm text-[var(--muted)]">

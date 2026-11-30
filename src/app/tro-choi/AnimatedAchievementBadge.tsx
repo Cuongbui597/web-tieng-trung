@@ -29,7 +29,7 @@ export function getPilotTier(rescuedSeconds: number): PilotTier {
             rankCode: 'SSS+',
             title: 'CƠ TRƯỞNG HUYỀN THOẠI',
             subtitle: 'Thống Lĩnh Bầu Trời 3000m',
-            description: 'Phản xạ thần thánh! Duy trì máy bay sống sót vượt mốc 60 giây nghẹt thở!',
+            description: 'Phản xạ thần thánh! Xuất sắc thống lĩnh bầu trời và làm chủ phi cơ hoàn hảo!',
             stars: 5,
             color: {
                 primary: '#fbbf24',
@@ -109,7 +109,7 @@ export function getPilotTier(rescuedSeconds: number): PilotTier {
             rankCode: 'A',
             title: 'HỌC VIÊN BAY KIÊN CƯỜNG',
             subtitle: 'Khởi Đầu Đầy Triển Vọng',
-            description: 'Đã nỗ lực hết mình trong 20s khẩn cấp, tiếp tục rèn phản xạ để bứt phá!',
+            description: 'Khởi đầu kiên cường và đầy triển vọng, rèn luyện phản xạ để tiếp tục bứt phá!',
             stars: 1,
             color: {
                 primary: '#cd7f32',
@@ -154,8 +154,8 @@ export default function AnimatedAchievementBadge({
         setExportNotice('Đang vẽ thẻ vinh danh HD...');
 
         try {
-            const width = 900;
-            const height = 1150;
+            const width = 850;
+            const height = 980;
             const canvas = document.createElement('canvas');
             canvas.width = width;
             canvas.height = height;
@@ -215,15 +215,15 @@ export default function AnimatedAchievementBadge({
 
             // 4. Vòng tròn hào quang & Huy hiệu ở giữa
             const centerX = width / 2;
-            const centerY = 360;
+            const centerY = 370;
 
             // Vòng hào quang tỏa sáng
-            const glowGrad = ctx.createRadialGradient(centerX, centerY, 40, centerX, centerY, 200);
+            const glowGrad = ctx.createRadialGradient(centerX, centerY, 40, centerX, centerY, 210);
             glowGrad.addColorStop(0, tier.color.glow);
             glowGrad.addColorStop(1, 'rgba(0,0,0,0)');
             ctx.fillStyle = glowGrad;
             ctx.beginPath();
-            ctx.arc(centerX, centerY, 200, 0, Math.PI * 2);
+            ctx.arc(centerX, centerY, 210, 0, Math.PI * 2);
             ctx.fill();
 
             // Đôi cánh đại bàng mở rộng
@@ -264,92 +264,58 @@ export default function AnimatedAchievementBadge({
             ctx.font = '64px sans-serif';
             ctx.fillText(tier.icon === '👑' ? '✈️' : tier.icon, centerX, centerY + 22);
 
-            // Dấu sao cấp bậc
+            // Dàn sao cấp bậc to lớn và rực rỡ
             let starsStr = '';
             for (let i = 0; i < tier.stars; i++) starsStr += '★ ';
             ctx.fillStyle = '#fbbf24';
-            ctx.font = 'bold 28px sans-serif';
-            ctx.fillText(starsStr.trim(), centerX, centerY + 135);
+            ctx.font = 'bold 34px sans-serif';
+            ctx.fillText(starsStr.trim(), centerX, centerY + 145);
 
             // 5. Cấp Bậc & Danh Hiệu Lớn
             ctx.fillStyle = tier.color.primary;
-            ctx.font = '900 48px "Segoe UI", sans-serif';
-            ctx.fillText(`HẠNG ${tier.rankCode} · ${tier.title}`, centerX, 550);
+            ctx.font = '900 46px "Segoe UI", sans-serif';
+            ctx.fillText(`HẠNG ${tier.rankCode} · ${tier.title}`, centerX, 580);
 
             ctx.fillStyle = '#e2e8f0';
             ctx.font = 'italic 22px "Segoe UI", sans-serif';
-            ctx.fillText(`"${tier.subtitle}"`, centerX, 590);
+            ctx.fillText(`"${tier.subtitle}"`, centerX, 622);
 
-            // 6. KHUNG NỔI BẬT: SỐ GIÂY SỐNG SÓT CỦA MÁY BAY
-            const boxY = 635;
-            const boxW = 680;
-            const boxH = 110;
-            const boxX = (width - boxW) / 2;
+            // 6. Lời khen vinh danh trong khung trang trọng
+            const descBoxY = 665;
+            const descBoxW = 660;
+            const descBoxH = 75;
+            const descBoxX = (width - descBoxW) / 2;
 
-            ctx.fillStyle = 'rgba(15, 23, 42, 0.9)';
-            ctx.fillRect(boxX, boxY, boxW, boxH);
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+            ctx.fillRect(descBoxX, descBoxY, descBoxW, descBoxH);
             ctx.strokeStyle = tier.color.primary;
-            ctx.lineWidth = 3;
-            ctx.strokeRect(boxX, boxY, boxW, boxH);
+            ctx.lineWidth = 2;
+            ctx.strokeRect(descBoxX, descBoxY, descBoxW, descBoxH);
 
-            ctx.fillStyle = '#38bdf8';
+            ctx.fillStyle = '#fef08a';
             ctx.font = 'bold 18px "Segoe UI", sans-serif';
-            ctx.fillText('⏱️ THỜI GIAN GIỮ MÁY BAY SỐNG SÓT', centerX, boxY + 38);
+            ctx.fillText(tier.description, centerX, descBoxY + 44);
 
-            ctx.fillStyle = '#fbbf24';
-            ctx.font = '900 52px "Segoe UI", sans-serif';
-            ctx.fillText(`${airplaneStats.totalRescuedSeconds} GIÂY SINH TỬ`, centerX, boxY + 90);
-
-            // 7. Bảng 3 Thống kê chi tiết
-            const statY = 775;
-            const colW = 215;
-            const gap = 18;
-            const startX = (width - (colW * 3 + gap * 2)) / 2;
-
-            const drawStatCol = (x: number, label: string, val: string, sub: string, color: string) => {
-                ctx.fillStyle = 'rgba(30, 41, 59, 0.85)';
-                ctx.fillRect(x, statY, colW, 140);
-                ctx.strokeStyle = 'rgba(255, 255, 255, 0.15)';
-                ctx.lineWidth = 2;
-                ctx.strokeRect(x, statY, colW, 140);
-
-                ctx.fillStyle = '#94a3b8';
-                ctx.font = 'bold 14px "Segoe UI", sans-serif';
-                ctx.fillText(label, x + colW / 2, statY + 35);
-
-                ctx.fillStyle = color;
-                ctx.font = '900 34px "Segoe UI", sans-serif';
-                ctx.fillText(val, x + colW / 2, statY + 80);
-
-                ctx.fillStyle = '#cbd5e1';
-                ctx.font = '13px "Segoe UI", sans-serif';
-                ctx.fillText(sub, x + colW / 2, statY + 115);
-            };
-
-            drawStatCol(startX, 'ĐIỂM TĂNG TỐC', `+${airplaneStats.bonusScore}`, 'Phản xạ chuẩn', '#fbbf24');
-            drawStatCol(startX + colW + gap, 'ĐÚNG HSK 2 & 3', `${airplaneStats.correctCount} TỪ`, 'Không sai sót', '#34d399');
-            drawStatCol(startX + (colW + gap) * 2, 'ĐỘ CAO ĐẠT ĐƯỢC', `${Math.round((airplaneStats.maxAltitude / 100) * 3000)}m`, `${airplaneStats.maxAltitude}% an toàn`, '#38bdf8');
-
-            // 8. Tổng Điểm Toàn Trận
+            // 7. Tổng Điểm Ván Đấu
             ctx.fillStyle = '#ffffff';
-            ctx.font = 'bold 24px "Segoe UI", sans-serif';
-            ctx.fillText(`TỔNG ĐIỂM VÁN ĐẤU: ${totalScore} ĐIỂM (Gốc: ${baseScore})`, centerX, 960);
+            ctx.font = 'bold 22px "Segoe UI", sans-serif';
+            ctx.fillText(`TỔNG ĐIỂM CHIẾN DỊCH: ${totalScore} ĐIỂM`, centerX, 790);
 
-            // 9. Footer chân trang
+            // 8. Footer chân trang
             ctx.strokeStyle = 'rgba(255, 255, 255, 0.15)';
             ctx.lineWidth = 1;
             ctx.beginPath();
-            ctx.moveTo(60, 1010);
-            ctx.lineTo(width - 60, 1010);
+            ctx.moveTo(60, 840);
+            ctx.lineTo(width - 60, 840);
             ctx.stroke();
 
             const today = new Date().toLocaleDateString('vi-VN');
             ctx.fillStyle = '#64748b';
             ctx.font = '14px "Segoe UI", sans-serif';
-            ctx.fillText(`Ứng dụng Học Tiếng Trung · Trò Chơi Tan Biến · Cấp ngày ${today}`, centerX, 1050);
-            ctx.fillText('https://web-tieng-trung.vercel.app', centerX, 1075);
+            ctx.fillText(`Ứng dụng Học Tiếng Trung · Trò Chơi Tan Biến · Cấp ngày ${today}`, centerX, 885);
+            ctx.fillText('https://web-tieng-trung.vercel.app', centerX, 910);
 
-            // 10. Tải ảnh về máy hoặc mở Web Share
+            // 9. Tải ảnh về máy hoặc mở Web Share
             const dataUrl = canvas.toDataURL('image/png');
             
             // Thử chia sẻ trực tiếp trên điện thoại qua Web Share API
@@ -360,7 +326,7 @@ export default function AnimatedAchievementBadge({
                     if (navigator.canShare({ files: [file] })) {
                         await navigator.share({
                             title: `Chiến tích Phi Công Hạng ${tier.rankCode}!`,
-                            text: `Tôi vừa giữ máy bay sống sót ${airplaneStats.totalRescuedSeconds} giây trong game Tiếng Trung! Hãy thử thách tôi nhé! ✈️🔥`,
+                            text: `Chiến tích Phi Công Hạng ${tier.rankCode} - ${tier.title}! ✈️🌟 Hãy thử thách cùng tôi nhé!`,
                             files: [file],
                         });
                         setExportNotice('✓ Đã mở chia sẻ thành công!');
@@ -375,11 +341,11 @@ export default function AnimatedAchievementBadge({
 
             // Tự động tải file ảnh PNG chất lượng cao
             const link = document.createElement('a');
-            link.download = `chung-nhan-phi-cong-${tier.rankCode.toLowerCase()}-${airplaneStats.totalRescuedSeconds}s.png`;
+            link.download = `chung-nhan-phi-cong-${tier.rankCode.toLowerCase()}.png`;
             link.href = dataUrl;
             link.click();
 
-            setExportNotice('✓ Đã lưu ảnh chứng nhận HD vào máy!');
+            setExportNotice('✓ Đã lưu ảnh thẻ vinh danh HD!');
             setTimeout(() => setExportNotice(null), 3500);
         } catch (err) {
             console.error('Lỗi xuất ảnh:', err);
@@ -475,62 +441,31 @@ export default function AnimatedAchievementBadge({
                         </div>
                     </div>
 
-                    {/* Dàn sao đánh giá cấp bậc */}
-                    <div className="flex items-center gap-1.5 mt-2 text-xl sm:text-2xl text-amber-400 drop-shadow-[0_2px_8px_rgba(251,191,36,0.8)]">
+                    {/* Dàn sao đánh giá cấp bậc - To lớn và rực rỡ */}
+                    <div className="flex items-center gap-2 mt-3 text-3xl sm:text-4xl text-amber-400 drop-shadow-[0_2px_12px_rgba(251,191,36,0.9)]">
                         {Array.from({ length: 5 }).map((_, i) => (
-                            <span key={i} className={i < tier.stars ? 'opacity-100 scale-110' : 'opacity-25'}>
+                            <span key={i} className={i < tier.stars ? 'opacity-100 scale-110' : 'opacity-20'}>
                                 ★
                             </span>
                         ))}
                     </div>
 
                     {/* Tên danh hiệu phi công */}
-                    <h3 className="text-2xl sm:text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-amber-400 to-amber-100 tracking-tight mt-2 drop-shadow-md">
+                    <h3 className="text-2xl sm:text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-amber-200 via-amber-400 to-amber-100 tracking-tight mt-3 drop-shadow-md">
                         {tier.title}
                     </h3>
-                    <p className="text-xs sm:text-sm font-bold text-gray-300 italic mt-0.5">
+                    <p className="text-xs sm:text-sm font-bold text-gray-300 italic mt-1">
                         "{tier.subtitle}"
                     </p>
-                </div>
 
-                {/* ==================== SỐ GIÂY SỐNG SÓT CỦA MÁY BAY: CỰC KỲ NỔI BẬT ==================== */}
-                <div className="relative z-10 max-w-md mx-auto my-3 p-3.5 sm:p-4 rounded-2xl bg-slate-950/90 border-2 border-amber-400/90 shadow-[0_0_25px_rgba(245,158,11,0.35)] flex flex-col items-center justify-center">
-                    <span className="text-[11px] sm:text-xs font-black uppercase tracking-wider text-sky-400 flex items-center gap-1.5">
-                        <span>⏱️</span> THỜI GIAN GIỮ MÁY BAY SỐNG SÓT
-                    </span>
-                    <div className="text-3xl sm:text-5xl font-black text-amber-300 font-mono tracking-tight mt-1 flex items-baseline gap-2">
-                        <span>{airplaneStats.totalRescuedSeconds}</span>
-                        <span className="text-lg sm:text-2xl font-bold text-amber-400/80">GIÂY</span>
-                    </div>
-                    <span className="text-[11px] text-gray-400 mt-0.5">
+                    {/* Lời khen vinh danh trang trọng */}
+                    <div className="mt-3.5 px-5 py-2.5 rounded-2xl bg-white/5 border border-amber-400/30 text-xs sm:text-sm text-amber-200/90 font-medium max-w-md mx-auto shadow-inner">
                         {tier.description}
-                    </span>
-                </div>
-
-                {/* 3 Chỉ số tăng tốc cốt lõi */}
-                <div className="relative z-10 grid grid-cols-3 gap-2 max-w-md mx-auto mb-4 text-center">
-                    <div className="p-2 sm:p-3 rounded-xl bg-white/5 border border-white/10">
-                        <div className="text-[10px] text-gray-400 uppercase font-bold">Điểm Tăng Tốc</div>
-                        <div className="text-lg sm:text-2xl font-black text-amber-400 mt-0.5">
-                            +{airplaneStats.bonusScore}
-                        </div>
-                    </div>
-                    <div className="p-2 sm:p-3 rounded-xl bg-white/5 border border-white/10">
-                        <div className="text-[10px] text-gray-400 uppercase font-bold">Đúng HSK 2 & 3</div>
-                        <div className="text-lg sm:text-2xl font-black text-emerald-400 mt-0.5">
-                            {airplaneStats.correctCount} câu
-                        </div>
-                    </div>
-                    <div className="p-2 sm:p-3 rounded-xl bg-white/5 border border-white/10">
-                        <div className="text-[10px] text-gray-400 uppercase font-bold">Độ cao kỷ lục</div>
-                        <div className="text-lg sm:text-2xl font-black text-sky-400 mt-0.5">
-                            {Math.round((airplaneStats.maxAltitude / 100) * 3000)}m
-                        </div>
                     </div>
                 </div>
 
                 {/* ==================== NÚT CHỤP ẢNH & LƯU THÀNH TÍCH ĐỂ KHOE ==================== */}
-                <div className="relative z-10 flex flex-col items-center gap-2 pt-1">
+                <div className="relative z-10 flex flex-col items-center gap-2 pt-4">
                     <button
                         type="button"
                         disabled={isExporting}
@@ -538,7 +473,7 @@ export default function AnimatedAchievementBadge({
                         className="w-full max-w-sm py-3.5 px-6 rounded-2xl font-black text-sm sm:text-base bg-gradient-to-r from-amber-400 via-amber-300 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-slate-950 shadow-xl shadow-amber-500/30 hover:scale-105 active:scale-95 transition-all cursor-pointer flex items-center justify-center gap-2 touch-manipulation disabled:opacity-50"
                     >
                         <span className="text-xl">📸</span>
-                        <span>{isExporting ? 'Đang tạo thẻ HD...' : 'Lưu Ảnh Thẻ Vinh Danh Để Khoe Bạn Bè'}</span>
+                        <span>{isExporting ? 'Đang tạo thẻ HD...' : 'Lưu Thẻ Vinh Danh Để Khoe Bạn Bè'}</span>
                         <span>✨</span>
                     </button>
 

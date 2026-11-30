@@ -258,20 +258,24 @@ export default function AirplaneBonusGame({
 
         timerRef.current = setInterval(() => {
             setTimeLeft(prev => {
-                if (prev <= 1) {
+                // Sau giây thứ 90: Rút thời gian nhanh hơn gấp 1.5 lần (1.5s mỗi giây)
+                const drainRate = totalElapsedRef.current >= 90 ? 1.5 : 1.0;
+                const nextVal = Math.max(0, Math.round((prev - drainRate) * 10) / 10);
+                if (nextVal <= 0.1) {
                     if (timerRef.current) clearInterval(timerRef.current);
                     handleTimeOut();
                     return 0;
                 }
-                // Dưới 5s phát âm thanh cảnh báo tích tắc
-                if (prev <= 6) {
+                // Dưới 6s phát âm thanh cảnh báo tích tắc
+                if (nextVal <= 6) {
                     airplaneSfx.playDangerTick();
                 }
-                return prev - 1;
+                return nextVal;
             });
 
-            // Tự động hạ nhẹ độ cao mỗi giây do trọng lực
-            setAltitude(prev => Math.max(10, prev - 1.2));
+            // Tự động hạ nhẹ độ cao mỗi giây do trọng lực (từ giây 90 hạ nhanh hơn)
+            const gravityRate = totalElapsedRef.current >= 90 ? 1.8 : 1.2;
+            setAltitude(prev => Math.max(10, prev - gravityRate));
 
             // Tăng số giây sống sót và kiểm tra mốc kích hoạt chuyển tầng HSK 4 & HSK 5
             setTotalElapsed(prev => {
@@ -298,6 +302,17 @@ export default function AirplaneBonusGame({
                     });
                     airplaneSfx.playBoostRocket();
                     triggerHaptic([40, 50, 70]);
+                    setTimeout(() => setTierAlert(null), 3500);
+                }
+                // MỐC ĐẶC BIỆT: 90 GIÂY -> CHẶNG NƯỚC RÚT SINH TỬ (THỜI GIAN RÚT NHANH)
+                else if (nextSec === 90) {
+                    setTierAlert({
+                        title: '⚡ CHẶNG NƯỚC RÚT SINH TỬ (90s - 120s)!',
+                        subtitle: 'Áp suất cực đại · Thời gian rút nhanh x1.5 · Phạt sai -3s!',
+                        icon: '🌪️',
+                    });
+                    airplaneSfx.playAltitudeDrop();
+                    triggerHaptic([40, 60, 80]);
                     setTimeout(() => setTierAlert(null), 3500);
                 }
                 // MỐC 3: 120 GIÂY -> PHÁ ĐẢO GAME MÁY BAY THÀNH CÔNG!
@@ -434,23 +449,26 @@ export default function AirplaneBonusGame({
                 nextQuestion();
             }, 450);
         } else {
-            // ==================== TRẢ LỜI SAI: TRỪ -2 GIÂY, HẠ ĐỘ CAO ====================
+            // ==================== TRẢ LỜI SAI: TRỪ GIÂY (Bình thường -2s, qua 90s phạt -3s) ====================
             setChoiceResult('wrong');
             airplaneSfx.playAltitudeDrop();
             triggerHaptic(50);
 
-            // 1. Trừ -2 giây
+            // 1. Trừ giây: bình thường -2s, qua 90s phạt nặng -3s
+            const penaltySeconds = totalElapsedRef.current >= 90 ? 3 : 2;
             setTimeLeft(prev => {
-                const after = Math.max(0, prev - 2);
-                if (after <= 0) {
+                const after = Math.max(0, Math.round((prev - penaltySeconds) * 10) / 10);
+                if (after <= 0.1) {
                     if (timerRef.current) clearInterval(timerRef.current);
                     handleTimeOut();
+                    return 0;
                 }
                 return after;
             });
 
-            // 2. Hạ độ cao & rung giật
-            setAltitude(prev => Math.max(5, prev - 15));
+            // 2. Hạ độ cao & rung giật (qua 90s hạ mạnh hơn)
+            const dropAlt = totalElapsedRef.current >= 90 ? 20 : 15;
+            setAltitude(prev => Math.max(5, prev - dropAlt));
             setPlaneAction('dropping');
             setTimeout(() => setPlaneAction('normal'), 600);
 
@@ -458,8 +476,8 @@ export default function AirplaneBonusGame({
             setStreak(0);
             setWrongCount(prev => prev + 1);
 
-            // 4. Hiệu ứng chữ nổi -2s
-            triggerPopup('-2s 💥', '#ef4444');
+            // 4. Hiệu ứng chữ nổi phạt trừ giây
+            triggerPopup(`-${penaltySeconds}s 💥`, '#ef4444');
 
             setTimeout(() => {
                 nextQuestion();
@@ -518,14 +536,23 @@ export default function AirplaneBonusGame({
                     </div>
 
                     {/* ĐỒNG HỒ ĐẾM NGƯỢC CỰC KỲ NỔI BẬT */}
-                    <div className={`flex items-center gap-2 px-3 sm:px-4 py-1.5 rounded-2xl font-black text-base sm:text-xl border shadow-lg transition-all ${
+                    <div className={`flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 rounded-2xl font-black text-base sm:text-xl border shadow-lg transition-all ${
                         timeLeft <= 5
                             ? 'bg-rose-600/90 border-rose-400 text-white animate-bounce shadow-rose-600/50'
+                            : totalElapsed >= 90
+                            ? 'bg-gradient-to-r from-red-600 via-rose-600 to-amber-600 border-yellow-300 text-white shadow-red-500/50 animate-pulse'
                             : 'bg-amber-500/80 border-amber-300 text-slate-950 shadow-amber-500/30'
                     }`}>
-                        <span className="text-lg sm:text-2xl">⏱️</span>
-                        <span className="tabular-nums font-mono tracking-wider">{timeLeft}s</span>
-                        {timeLeft <= 5 && <span className="text-xs uppercase font-extrabold animate-pulse">CẤP CỨU!</span>}
+                        <span className="text-lg sm:text-2xl">{totalElapsed >= 90 ? '⚡' : '⏱️'}</span>
+                        <span className="tabular-nums font-mono tracking-wider">{Math.ceil(timeLeft)}s</span>
+                        {totalElapsed >= 90 && (
+                            <span className="text-[10px] uppercase font-black text-yellow-200 tracking-wider">
+                                RÚT x1.5!
+                            </span>
+                        )}
+                        {timeLeft <= 5 && totalElapsed < 90 && (
+                            <span className="text-xs uppercase font-extrabold animate-pulse">CẤP CỨU!</span>
+                        )}
                     </div>
 
                     {/* Điểm thưởng tăng tốc */}
@@ -650,15 +677,19 @@ export default function AirplaneBonusGame({
                 {/* Huy hiệu Cấp độ khó động theo thời gian bay */}
                 <div className="relative z-10 flex items-center justify-center gap-2 pb-2">
                     <span className={`px-3 py-1 rounded-full text-[11px] font-black uppercase tracking-wider border shadow-md flex items-center gap-1.5 transition-all ${
-                        totalElapsed >= 50
+                        totalElapsed >= 90
+                            ? 'bg-gradient-to-r from-rose-600 via-red-600 to-amber-500 text-white border-yellow-400 shadow-red-500/50 animate-pulse font-extrabold'
+                            : totalElapsed >= 50
                             ? 'bg-gradient-to-r from-purple-600 via-pink-600 to-rose-600 text-white border-purple-300 shadow-purple-500/40 animate-pulse'
                             : totalElapsed >= 25
                             ? 'bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 text-slate-950 border-amber-300 shadow-amber-500/30 font-extrabold'
                             : 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
                     }`}>
-                        <span>{totalElapsed >= 50 ? '👑' : totalElapsed >= 25 ? '⚡' : '🌱'}</span>
+                        <span>{totalElapsed >= 90 ? '🌪️' : totalElapsed >= 50 ? '👑' : totalElapsed >= 25 ? '⚡' : '🌱'}</span>
                         <span>
-                            {totalElapsed >= 50
+                            {totalElapsed >= 90
+                                ? 'NƯỚC RÚT SINH TỬ 90s-120s (THỜI GIAN RÚT NHANH x1.5!)'
+                                : totalElapsed >= 50
                                 ? 'Tầng Bình Lưu: Thử Thách HSK 5 Tối Thượng (+200đ)'
                                 : totalElapsed >= 25
                                 ? 'Vượt Mây: Đang Chinh Phục HSK 4 (+150đ)'
@@ -738,8 +769,8 @@ export default function AirplaneBonusGame({
                 {/* Chú thích luật chơi bên dưới */}
                 <div className="flex items-center justify-between text-[11px] text-slate-400 px-1 pt-1 border-t border-slate-800">
                     <span className="text-emerald-400 font-bold">✓ Đúng: +5s ⏱️ & tăng độ cao 🚀</span>
-                    <span className="text-amber-300 font-bold hidden sm:inline">⚡ Càng bay lâu điểm càng khủng (+100/+150/+200đ)</span>
-                    <span className="text-rose-400 font-bold">✗ Sai: -2s ⚠️, giảm độ cao 💥</span>
+                    <span className="text-amber-300 font-bold hidden sm:inline">⚡ Qua 90s: Thời gian rút nhanh x1.5, phạt sai -3s!</span>
+                    <span className="text-rose-400 font-bold">✗ Sai: -2s ⚠️ (từ 90s: -3s)</span>
                 </div>
             </div>
 

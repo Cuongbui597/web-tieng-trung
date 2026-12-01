@@ -125,17 +125,6 @@ export default async function Home() {
                                     <span>📝</span> Test Đầu Vào (20 câu)
                                 </Link>
                             </div>
-
-                            {/* Lối tắt tự luyện miễn phí ngay trên Hero */}
-                            <div className="mt-5 sm:mt-6 flex flex-wrap items-center justify-center gap-2 text-xs sm:text-sm">
-                                <span className="text-gray-700 font-medium w-full sm:w-auto">Hoặc tự luyện miễn phí ngay:</span>
-                                <Link href="/luyen-noi" className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-rose-50/90 hover:bg-rose-100 text-rose-700 font-bold border border-rose-200/80 shadow-xs transition">
-                                    <span>🎙️</span> Luyện Nói Shadowing
-                                </Link>
-                                <Link href="/tro-choi" className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-amber-50/90 hover:bg-amber-100 text-amber-800 font-bold border border-amber-200/80 shadow-xs transition">
-                                    <span>🎮</span> Game Từ Vựng &amp; Ghép Câu
-                                </Link>
-                            </div>
                         </div>
                     </div>
                 </section>

@@ -228,7 +228,7 @@ export default function SpeakingClient() {
     const [currentIdx, setCurrentIdx] = useState<number>(0);
     const [phase, setPhase] = useState<PracticePhase>('listening');
     const [countdownLeft, setCountdownLeft] = useState<number>(3);
-    const [speakTimeLeft, setSpeakTimeLeft] = useState<number>(4);
+    const [speakTimeLeft, setSpeakTimeLeft] = useState<number>(10);
     const [completedIds, setCompletedIds] = useState<Set<string>>(new Set());
     const [flaggedIds, setFlaggedIds] = useState<Set<string>>(new Set());
     const [totalPracticeSeconds, setTotalPracticeSeconds] = useState<number>(0);

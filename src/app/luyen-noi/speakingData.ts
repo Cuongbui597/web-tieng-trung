@@ -30,7 +30,7 @@ export const SPEAKING_SENTENCES: SpeakingSentence[] = [
         hanzi: '你好，请问你贵姓？',
         pinyin: 'Nǐ hǎo, qǐngwèn nǐ guìxìng?',
         vietnamese: 'Xin chào, xin hỏi quý danh của bạn là gì?',
-        speakSeconds: 4,
+        speakSeconds: 10,
         tip: 'Chú ý biến điệu thanh 3: 你好 đọc thành ní hǎo; 贵姓 (guìxìng) nhấn mạnh dứt khoát.',
     },
     {
@@ -41,7 +41,7 @@ export const SPEAKING_SENTENCES: SpeakingSentence[] = [
         hanzi: '很高兴认识你，请多多关照。',
         pinyin: 'Hěn gāoxìng rènshi nǐ, qǐng duōduō guānzhào.',
         vietnamese: 'Rất vui được làm quen với bạn, xin hãy giúp đỡ nhiều hơn.',
-        speakSeconds: 5,
+        speakSeconds: 10,
         tip: 'Ngắt nhịp nhẹ ở dấu phẩy; chữ 识 (shi) trong 认识 đọc thanh nhẹ.',
     },
     {
@@ -52,7 +52,7 @@ export const SPEAKING_SENTENCES: SpeakingSentence[] = [
         hanzi: '你最近工作忙不忙？',
         pinyin: 'Nǐ zuìjìn gōngzuò máng bu máng?',
         vietnamese: 'Dạo này công việc của bạn có bận không?',
-        speakSeconds: 4,
+        speakSeconds: 10,
         tip: 'Chữ 不 ở giữa 忙不忙 đọc thanh nhẹ, lướt nhanh và tự nhiên.',
     },
     {
@@ -63,7 +63,7 @@ export const SPEAKING_SENTENCES: SpeakingSentence[] = [
         hanzi: '谢谢你的帮忙，真是太感谢了！',
         pinyin: 'Xièxie nǐ de bāngmáng, zhēn shì tài gǎnxiè le!',
         vietnamese: 'Cảm ơn sự giúp đỡ của bạn, thật sự rất cảm ơn!',
-        speakSeconds: 5,
+        speakSeconds: 10,
         tip: 'Lên giọng ấm áp ở cụm 太感谢了 để thể hiện sự chân thành.',
     },
     {
@@ -74,7 +74,7 @@ export const SPEAKING_SENTENCES: SpeakingSentence[] = [
         hanzi: '不客气，这是我应该做的。',
         pinyin: 'Bú kèqi, zhè shì wǒ yīnggāi zuò de.',
         vietnamese: 'Đừng khách sáo, đây là việc tôi nên làm mà.',
-        speakSeconds: 4,
+        speakSeconds: 10,
         tip: 'Biến điệu 不 trước thanh 4: 不客气 đọc là bú kèqi.',
     },
 
@@ -87,7 +87,7 @@ export const SPEAKING_SENTENCES: SpeakingSentence[] = [
         hanzi: '请问，洗手间在哪里？',
         pinyin: 'Qǐngwèn, xǐshǒujiān zài nǎlǐ?',
         vietnamese: 'Xin hỏi, nhà vệ sinh ở đâu ạ?',
-        speakSeconds: 4,
+        speakSeconds: 10,
         tip: 'Biến điệu liên tiếp 3 thanh 3: 洗手 đọc thành xíshǒu rồi nối mượt sang 间.',
     },
     {
@@ -98,7 +98,7 @@ export const SPEAKING_SENTENCES: SpeakingSentence[] = [
         hanzi: '这个多少钱？可以便宜一点吗？',
         pinyin: 'Zhège duōshao qián? Kěyǐ piányi yìdiǎn ma?',
         vietnamese: 'Cái này bao nhiêu tiền? Có thể bớt một chút được không?',
-        speakSeconds: 5,
+        speakSeconds: 10,
         tip: 'Biến điệu 一: 一点 đọc thành yìdiǎn; cụm 便宜 đọc là piányi.',
     },
     {
@@ -109,7 +109,7 @@ export const SPEAKING_SENTENCES: SpeakingSentence[] = [
         hanzi: '请给我来一杯冰美式咖啡。',
         pinyin: 'Qǐng gěi wǒ lái yì bēi bīng Měishì kāfēi.',
         vietnamese: 'Làm ơn cho tôi một ly cà phê Americano đá.',
-        speakSeconds: 5,
+        speakSeconds: 10,
         tip: 'Biến điệu 一 trước thanh 1: 一杯 đọc là yì bēi; 请给我 đọc nhanh qǐng géi wǒ.',
     },
     {
@@ -120,7 +120,7 @@ export const SPEAKING_SENTENCES: SpeakingSentence[] = [
         hanzi: '服务员，麻烦买一下单。',
         pinyin: 'Fúwùyuán, máfan mǎi yíxià dān.',
         vietnamese: 'Phục vụ ơi, làm phiền tính tiền giúp tôi.',
-        speakSeconds: 4,
+        speakSeconds: 10,
         tip: 'Biến điệu 一 trước thanh 4: 一下 đọc là yíxià; chữ 烦 đọc thanh nhẹ.',
     },
     {
@@ -131,7 +131,7 @@ export const SPEAKING_SENTENCES: SpeakingSentence[] = [
         hanzi: '天气越来越热了，注意多喝水。',
         pinyin: 'Tiānqì yuèláiyuè rè le, zhùyì duō hē shuǐ.',
         vietnamese: 'Thời tiết ngày càng nóng rồi, chú ý uống nhiều nước nhé.',
-        speakSeconds: 5,
+        speakSeconds: 10,
         tip: 'Phát âm cong lưỡi chữ 热 (rè) và 水 (shuǐ) cho tròn vành rõ chữ.',
     },
 
@@ -144,7 +144,7 @@ export const SPEAKING_SENTENCES: SpeakingSentence[] = [
         hanzi: '今天上午九点在会议室开会。',
         pinyin: 'Jīntiān shàngwǔ jiǔ diǎn zài huìyìshì kāihuì.',
         vietnamese: 'Sáng nay 9 giờ họp ở phòng họp.',
-        speakSeconds: 5,
+        speakSeconds: 10,
         tip: 'Chú ý cụm thời gian-địa điểm-hành động: 九点 -> 在会议室 -> 开会.',
     },
     {
@@ -155,7 +155,7 @@ export const SPEAKING_SENTENCES: SpeakingSentence[] = [
         hanzi: '请把这份文件发到我的邮箱。',
         pinyin: 'Qǐng bǎ zhè fèn wénjiàn fā dào wǒ de yóuxiāng.',
         vietnamese: 'Làm ơn gửi tài liệu này vào email của tôi.',
-        speakSeconds: 5,
+        speakSeconds: 10,
         tip: 'Nhấn rõ động từ chính 发到 (fā dào - gửi tới) trong câu chữ 把.',
     },
     {
@@ -166,7 +166,7 @@ export const SPEAKING_SENTENCES: SpeakingSentence[] = [
         hanzi: '让我再仔细检查一下。',
         pinyin: 'Ràng wǒ zài zǐxì jiǎnchá yíxià.',
         vietnamese: 'Để tôi kiểm tra kỹ lại một chút.',
-        speakSeconds: 4,
+        speakSeconds: 10,
         tip: 'Âm đầu lưỡi 仔 (zǐ) và âm cong lưỡi 查 (chá) phân biệt rõ ràng.',
     },
     {
@@ -177,7 +177,7 @@ export const SPEAKING_SENTENCES: SpeakingSentence[] = [
         hanzi: '没问题，我马上就去办。',
         pinyin: 'Méi wèntí, wǒ mǎshàng jiù qù bàn.',
         vietnamese: 'Không vấn đề gì, tôi đi làm ngay đây.',
-        speakSeconds: 4,
+        speakSeconds: 10,
         tip: 'Nhịp điệu dứt khoát, tự tin ở cụm 马上就去办 (mǎshàng jiù qù bàn).',
     },
     {
@@ -188,7 +188,7 @@ export const SPEAKING_SENTENCES: SpeakingSentence[] = [
         hanzi: '今天辛苦你了，早点回去休息吧。',
         pinyin: 'Jīntiān xīnkǔ nǐ le, zǎodiǎn huíqù xiūxi ba.',
         vietnamese: 'Hôm nay vất vả cho bạn rồi, về nghỉ ngơi sớm đi nhé.',
-        speakSeconds: 5,
+        speakSeconds: 10,
         tip: 'Ngữ khí nhẹ nhàng, thân thiện ở từ 吧 (ba) cuối câu.',
     },
 
@@ -201,7 +201,7 @@ export const SPEAKING_SENTENCES: SpeakingSentence[] = [
         hanzi: '不好意思，麻烦你了。',
         pinyin: 'Bù hǎoyìsi, máfan nǐ le.',
         vietnamese: 'Ngại quá, làm phiền bạn rồi.',
-        speakSeconds: 4,
+        speakSeconds: 10,
         tip: 'Chữ 思 trong 好意思 đọc thanh nhẹ, ngắn gọn.',
     },
     {
@@ -212,7 +212,7 @@ export const SPEAKING_SENTENCES: SpeakingSentence[] = [
         hanzi: '请问，你可以说慢一点吗？',
         pinyin: 'Qǐngwèn, nǐ kěyǐ shuō màn yìdiǎn ma?',
         vietnamese: 'Xin hỏi, bạn có thể nói chậm một chút được không?',
-        speakSeconds: 4,
+        speakSeconds: 10,
         tip: 'Lên giọng nhẹ ở từ hỏi 吗 (ma) cuối câu.',
     },
     {
@@ -223,7 +223,7 @@ export const SPEAKING_SENTENCES: SpeakingSentence[] = [
         hanzi: '刚才我没听清楚，请再说一遍。',
         pinyin: 'Gāngcái wǒ méi tīng qīngchu, qǐng zài shuō yí biàn.',
         vietnamese: 'Vừa nãy tôi nghe chưa rõ, xin hãy nói lại một lần nữa.',
-        speakSeconds: 5,
+        speakSeconds: 10,
         tip: 'Âm bật hơi 清楚 (qīngchu - 楚 đọc thanh nhẹ); 一遍 đọc là yí biàn.',
     },
     {
@@ -234,7 +234,7 @@ export const SPEAKING_SENTENCES: SpeakingSentence[] = [
         hanzi: '你什么时候有空？我们一起吃饭吧。',
         pinyin: 'Nǐ shénme shíhou yǒu kòng? Wǒmen yìqǐ chīfàn ba.',
         vietnamese: 'Khi nào bạn rảnh? Chúng ta cùng đi ăn cơm nhé.',
-        speakSeconds: 5,
+        speakSeconds: 10,
         tip: 'Chú ý 有空 ở đây nghĩa là rảnh rỗi nên đọc thanh 4 là yǒu kòng.',
     },
     {
@@ -245,7 +245,7 @@ export const SPEAKING_SENTENCES: SpeakingSentence[] = [
         hanzi: '时间不早了，我们明天见！',
         pinyin: 'Shíjiān bù zǎo le, wǒmen míngtiān jiàn!',
         vietnamese: 'Muộn rồi đấy, ngày mai chúng ta gặp lại nhé!',
-        speakSeconds: 4,
+        speakSeconds: 10,
         tip: 'Chữ 不 trước thanh 3 đọc thanh 4: bù zǎo le.',
     },
 ];

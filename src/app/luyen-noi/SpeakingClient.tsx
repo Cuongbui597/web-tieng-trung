@@ -778,79 +778,82 @@ export default function SpeakingClient() {
                 : SPEAKING_SENTENCES.filter(s => s.topic === selectedTopic).length;
 
         return (
-            <div className="min-h-dvh flex flex-col bg-gradient-to-b from-amber-50/70 via-white to-slate-50 text-slate-900">
+            <div className="min-h-dvh flex flex-col bg-gradient-to-b from-amber-50/70 via-white to-slate-50 text-slate-900 touch-manipulation">
                 {/* Topbar */}
-                <header className="sticky top-0 z-30 bg-white/90 backdrop-blur-xl border-b border-slate-200/80 px-3 sm:px-6 py-2.5">
+                <header
+                    className="sticky top-0 z-30 bg-white/95 border-b border-slate-200/80 px-3 sm:px-6 py-2"
+                    style={{ paddingTop: 'max(env(safe-area-inset-top, 0px), 8px)' }}
+                >
                     <div className="max-w-4xl mx-auto flex items-center justify-between gap-2">
                         <Link
                             href="/"
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 transition"
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:text-slate-900 bg-slate-100 hover:bg-slate-200 transition whitespace-nowrap"
                         >
                             <span>←</span>
-                            <span>Trang chủ</span>
+                            <span className="hidden xs:inline sm:inline">Trang chủ</span>
                         </Link>
-                        <div className="flex items-center gap-2">
-                            <span className="text-lg">🎙️</span>
-                            <span className="font-extrabold text-sm sm:text-base text-slate-800">
+                        <div className="flex items-center gap-1.5 min-w-0">
+                            <span className="text-base sm:text-lg shrink-0">🎙️</span>
+                            <span className="font-extrabold text-sm sm:text-base text-slate-800 truncate">
                                 Luyện Nói Shadowing
                             </span>
                         </div>
                         <button
                             type="button"
                             onClick={toggleSound}
-                            className="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-600 transition cursor-pointer"
+                            className="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-600 transition cursor-pointer whitespace-nowrap"
                             title="Bật/tắt âm hiệu ứng đếm ngược"
                         >
-                            {soundOn ? '🔔 Âm báo' : '🔕 Tắt âm'}
+                            {soundOn ? '🔔 Bật' : '🔕 Tắt'}
                         </button>
                     </div>
                 </header>
 
-                <main className="flex-1 max-w-3xl w-full mx-auto px-3 sm:px-5 py-5 sm:py-8 space-y-5">
+                <main className="flex-1 max-w-3xl w-full mx-auto px-3 sm:px-5 pt-3.5 pb-4 sm:py-8 space-y-3.5 sm:space-y-5">
                     {/* Hero giới thiệu ngắn gọn */}
-                    <section className="text-center space-y-2">
-                        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-100/80 text-rose-700 text-xs font-extrabold border border-rose-200">
-                            <span>🗣️</span> Khu Vực Luyện Phát Âm & Phản Xạ Nói Độc Lập
+                    <section className="text-center space-y-1.5 sm:space-y-2">
+                        <div className="inline-flex items-center gap-1 px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full bg-rose-100/80 text-rose-700 text-[11px] sm:text-xs font-extrabold border border-rose-200">
+                            <span>🗣️</span> Luyện Phát Âm &amp; Phản Xạ Nói Độc Lập
                         </div>
-                        <h1 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">
+                        <h1 className="text-xl sm:text-3xl font-black text-slate-900 tracking-tight">
                             Luyện Nói Tiếng Trung <span className="text-rose-600">Shadowing</span>
                         </h1>
-                        <p className="text-xs sm:text-sm text-slate-600 max-w-xl mx-auto leading-relaxed">
-                            Nghe giọng chuẩn bản ngữ, có <strong>3 giây đếm ngược</strong> lấy hơi rồi nói lại theo mẫu.
-                            Ghi âm giọng nói của bạn để <strong>nghe lại và so sánh trực tiếp với giọng máy</strong>.
+                        <p className="text-xs sm:text-sm text-slate-600 max-w-xl mx-auto leading-relaxed px-1">
+                            Nghe giọng chuẩn, có <strong>3 giây đếm ngược</strong> rồi nói lại theo mẫu.
+                            Ghi âm giọng bạn để <strong>nghe đối chiếu trực tiếp với giọng máy</strong>.
                         </p>
                     </section>
 
                     {/* Quy trình 3 bước */}
-                    <section className="grid grid-cols-3 gap-2 sm:gap-3">
-                        <div className="bg-white rounded-2xl p-3 border border-slate-200/80 shadow-xs text-center space-y-1">
-                            <div className="text-xl sm:text-2xl">🔊</div>
-                            <div className="text-xs sm:text-sm font-extrabold text-slate-800">1. Máy đọc mẫu</div>
-                            <div className="text-[11px] text-slate-500">Chữ Trung, Pinyin & Nghĩa Việt</div>
+                    <section className="grid grid-cols-3 gap-1.5 sm:gap-3">
+                        <div className="bg-white rounded-2xl p-2 sm:p-3 border border-slate-200/80 shadow-xs text-center space-y-0.5 sm:space-y-1">
+                            <div className="text-lg sm:text-2xl">🔊</div>
+                            <div className="text-[11px] sm:text-sm font-extrabold text-slate-800 leading-tight">1. Máy đọc</div>
+                            <div className="text-[10px] sm:text-[11px] text-slate-500 leading-tight">Hán, Pinyin &amp; Việt</div>
                         </div>
-                        <div className="bg-white rounded-2xl p-3 border border-slate-200/80 shadow-xs text-center space-y-1">
-                            <div className="text-xl sm:text-2xl">⏱️</div>
-                            <div className="text-xs sm:text-sm font-extrabold text-slate-800">2. Đếm ngược 3s</div>
-                            <div className="text-[11px] text-slate-500">Nhẩm thanh điệu & lấy hơi</div>
+                        <div className="bg-white rounded-2xl p-2 sm:p-3 border border-slate-200/80 shadow-xs text-center space-y-0.5 sm:space-y-1">
+                            <div className="text-lg sm:text-2xl">⏱️</div>
+                            <div className="text-[11px] sm:text-sm font-extrabold text-slate-800 leading-tight">2. Đếm 3 giây</div>
+                            <div className="text-[10px] sm:text-[11px] text-slate-500 leading-tight">Lấy hơi nói lại</div>
                         </div>
-                        <div className="bg-white rounded-2xl p-3 border border-slate-200/80 shadow-xs text-center space-y-1">
-                            <div className="text-xl sm:text-2xl">🎧</div>
-                            <div className="text-xs sm:text-sm font-extrabold text-slate-800">3. Nói & So sánh</div>
-                            <div className="text-[11px] text-slate-500">Nghe đối chiếu 2 giọng đọc</div>
+                        <div className="bg-white rounded-2xl p-2 sm:p-3 border border-slate-200/80 shadow-xs text-center space-y-0.5 sm:space-y-1">
+                            <div className="text-lg sm:text-2xl">🎧</div>
+                            <div className="text-[11px] sm:text-sm font-extrabold text-slate-800 leading-tight">3. So sánh</div>
+                            <div className="text-[10px] sm:text-[11px] text-slate-500 leading-tight">Đối chiếu 2 giọng</div>
                         </div>
                     </section>
 
                     {/* Chọn chủ đề */}
-                    <section className="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-5 border border-slate-200/80 shadow-sm space-y-3">
-                        <div className="flex items-center justify-between">
+                    <section className="bg-white rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 border border-slate-200/80 shadow-sm space-y-2.5 sm:space-y-3">
+                        <div className="flex items-center justify-between gap-2">
                             <h2 className="text-xs sm:text-sm font-black uppercase tracking-wider text-slate-700">
                                 Chọn chủ đề luyện nói
                             </h2>
-                            <span className="text-xs font-bold text-rose-600 bg-rose-50 px-2.5 py-0.5 rounded-full">
+                            <span className="text-[11px] sm:text-xs font-bold text-rose-600 bg-rose-50 px-2.5 py-0.5 rounded-full whitespace-nowrap">
                                 {filteredCount} câu thông dụng
                             </span>
                         </div>
-                        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                        <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5 sm:gap-2">
                             {SPEAKING_TOPICS.map(t => {
                                 const isActive = selectedTopic === t.id;
                                 return (
@@ -858,14 +861,14 @@ export default function SpeakingClient() {
                                         key={t.id}
                                         type="button"
                                         onClick={() => setSelectedTopic(t.id)}
-                                        className={`px-3 py-2.5 rounded-xl border-2 text-left transition-all cursor-pointer flex items-center gap-2 ${
+                                        className={`px-2.5 py-2 sm:px-3 sm:py-2.5 rounded-xl border-2 text-left transition-all cursor-pointer flex items-center gap-1.5 sm:gap-2 min-h-[44px] active:scale-[0.98] ${
                                             isActive
                                                 ? 'bg-rose-50 border-rose-500 text-rose-800 shadow-xs font-extrabold'
                                                 : 'bg-slate-50/70 border-slate-200 text-slate-700 hover:bg-white font-semibold'
                                         }`}
                                     >
-                                        <span className="text-base shrink-0">{t.icon}</span>
-                                        <span className="text-xs sm:text-sm leading-tight">{t.label}</span>
+                                        <span className="text-sm sm:text-base shrink-0">{t.icon}</span>
+                                        <span className="text-[11px] sm:text-sm leading-tight">{t.label}</span>
                                     </button>
                                 );
                             })}
@@ -873,24 +876,24 @@ export default function SpeakingClient() {
                     </section>
 
                     {/* Tùy chọn Ghi âm & Tốc độ */}
-                    <section className="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-5 border border-slate-200/80 shadow-sm space-y-4">
+                    <section className="bg-white rounded-2xl sm:rounded-3xl p-3.5 sm:p-5 border border-slate-200/80 shadow-sm space-y-3.5 sm:space-y-4">
                         {/* Bật/Tắt Micro ghi âm đối chiếu */}
-                        <div className="flex items-start justify-between gap-3 pb-3 border-b border-slate-100">
-                            <div className="space-y-0.5">
-                                <div className="text-xs sm:text-sm font-extrabold text-slate-800 flex items-center gap-1.5">
-                                    <span>🎙️</span> Ghi âm giọng bạn để nghe so sánh
+                        <div className="flex items-center justify-between gap-2.5 pb-3 border-b border-slate-100">
+                            <div className="space-y-0.5 min-w-0">
+                                <div className="text-xs sm:text-sm font-extrabold text-slate-800 flex flex-wrap items-center gap-1.5">
+                                    <span>🎙️ Ghi âm để nghe so sánh</span>
                                     <span className="text-[10px] bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full font-bold">
                                         Khuyên dùng
                                     </span>
                                 </div>
                                 <p className="text-[11px] sm:text-xs text-slate-500 leading-snug">
-                                    Tự động thu âm trong lượt bạn nói để phát đối chiếu trực tiếp với giọng chuẩn của máy.
+                                    Thu âm lượt bạn nói để phát đối chiếu với giọng mẫu.
                                 </p>
                             </div>
                             <button
                                 type="button"
                                 onClick={() => setMicEnabled(prev => !prev)}
-                                className={`shrink-0 px-3 py-1.5 rounded-xl text-xs font-extrabold border-2 transition cursor-pointer ${
+                                className={`shrink-0 px-3 py-2 rounded-xl text-xs font-extrabold border-2 transition cursor-pointer whitespace-nowrap active:scale-95 ${
                                     micEnabled
                                         ? 'bg-emerald-500 border-emerald-500 text-white shadow-xs'
                                         : 'bg-slate-100 border-slate-200 text-slate-600'
@@ -905,7 +908,7 @@ export default function SpeakingClient() {
                             <div className="text-xs sm:text-sm font-extrabold text-slate-800">
                                 ⚡ Tốc độ giọng mẫu của máy:
                             </div>
-                            <div className="inline-flex rounded-xl bg-slate-100 p-1 gap-1">
+                            <div className="grid grid-cols-3 sm:inline-flex rounded-xl bg-slate-100 p-1 gap-1 w-full sm:w-auto">
                                 {[
                                     { value: 0.72, label: '0.7x Chậm' },
                                     { value: 0.85, label: '0.85x Chuẩn' },
@@ -915,7 +918,7 @@ export default function SpeakingClient() {
                                         key={opt.value}
                                         type="button"
                                         onClick={() => setSpeechRate(opt.value)}
-                                        className={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
+                                        className={`px-2 sm:px-2.5 py-2 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-bold transition cursor-pointer text-center whitespace-nowrap ${
                                             speechRate === opt.value
                                                 ? 'bg-white text-rose-600 shadow-xs font-extrabold'
                                                 : 'text-slate-600 hover:text-slate-900'
@@ -934,14 +937,14 @@ export default function SpeakingClient() {
                                     🔁 Sau khi bạn nói xong mỗi câu:
                                 </div>
                                 <div className="text-[11px] text-slate-500">
-                                    Chọn dừng lại để nghe so sánh ngay hoặc chạy liên tiếp cả {filteredCount} câu.
+                                    Dừng để nghe đối chiếu ngay hoặc chạy liên tiếp {filteredCount} câu.
                                 </div>
                             </div>
-                            <div className="inline-flex rounded-xl bg-slate-100 p-1 gap-1 shrink-0">
+                            <div className="grid grid-cols-2 sm:inline-flex rounded-xl bg-slate-100 p-1 gap-1 w-full sm:w-auto shrink-0">
                                 <button
                                     type="button"
                                     onClick={() => setPostSpeakBehavior('compare')}
-                                    className={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
+                                    className={`px-2.5 py-2 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-bold transition cursor-pointer text-center whitespace-nowrap ${
                                         postSpeakBehavior === 'compare'
                                             ? 'bg-white text-rose-600 shadow-xs font-extrabold'
                                             : 'text-slate-600 hover:text-slate-900'
@@ -952,7 +955,7 @@ export default function SpeakingClient() {
                                 <button
                                     type="button"
                                     onClick={() => setPostSpeakBehavior('auto_next')}
-                                    className={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer ${
+                                    className={`px-2.5 py-2 sm:py-1.5 rounded-lg text-[11px] sm:text-xs font-bold transition cursor-pointer text-center whitespace-nowrap ${
                                         postSpeakBehavior === 'auto_next'
                                             ? 'bg-white text-rose-600 shadow-xs font-extrabold'
                                             : 'text-slate-600 hover:text-slate-900'
@@ -963,19 +966,22 @@ export default function SpeakingClient() {
                             </div>
                         </div>
                     </section>
-
-                    {/* Nút Bắt đầu lớn */}
-                    <div className="pt-1">
-                        <button
-                            type="button"
-                            onClick={() => handleStartPractice()}
-                            className="w-full py-4 rounded-2xl bg-gradient-to-r from-rose-600 to-amber-500 text-white font-black text-base sm:text-lg shadow-lg shadow-rose-500/25 hover:brightness-105 active:scale-[0.99] transition cursor-pointer flex items-center justify-center gap-2"
-                        >
-                            <span>🎙️</span>
-                            <span>Bắt đầu luyện nói ({filteredCount} câu)</span>
-                        </button>
-                    </div>
                 </main>
+
+                {/* Sticky CTA ở đáy màn hình trên Mobile để bấm là chạy ngay */}
+                <div
+                    className="sticky bottom-0 z-20 bg-white/95 border-t border-slate-200/80 px-3 pt-2.5 sm:static sm:bg-transparent sm:border-0 sm:max-w-3xl sm:w-full sm:mx-auto sm:px-5 sm:pb-8"
+                    style={{ paddingBottom: 'max(env(safe-area-inset-bottom, 0px), 12px)' }}
+                >
+                    <button
+                        type="button"
+                        onClick={() => handleStartPractice()}
+                        className="w-full py-3.5 sm:py-4 rounded-2xl bg-gradient-to-r from-rose-600 to-amber-500 text-white font-black text-sm sm:text-lg shadow-lg shadow-rose-500/25 hover:brightness-105 active:scale-[0.99] transition cursor-pointer flex items-center justify-center gap-2"
+                    >
+                        <span>🎙️</span>
+                        <span>Bắt đầu luyện nói ({filteredCount} câu)</span>
+                    </button>
+                </div>
             </div>
         );
     }
@@ -990,32 +996,39 @@ export default function SpeakingClient() {
                 : 100;
 
         return (
-            <div className="fixed inset-0 z-[200] bg-slate-50 flex flex-col justify-between px-3 py-3 sm:p-5 overflow-y-auto">
-                <div className="max-w-2xl w-full mx-auto flex-1 flex flex-col justify-between gap-2.5 min-h-0">
+            <div
+                className="fixed inset-0 z-[200] bg-slate-50 flex flex-col justify-between px-2.5 sm:p-5 overflow-y-auto overscroll-none touch-manipulation"
+                style={{
+                    paddingTop: 'max(env(safe-area-inset-top, 0px), 10px)',
+                    paddingBottom: 'max(env(safe-area-inset-bottom, 0px), 10px)',
+                }}
+            >
+                <div className="max-w-2xl w-full mx-auto flex-1 flex flex-col justify-between gap-2 min-h-0">
                     {/* Topbar điều khiển */}
-                    <div className="flex items-center justify-between gap-2 p-2.5 sm:p-3 bg-white rounded-2xl border border-slate-200/80 shadow-xs shrink-0">
+                    <div className="flex items-center justify-between gap-1.5 p-2 sm:p-3 bg-white rounded-2xl border border-slate-200/80 shadow-xs shrink-0">
                         <button
                             type="button"
                             onClick={handleExitToSetup}
-                            className="px-2.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:text-rose-600 bg-slate-100 hover:bg-slate-200 transition cursor-pointer"
+                            className="px-2.5 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:text-rose-600 bg-slate-100 hover:bg-slate-200 transition cursor-pointer whitespace-nowrap"
                         >
-                            ✕ Dừng
+                            ✕ Thoát
                         </button>
 
-                        <div className="flex items-center gap-2">
-                            <span className="text-xs sm:text-sm font-black text-slate-800 bg-slate-100 px-2.5 py-1 rounded-xl">
-                                Câu {currentIdx + 1} / {practiceList.length}
+                        <div className="flex items-center gap-1.5 min-w-0">
+                            <span className="text-xs sm:text-sm font-black text-slate-800 bg-slate-100 px-2.5 py-1 rounded-xl whitespace-nowrap">
+                                <span className="sm:hidden">{currentIdx + 1}/{practiceList.length}</span>
+                                <span className="hidden sm:inline">Câu {currentIdx + 1} / {practiceList.length}</span>
                             </span>
-                            <span className="hidden sm:inline-block text-xs font-bold text-rose-600 bg-rose-50 px-2.5 py-1 rounded-xl border border-rose-100">
+                            <span className="hidden sm:inline-block text-xs font-bold text-rose-600 bg-rose-50 px-2.5 py-1 rounded-xl border border-rose-100 truncate">
                                 {currentSentence.topicLabel}
                             </span>
                         </div>
 
-                        <div className="flex items-center gap-1.5">
+                        <div className="flex items-center gap-1">
                             <button
                                 type="button"
                                 onClick={toggleSound}
-                                className="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs flex items-center justify-center cursor-pointer"
+                                className="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs flex items-center justify-center cursor-pointer shrink-0"
                                 title={soundOn ? 'Tắt âm báo' : 'Bật âm báo'}
                             >
                                 {soundOn ? '🔔' : '🔕'}
@@ -1023,16 +1036,17 @@ export default function SpeakingClient() {
                             <button
                                 type="button"
                                 onClick={() => setPostSpeakBehavior(p => (p === 'compare' ? 'auto_next' : 'compare'))}
-                                className="px-2 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-[11px] font-bold text-slate-700 cursor-pointer"
+                                className="px-2 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-[11px] font-bold text-slate-700 cursor-pointer whitespace-nowrap"
                                 title="Đổi chế độ sau khi nói"
                             >
-                                {postSpeakBehavior === 'compare' ? '🎧 Dừng so sánh' : '⚡ Tự chuyển'}
+                                <span className="sm:hidden">{postSpeakBehavior === 'compare' ? '🎧 So sánh' : '⚡ Tự qua'}</span>
+                                <span className="hidden sm:inline">{postSpeakBehavior === 'compare' ? '🎧 Dừng so sánh' : '⚡ Tự chuyển'}</span>
                             </button>
                         </div>
                     </div>
 
                     {/* Thanh tiến độ từng câu */}
-                    <div className="flex items-center gap-1 px-1 shrink-0">
+                    <div className="flex items-center gap-1 px-0.5 shrink-0">
                         {practiceList.map((item, idx) => {
                             const isDone = completedIds.has(item.id);
                             const hasRec = Boolean(recordings[item.id]);
@@ -1042,7 +1056,7 @@ export default function SpeakingClient() {
                                     type="button"
                                     onClick={() => handleGoToIndex(idx)}
                                     title={`Câu ${idx + 1}: ${item.hanzi}`}
-                                    className={`flex-1 h-2 rounded-full transition-all cursor-pointer ${
+                                    className={`flex-1 h-1.5 sm:h-2 rounded-full transition-all cursor-pointer ${
                                         idx === currentIdx
                                             ? 'bg-rose-500 ring-2 ring-rose-300 scale-y-125'
                                             : hasRec
@@ -1064,74 +1078,74 @@ export default function SpeakingClient() {
                     )}
 
                     {/* Thẻ trung tâm hiển thị Chữ Trung + Pinyin + Nghĩa Việt + Pha hiện tại */}
-                    <div className="flex-1 bg-white rounded-3xl border border-slate-200/90 shadow-md p-4 sm:p-7 flex flex-col items-center justify-between text-center relative overflow-hidden min-h-[320px]">
+                    <div className="flex-1 bg-white rounded-2xl sm:rounded-3xl border border-slate-200/90 shadow-md p-3.5 sm:p-7 flex flex-col items-center justify-between text-center relative overflow-hidden min-h-[260px] sm:min-h-[320px]">
                         {/* Header nhỏ trong thẻ */}
                         <div className="w-full flex items-center justify-between gap-2">
-                            <span className="text-[11px] font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">
+                            <span className="text-[10px] sm:text-[11px] font-bold px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full bg-slate-100 text-slate-600 truncate">
                                 {currentSentence.topicLabel}
                             </span>
                             <button
                                 type="button"
                                 onClick={() => toggleFlagSentence(currentSentence.id)}
-                                className={`text-xs font-bold px-2.5 py-1 rounded-full border transition cursor-pointer ${
+                                className={`text-[11px] sm:text-xs font-bold px-2 sm:px-2.5 py-0.5 sm:py-1 rounded-full border transition cursor-pointer whitespace-nowrap shrink-0 ${
                                     isFlagged
                                         ? 'bg-amber-100 border-amber-300 text-amber-800'
                                         : 'bg-white border-slate-200 text-slate-500 hover:text-amber-700'
                                 }`}
                             >
-                                {isFlagged ? '⭐ Cần luyện thêm' : '☆ Đánh dấu câu khó'}
+                                {isFlagged ? '⭐ Cần luyện' : '☆ Đánh dấu'}
                             </button>
                         </div>
 
                         {/* Nội dung câu: Chữ Trung, Pinyin, Nghĩa Việt */}
-                        <div className="my-auto py-3 space-y-2.5 sm:space-y-3 w-full">
-                            <div className="text-2xl sm:text-4xl font-extrabold text-slate-900 leading-snug tracking-wide px-1">
+                        <div className="my-auto py-2 sm:py-3 space-y-2 sm:space-y-3 w-full">
+                            <div className="text-[26px] sm:text-4xl font-extrabold text-slate-900 leading-snug tracking-wide px-1 break-words">
                                 {currentSentence.hanzi}
                             </div>
 
                             {showPinyin && (
-                                <div className="text-sm sm:text-lg font-semibold text-rose-600 tracking-wide">
+                                <div className="text-sm sm:text-lg font-semibold text-rose-600 tracking-wide px-1">
                                     {currentSentence.pinyin}
                                 </div>
                             )}
 
                             {showVietnamese && (
-                                <div className="text-xs sm:text-base font-medium text-slate-600 bg-slate-50 inline-block px-3.5 py-1.5 rounded-xl border border-slate-100">
+                                <div className="text-xs sm:text-base font-medium text-slate-600 bg-slate-50 inline-block px-3 py-1 sm:px-3.5 sm:py-1.5 rounded-xl border border-slate-100 max-w-full">
                                     &ldquo;{currentSentence.vietnamese}&rdquo;
                                 </div>
                             )}
 
                             {currentSentence.tip && (
-                                <div className="text-[11px] sm:text-xs text-amber-800 bg-amber-50/80 px-3 py-1.5 rounded-xl border border-amber-100 max-w-lg mx-auto">
+                                <div className="text-[11px] sm:text-xs text-amber-800 bg-amber-50/80 px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-xl border border-amber-100 max-w-lg mx-auto leading-snug">
                                     💡 {currentSentence.tip}
                                 </div>
                             )}
                         </div>
 
                         {/* Khu vực Trạng thái 4 Pha Shadowing */}
-                        <div className="w-full pt-3 border-t border-slate-100">
+                        <div className="w-full pt-2.5 sm:pt-3 border-t border-slate-100">
                             {phase === 'listening' && (
-                                <div className="py-3 px-4 rounded-2xl bg-sky-50 border border-sky-200 flex flex-col items-center gap-1.5 animate-fade-in">
-                                    <div className="flex items-center gap-2 text-sky-700 font-black text-sm sm:text-base">
-                                        <span className="inline-block animate-bounce text-lg">🔊</span>
-                                        <span>Máy đang đọc mẫu... Hãy lắng nghe kỹ ngữ điệu!</span>
+                                <div className="py-2.5 sm:py-3 px-3 sm:px-4 rounded-2xl bg-sky-50 border border-sky-200 flex flex-col items-center gap-1 animate-fade-in">
+                                    <div className="flex items-center gap-1.5 text-sky-700 font-black text-xs sm:text-base">
+                                        <span className="inline-block animate-bounce text-base sm:text-lg">🔊</span>
+                                        <span>Máy đang đọc mẫu... Hãy lắng nghe kỹ!</span>
                                     </div>
                                     <div className="text-[11px] font-semibold text-sky-600">
-                                        Sau khi đọc xong sẽ đếm ngược 3 giây để bạn nói lại
+                                        Đọc xong sẽ đếm ngược 3 giây để bạn nói lại
                                     </div>
                                 </div>
                             )}
 
                             {phase === 'countdown' && (
-                                <div className="py-2.5 px-4 rounded-2xl bg-amber-50 border-2 border-amber-300 flex items-center justify-center gap-4 animate-fade-in">
-                                    <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-full bg-amber-500 text-white font-black text-2xl sm:text-3xl flex items-center justify-center shadow-md animate-pulse">
+                                <div className="py-2 sm:py-2.5 px-3 sm:px-4 rounded-2xl bg-amber-50 border-2 border-amber-300 flex items-center justify-center gap-3 sm:gap-4 animate-fade-in">
+                                    <div className="w-11 h-11 sm:w-14 sm:h-14 rounded-full bg-amber-500 text-white font-black text-2xl sm:text-3xl flex items-center justify-center shadow-md animate-pulse shrink-0">
                                         {countdownLeft}
                                     </div>
                                     <div className="text-left">
-                                        <div className="text-amber-900 font-black text-sm sm:text-base">
+                                        <div className="text-amber-900 font-black text-xs sm:text-base">
                                             Chuẩn bị nói lại (Shadowing)...
                                         </div>
-                                        <div className="text-xs font-semibold text-amber-700">
+                                        <div className="text-[11px] sm:text-xs font-semibold text-amber-700">
                                             Hít hơi và nhẩm sẵn câu trong đầu!
                                         </div>
                                     </div>
@@ -1139,17 +1153,17 @@ export default function SpeakingClient() {
                             )}
 
                             {phase === 'speaking' && (
-                                <div className="py-3 px-4 rounded-2xl bg-rose-50 border-2 border-rose-400 space-y-2.5 animate-fade-in">
+                                <div className="py-2.5 sm:py-3 px-3 sm:px-4 rounded-2xl bg-rose-50 border-2 border-rose-400 space-y-2 animate-fade-in">
                                     <div className="flex items-center justify-between gap-2">
-                                        <div className="flex items-center gap-2 text-rose-700 font-black text-sm sm:text-base">
-                                            <span className="w-3 h-3 rounded-full bg-rose-600 animate-ping" />
+                                        <div className="flex items-center gap-2 text-rose-700 font-black text-xs sm:text-base text-left">
+                                            <span className="w-2.5 h-2.5 rounded-full bg-rose-600 animate-ping shrink-0" />
                                             <span>
                                                 {micEnabled && micStatus === 'ready'
-                                                    ? '🎙️ Đang ghi âm... Hãy nói to rõ ngay bây giờ!'
+                                                    ? '🎙️ Đang ghi âm... Hãy nói lại ngay!'
                                                     : '🗣️ Đến lượt bạn nói lại câu này!'}
                                             </span>
                                         </div>
-                                        <span className="text-xs font-black bg-rose-600 text-white px-2.5 py-0.5 rounded-full">
+                                        <span className="text-xs font-black bg-rose-600 text-white px-2.5 py-0.5 rounded-full shrink-0">
                                             {speakTimeLeft}s
                                         </span>
                                     </div>
@@ -1175,28 +1189,28 @@ export default function SpeakingClient() {
                             )}
 
                             {phase === 'reviewing' && (
-                                <div className="p-3 sm:p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3 animate-fade-in">
-                                    <div className="flex items-center justify-between">
-                                        <span className="text-xs font-black uppercase tracking-wider text-slate-700">
-                                            🎧 Nghe lại để so sánh 2 giọng đọc
+                                <div className="p-2.5 sm:p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2 sm:space-y-3 animate-fade-in">
+                                    <div className="flex items-center justify-between gap-2">
+                                        <span className="text-[11px] sm:text-xs font-black uppercase tracking-wider text-slate-700">
+                                            🎧 So sánh 2 giọng đọc
                                         </span>
                                         {currentRec ? (
-                                            <span className="text-[11px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">
-                                                ✓ Đã lưu giọng của bạn
+                                            <span className="text-[10px] sm:text-[11px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full whitespace-nowrap">
+                                                ✓ Đã lưu giọng bạn
                                             </span>
                                         ) : (
-                                            <span className="text-[11px] font-semibold text-slate-500">
-                                                Chưa có bản thu âm
+                                            <span className="text-[10px] sm:text-[11px] font-semibold text-slate-500">
+                                                Chưa có bản thu
                                             </span>
                                         )}
                                     </div>
 
-                                    {/* 3 nút so sánh trực quan */}
-                                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                                    {/* 3 nút so sánh tối ưu lưới cho Mobile (2 cột trên + 1 cột rộng dưới) */}
+                                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5 sm:gap-2">
                                         <button
                                             type="button"
                                             onClick={() => playMachineVoice(currentSentence)}
-                                            className={`px-3 py-2.5 rounded-xl border-2 text-xs font-extrabold transition cursor-pointer flex items-center justify-center gap-1.5 ${
+                                            className={`min-h-[42px] px-2.5 py-2 rounded-xl border-2 text-xs font-extrabold transition cursor-pointer flex items-center justify-center gap-1 active:scale-95 ${
                                                 playingAudio === 'machine' || playingAudio === 'compare_machine'
                                                     ? 'bg-sky-600 border-sky-600 text-white shadow-md animate-pulse'
                                                     : 'bg-white border-sky-200 text-sky-700 hover:bg-sky-50'
@@ -1205,8 +1219,8 @@ export default function SpeakingClient() {
                                             <span>🔊</span>
                                             <span>
                                                 {playingAudio === 'machine' || playingAudio === 'compare_machine'
-                                                    ? 'Đang phát giọng máy...'
-                                                    : 'Nghe Giọng Máy'}
+                                                    ? 'Đang phát...'
+                                                    : 'Giọng Máy'}
                                             </span>
                                         </button>
 
@@ -1214,7 +1228,7 @@ export default function SpeakingClient() {
                                             type="button"
                                             disabled={!currentRec}
                                             onClick={() => playUserVoice(currentSentence.id)}
-                                            className={`px-3 py-2.5 rounded-xl border-2 text-xs font-extrabold transition flex items-center justify-center gap-1.5 ${
+                                            className={`min-h-[42px] px-2.5 py-2 rounded-xl border-2 text-xs font-extrabold transition flex items-center justify-center gap-1 active:scale-95 ${
                                                 !currentRec
                                                     ? 'bg-slate-100 border-slate-200 text-slate-400 cursor-not-allowed'
                                                     : playingAudio === 'user' || playingAudio === 'compare_user'
@@ -1225,8 +1239,8 @@ export default function SpeakingClient() {
                                             <span>🎙️</span>
                                             <span>
                                                 {playingAudio === 'user' || playingAudio === 'compare_user'
-                                                    ? 'Đang phát giọng bạn...'
-                                                    : 'Nghe Giọng Bạn'}
+                                                    ? 'Đang phát...'
+                                                    : 'Giọng Bạn'}
                                             </span>
                                         </button>
 
@@ -1234,7 +1248,7 @@ export default function SpeakingClient() {
                                             type="button"
                                             disabled={!currentRec}
                                             onClick={() => playCompareSequence(currentSentence)}
-                                            className={`px-3 py-2.5 rounded-xl border-2 text-xs font-extrabold transition flex items-center justify-center gap-1.5 ${
+                                            className={`col-span-2 sm:col-span-1 min-h-[42px] px-2.5 py-2 rounded-xl border-2 text-xs font-extrabold transition flex items-center justify-center gap-1.5 active:scale-95 ${
                                                 !currentRec
                                                     ? 'bg-slate-100 border-slate-200 text-slate-400 cursor-not-allowed'
                                                     : playingAudio === 'compare_machine' || playingAudio === 'compare_user'
@@ -1254,20 +1268,20 @@ export default function SpeakingClient() {
                                     </div>
 
                                     {/* Nút Thu lại hoặc Sang câu tiếp */}
-                                    <div className="flex items-center justify-between gap-2 pt-1">
+                                    <div className="grid grid-cols-2 sm:flex sm:items-center sm:justify-between gap-2 pt-0.5">
                                         <button
                                             type="button"
                                             onClick={handleReplayCurrent}
-                                            className="px-3.5 py-2 rounded-xl bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 text-xs font-extrabold cursor-pointer flex items-center gap-1"
+                                            className="px-3 py-2.5 sm:py-2 rounded-xl bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 text-xs font-extrabold cursor-pointer flex items-center justify-center gap-1 active:scale-95"
                                         >
                                             <span>🔄</span>
-                                            <span>Luyện & Thu lại câu này</span>
+                                            <span>Thu lại câu này</span>
                                         </button>
 
                                         <button
                                             type="button"
                                             onClick={() => handleGoToIndex(currentIdx + 1)}
-                                            className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-black shadow-sm cursor-pointer flex items-center gap-1"
+                                            className="px-3 sm:px-4 py-2.5 sm:py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-black shadow-sm cursor-pointer flex items-center justify-center gap-1 active:scale-95"
                                         >
                                             <span>
                                                 {currentIdx + 1 >= practiceList.length ? 'Xem tổng kết' : 'Câu tiếp theo'}
@@ -1280,20 +1294,20 @@ export default function SpeakingClient() {
                         </div>
                     </div>
 
-                    {/* Thanh điều khiển phụ bên dưới thẻ */}
-                    <div className="flex flex-wrap items-center justify-between gap-2 px-1 py-1 text-xs shrink-0">
-                        <div className="flex items-center gap-1.5">
+                    {/* Thanh điều khiển phụ bên dưới thẻ - Bố cục 2 hàng gọn trên mobile, 1 hàng trên desktop */}
+                    <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5 sm:gap-2 px-0.5 py-0.5 text-[11px] sm:text-xs shrink-0">
+                        <div className="grid grid-cols-3 sm:flex sm:items-center gap-1.5">
                             <button
                                 type="button"
                                 onClick={() => setShowPinyin(p => !p)}
-                                className="px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 font-bold text-slate-700 hover:bg-slate-100 cursor-pointer"
+                                className="min-h-[36px] px-2 sm:px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 font-bold text-slate-700 hover:bg-slate-100 cursor-pointer active:scale-95 whitespace-nowrap"
                             >
                                 Pinyin: {showPinyin ? 'BẬT' : 'TẮT'}
                             </button>
                             <button
                                 type="button"
                                 onClick={() => setShowVietnamese(p => !p)}
-                                className="px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 font-bold text-slate-700 hover:bg-slate-100 cursor-pointer"
+                                className="min-h-[36px] px-2 sm:px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 font-bold text-slate-700 hover:bg-slate-100 cursor-pointer active:scale-95 whitespace-nowrap"
                             >
                                 Nghĩa: {showVietnamese ? 'BẬT' : 'TẮT'}
                             </button>
@@ -1302,33 +1316,33 @@ export default function SpeakingClient() {
                                 onClick={() =>
                                     setSpeechRate(r => (r === 0.72 ? 0.85 : r === 0.85 ? 1.0 : 0.72))
                                 }
-                                className="px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 font-bold text-slate-700 hover:bg-slate-100 cursor-pointer"
+                                className="min-h-[36px] px-2 sm:px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 font-bold text-slate-700 hover:bg-slate-100 cursor-pointer active:scale-95 whitespace-nowrap"
                                 title="Thay đổi tốc độ máy đọc"
                             >
                                 ⚡ {speechRate}x
                             </button>
                         </div>
 
-                        <div className="flex items-center gap-1.5">
+                        <div className="grid grid-cols-3 sm:flex sm:items-center gap-1.5">
                             <button
                                 type="button"
                                 disabled={currentIdx === 0}
                                 onClick={() => handleGoToIndex(currentIdx - 1)}
-                                className="px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 font-bold text-slate-600 disabled:opacity-40 cursor-pointer"
+                                className="min-h-[38px] sm:min-h-[36px] px-2 sm:px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 font-bold text-slate-600 disabled:opacity-40 cursor-pointer active:scale-95 whitespace-nowrap"
                             >
                                 ← Trước
                             </button>
                             <button
                                 type="button"
                                 onClick={handleReplayCurrent}
-                                className="px-2.5 py-1.5 rounded-xl bg-amber-100 border border-amber-200 font-bold text-amber-800 cursor-pointer"
+                                className="min-h-[38px] sm:min-h-[36px] px-2 sm:px-2.5 py-1.5 rounded-xl bg-amber-100 border border-amber-200 font-bold text-amber-800 cursor-pointer active:scale-95 whitespace-nowrap"
                             >
                                 🔄 Đọc lại
                             </button>
                             <button
                                 type="button"
                                 onClick={() => handleGoToIndex(currentIdx + 1)}
-                                className="px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 font-bold text-rose-600 cursor-pointer"
+                                className="min-h-[38px] sm:min-h-[36px] px-2 sm:px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 font-bold text-rose-600 cursor-pointer active:scale-95 whitespace-nowrap"
                             >
                                 {currentIdx + 1 >= practiceList.length ? 'Kết thúc →' : 'Qua câu →'}
                             </button>
@@ -1344,7 +1358,13 @@ export default function SpeakingClient() {
     const flaggedSentences = practiceList.filter(s => flaggedIds.has(s.id));
 
     return (
-        <div className="min-h-dvh bg-slate-50 text-slate-900 py-6 px-3 sm:px-5">
+        <div
+            className="min-h-dvh bg-slate-50 text-slate-900 py-5 px-3 sm:px-5 touch-manipulation"
+            style={{
+                paddingTop: 'max(env(safe-area-inset-top, 0px), 16px)',
+                paddingBottom: 'max(env(safe-area-inset-bottom, 0px), 24px)',
+            }}
+        >
             <div className="max-w-3xl mx-auto space-y-5">
                 {/* Card chúc mừng */}
                 <section className="bg-white rounded-3xl p-5 sm:p-7 border border-slate-200 shadow-md text-center space-y-3">
@@ -1438,44 +1458,44 @@ export default function SpeakingClient() {
                                     <div className="text-xs text-slate-500">{item.vietnamese}</div>
                                 </div>
 
-                                <div className="flex flex-wrap sm:flex-col gap-1.5 shrink-0">
+                                <div className={hasRec ? "grid grid-cols-3 sm:flex sm:flex-col gap-1.5 w-full sm:w-auto shrink-0" : "flex gap-1.5 shrink-0"}>
                                     <button
                                         type="button"
                                         onClick={() => playMachineVoice(item)}
-                                        className={`px-3 py-1.5 rounded-xl border text-xs font-bold cursor-pointer transition ${
+                                        className={`px-2 sm:px-3 py-2 sm:py-1.5 rounded-xl border text-[11px] sm:text-xs font-bold cursor-pointer transition text-center whitespace-nowrap ${
                                             playingItemId === item.id &&
                                             (playingAudio === 'machine' || playingAudio === 'compare_machine')
                                                 ? 'bg-sky-600 border-sky-600 text-white animate-pulse'
                                                 : 'bg-sky-50 hover:bg-sky-100 border-sky-200 text-sky-700'
                                         }`}
                                     >
-                                        🔊 Giọng máy
+                                        🔊 <span className="sm:hidden">Máy</span><span className="hidden sm:inline">Giọng máy</span>
                                     </button>
                                     {hasRec && (
                                         <>
                                             <button
                                                 type="button"
                                                 onClick={() => playUserVoice(item.id)}
-                                                className={`px-3 py-1.5 rounded-xl border text-xs font-bold cursor-pointer transition ${
+                                                className={`px-2 sm:px-3 py-2 sm:py-1.5 rounded-xl border text-[11px] sm:text-xs font-bold cursor-pointer transition text-center whitespace-nowrap ${
                                                     playingItemId === item.id &&
                                                     (playingAudio === 'user' || playingAudio === 'compare_user')
                                                         ? 'bg-emerald-600 border-emerald-600 text-white animate-pulse'
                                                         : 'bg-emerald-50 hover:bg-emerald-100 border-emerald-200 text-emerald-700'
                                                 }`}
                                             >
-                                                🎙️ Giọng bạn
+                                                🎙️ <span className="sm:hidden">Bạn</span><span className="hidden sm:inline">Giọng bạn</span>
                                             </button>
                                             <button
                                                 type="button"
                                                 onClick={() => playCompareSequence(item)}
-                                                className={`px-3 py-1.5 rounded-xl border text-xs font-extrabold cursor-pointer transition ${
+                                                className={`px-2 sm:px-3 py-2 sm:py-1.5 rounded-xl border text-[11px] sm:text-xs font-extrabold cursor-pointer transition text-center whitespace-nowrap ${
                                                     playingItemId === item.id &&
                                                     (playingAudio === 'compare_machine' || playingAudio === 'compare_user')
                                                         ? 'bg-purple-600 border-purple-600 text-white shadow-sm'
                                                         : 'bg-purple-50 hover:bg-purple-100 border-purple-200 text-purple-800'
                                                 }`}
                                             >
-                                                🔁 Máy → Bạn
+                                                🔁 <span className="sm:hidden">So sánh</span><span className="hidden sm:inline">Máy → Bạn</span>
                                             </button>
                                         </>
                                     )}

@@ -142,6 +142,10 @@ export default function HeaderServer() {
                     </nav>
 
                     <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                        <Link href="/luyen-noi" className="sm:hidden inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-rose-50 border border-rose-200 text-rose-600 text-[11px] font-extrabold whitespace-nowrap">
+                            <span>🎙️</span>
+                            <span>Luyện Nói</span>
+                        </Link>
                         <Link href="/kiem-tra-trinh-do" className="hidden sm:inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-[var(--accent)] text-white text-xs xl:text-[13px] font-bold shadow-sm hover:opacity-90 transition whitespace-nowrap">
                             <span>📝</span>
                             <span>Test HSK</span>

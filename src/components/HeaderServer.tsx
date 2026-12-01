@@ -14,6 +14,7 @@ export default function HeaderServer() {
         { label: '🏢 Giao tiếp Công ty', href: '/khoa-hoc/cong-ty' },
         { label: '🎨 Tiếng Trung Trẻ em', href: '/tre-em' },
         { label: '📝 Test Trình Độ Đầu Vào', href: '/kiem-tra-trinh-do' },
+        { label: '🎙️ Luyện Nói Shadowing', href: '/luyen-noi' },
         { label: '🎮 Game Từ Vựng', href: '/tro-choi' },
     ];
 
@@ -129,7 +130,10 @@ export default function HeaderServer() {
                         <Link href="/gioi-thieu" prefetch={true} className="text-sm font-medium text-[var(--muted)] hover:text-[var(--text)] transition-all px-3 py-2 rounded-md hover:bg-white/60">
                             Giới thiệu
                         </Link>
-                        <Link href="/tro-choi" prefetch={true} className="text-sm font-bold text-[var(--accent)] hover:opacity-80 transition-all px-3 py-2 rounded-md hover:bg-white/60 flex items-center gap-1.5 border border-[var(--accent)]/30 bg-[var(--accent)]/5">
+                        <Link href="/luyen-noi" prefetch={true} className="text-sm font-bold text-rose-600 hover:opacity-80 transition-all px-3 py-2 rounded-md hover:bg-white/60 flex items-center gap-1.5 border border-rose-500/30 bg-rose-50/70 whitespace-nowrap">
+                            <span>🎙️</span> Luyện Nói
+                        </Link>
+                        <Link href="/tro-choi" prefetch={true} className="text-sm font-bold text-[var(--accent)] hover:opacity-80 transition-all px-3 py-2 rounded-md hover:bg-white/60 flex items-center gap-1.5 border border-[var(--accent)]/30 bg-[var(--accent)]/5 whitespace-nowrap">
                             <span>🎮</span> Game Từ Vựng
                         </Link>
                     </nav>

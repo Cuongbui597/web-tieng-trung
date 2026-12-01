@@ -44,7 +44,7 @@ export default function SearchToggle() {
     return (
         <div ref={containerRef} className="relative flex items-center">
             <div
-                className={`absolute left-0 top-1/2 -translate-y-1/2 flex items-center transition-all duration-300 ease-in-out overflow-hidden ${isOpen ? 'w-64 opacity-100 pl-10' : 'w-0 opacity-0'
+                className={`absolute right-0 top-1/2 -translate-y-1/2 flex items-center transition-all duration-300 ease-in-out overflow-hidden ${isOpen ? 'w-60 opacity-100 pr-10' : 'w-0 opacity-0'
                     }`}
             >
                 <form onSubmit={handleSearch} className="w-full relative">

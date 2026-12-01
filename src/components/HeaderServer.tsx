@@ -19,53 +19,56 @@ export default function HeaderServer() {
     ];
 
     return (
-        <header className="bg-[color:rgba(255,250,245,0.85)] border-b border-[var(--border)] sticky top-0 z-50 backdrop-blur-md">
-            {/* Top bar */}
+        <header className="bg-[color:rgba(255,250,245,0.88)] border-b border-[var(--border)] sticky top-0 z-50 backdrop-blur-md">
+            {/* Top bar - gọn nhẹ */}
             <div className="hidden md:block bg-[color:rgba(255,255,255,0.65)] border-b border-[var(--border)]">
-                <div className="container-app h-10 flex items-center justify-between">
-                    <div className="flex items-center gap-6 text-xs text-[var(--muted)]">
-                        <a href={`tel:${phone}`} className="hover:text-[var(--text)] transition font-medium" aria-label="Gọi hotline">
+                <div className="container-app h-8 flex items-center justify-between text-[11px] text-[var(--muted)]">
+                    <div className="flex items-center gap-4">
+                        <a href={`tel:${phone}`} className="hover:text-[var(--text)] transition font-medium whitespace-nowrap" aria-label="Gọi hotline">
                             Hotline: {phone}
                         </a>
-                        <span className="hidden lg:inline">Giờ học: 08:00 – 21:00</span>
-                        <span className="hidden lg:inline">Đào tạo HSK 1→3, Giao tiếp thực chiến & Trẻ em</span>
+                        <span className="hidden lg:inline whitespace-nowrap">Giờ học: 08:00 – 21:00</span>
+                        <span className="hidden xl:inline whitespace-nowrap">Đào tạo HSK 1→3, Giao tiếp thực chiến & Trẻ em</span>
                     </div>
-                    <div className="flex items-center gap-4 text-xs">
-                        <Link href="/chinh-sach" className="text-[var(--muted)] hover:text-[var(--text)] transition">
+                    <div className="flex items-center gap-3.5">
+                        <Link href="/gioi-thieu" className="hover:text-[var(--text)] transition whitespace-nowrap lg:hidden">
+                            Giới thiệu
+                        </Link>
+                        <Link href="/chinh-sach" className="hover:text-[var(--text)] transition whitespace-nowrap">
                             Chính sách
                         </Link>
-                        <Link href="/lien-he" className="text-[var(--muted)] hover:text-[var(--text)] transition">
+                        <Link href="/lien-he" className="hover:text-[var(--text)] transition whitespace-nowrap">
                             Liên hệ
                         </Link>
                     </div>
                 </div>
             </div>
 
-            {/* Main header */}
+            {/* Main header - nhỏ gọn, thoáng và dễ đọc */}
             <div className="container-app">
-                <div className="flex justify-between items-center h-16 gap-4">
+                <div className="flex justify-between items-center h-14 gap-2 xl:gap-3">
                     <Link
                         href="/"
-                        className="font-[family:var(--font-serif)] font-bold text-lg sm:text-xl tracking-tight hover:opacity-90 transition flex items-center gap-2"
+                        className="font-[family:var(--font-serif)] font-bold text-base sm:text-lg tracking-tight hover:opacity-90 transition flex items-center gap-1.5 shrink-0 whitespace-nowrap"
                     >
-                        <span className="w-8 h-8 rounded-lg bg-[var(--accent)] text-white flex items-center justify-center text-base font-bold shadow-sm">
+                        <span className="w-7 h-7 rounded-lg bg-[var(--accent)] text-white flex items-center justify-center text-sm font-bold shadow-sm">
                             汉
                         </span>
                         <span className="text-gradient-accent">HSK Việt</span>
-                        <span className="hidden sm:inline-flex badge-gradient text-xs">Đà Nẵng</span>
+                        <span className="hidden xl:inline-flex badge-gradient text-[10px] px-2 py-0.5">Đà Nẵng</span>
                     </Link>
 
                     {/* Desktop nav */}
-                    <nav className="hidden lg:flex items-center gap-2">
-                        <Link href="/" prefetch={true} className="text-sm font-medium text-[var(--muted)] hover:text-[var(--text)] transition-all px-3 py-2 rounded-md hover:bg-white/60">
+                    <nav className="hidden lg:flex items-center gap-0.5 xl:gap-1 min-w-0">
+                        <Link href="/" prefetch={true} className="text-[13px] font-medium text-[var(--muted)] hover:text-[var(--text)] transition-all px-2 xl:px-2.5 py-1.5 rounded-lg hover:bg-white/70 whitespace-nowrap">
                             Trang chủ
                         </Link>
 
                         {/* Dropdown Khóa học */}
                         <div className="relative group">
-                            <Link href="/khoa-hoc" className="text-sm font-medium text-[var(--muted)] hover:text-[var(--text)] transition-all px-3 py-2 rounded-md hover:bg-white/60 inline-flex items-center gap-1">
+                            <Link href="/khoa-hoc" className="text-[13px] font-medium text-[var(--muted)] hover:text-[var(--text)] transition-all px-2 xl:px-2.5 py-1.5 rounded-lg hover:bg-white/70 inline-flex items-center gap-1 whitespace-nowrap">
                                 Khóa học
-                                <svg className="w-3.5 h-3.5 text-[var(--muted)] group-hover:rotate-180 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <svg className="w-3 h-3 text-[var(--muted)] group-hover:rotate-180 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
                                 </svg>
                             </Link>
@@ -121,26 +124,27 @@ export default function HeaderServer() {
                             </div>
                         </div>
 
-                        <Link href="/hoc-phi" prefetch={true} className="text-sm font-medium text-[var(--muted)] hover:text-[var(--text)] transition-all px-3 py-2 rounded-md hover:bg-white/60">
+                        <Link href="/hoc-phi" prefetch={true} className="text-[13px] font-medium text-[var(--muted)] hover:text-[var(--text)] transition-all px-2 xl:px-2.5 py-1.5 rounded-lg hover:bg-white/70 whitespace-nowrap">
                             Học phí
                         </Link>
-                        <Link href="/bai-viet" prefetch={true} className="text-sm font-medium text-[var(--muted)] hover:text-[var(--text)] transition-all px-3 py-2 rounded-md hover:bg-white/60">
-                            Kinh nghiệm học
+                        <Link href="/bai-viet" prefetch={true} className="text-[13px] font-medium text-[var(--muted)] hover:text-[var(--text)] transition-all px-2 xl:px-2.5 py-1.5 rounded-lg hover:bg-white/70 whitespace-nowrap">
+                            Kinh nghiệm
                         </Link>
-                        <Link href="/gioi-thieu" prefetch={true} className="text-sm font-medium text-[var(--muted)] hover:text-[var(--text)] transition-all px-3 py-2 rounded-md hover:bg-white/60">
+                        <Link href="/gioi-thieu" prefetch={true} className="text-[13px] font-medium text-[var(--muted)] hover:text-[var(--text)] transition-all px-2 xl:px-2.5 py-1.5 rounded-lg hover:bg-white/70 whitespace-nowrap">
                             Giới thiệu
                         </Link>
-                        <Link href="/luyen-noi" prefetch={true} className="text-sm font-bold text-rose-600 hover:opacity-80 transition-all px-3 py-2 rounded-md hover:bg-white/60 flex items-center gap-1.5 border border-rose-500/30 bg-rose-50/70 whitespace-nowrap">
+                        <Link href="/luyen-noi" prefetch={true} className="text-[13px] font-bold text-rose-600 hover:bg-rose-100/70 transition-all px-2.5 py-1 rounded-full flex items-center gap-1 border border-rose-500/25 bg-rose-50/80 whitespace-nowrap ml-0.5">
                             <span>🎙️</span> Luyện Nói
                         </Link>
-                        <Link href="/tro-choi" prefetch={true} className="text-sm font-bold text-[var(--accent)] hover:opacity-80 transition-all px-3 py-2 rounded-md hover:bg-white/60 flex items-center gap-1.5 border border-[var(--accent)]/30 bg-[var(--accent)]/5 whitespace-nowrap">
-                            <span>🎮</span> Game Từ Vựng
+                        <Link href="/tro-choi" prefetch={true} className="text-[13px] font-bold text-[var(--accent)] hover:opacity-85 transition-all px-2.5 py-1 rounded-full flex items-center gap-1 border border-[var(--accent)]/25 bg-[var(--accent)]/5 whitespace-nowrap ml-0.5">
+                            <span>🎮</span> Trò chơi
                         </Link>
                     </nav>
 
-                    <div className="flex items-center gap-2 sm:gap-3">
-                        <Link href="/kiem-tra-trinh-do" className="hidden sm:inline-flex btn btn-primary font-semibold shadow-sm hover:shadow transition-transform hover:-translate-y-0.5 animate-pulse">
-                            📝 Test Đầu Vào HSK
+                    <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                        <Link href="/kiem-tra-trinh-do" className="hidden sm:inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-[var(--accent)] text-white text-xs xl:text-[13px] font-bold shadow-sm hover:opacity-90 transition whitespace-nowrap">
+                            <span>📝</span>
+                            <span>Test HSK</span>
                         </Link>
 
                         <div className="hidden lg:block">

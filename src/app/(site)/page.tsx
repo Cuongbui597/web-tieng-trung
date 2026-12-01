@@ -103,34 +103,160 @@ export default async function Home() {
 
             <div className="relative z-10">
                 {/* Hero */}
-                <section className="pt-14 pb-14 md:pt-24 md:pb-24 flex items-center justify-center min-h-[60vh]">
+                <section className="pt-10 pb-10 md:pt-20 md:pb-14 flex items-center justify-center">
                     <div className="container-app">
-                        <div className="max-w-4xl mx-auto text-center p-8 md:p-12 rounded-[2.5rem] bg-white/20 backdrop-blur-lg border border-white/20 shadow-2xl">
-                            <div className="inline-flex badge-gradient mb-6 bg-white/30 backdrop-blur-2xl ring-1 ring-white/20 shadow-sm">HSK 1 · HSK 2 · HSK 3 · Giao tiếp · Trẻ em</div>
-                            <h1 className="text-4xl md:text-6xl lg:text-7xl font-bold text-gray-900 mb-6 tracking-tight drop-shadow-sm">
+                        <div className="max-w-4xl mx-auto text-center p-6 sm:p-8 md:p-12 rounded-[2rem] sm:rounded-[2.5rem] bg-white/20 backdrop-blur-lg border border-white/20 shadow-2xl">
+                            <div className="inline-flex badge-gradient mb-4 sm:mb-6 bg-white/30 backdrop-blur-2xl ring-1 ring-white/20 shadow-sm text-xs sm:text-sm">HSK 1 · HSK 2 · HSK 3 · Giao tiếp · Trẻ em</div>
+                            <h1 className="text-3xl sm:text-4xl md:text-6xl lg:text-7xl font-bold text-gray-900 mb-4 sm:mb-6 tracking-tight drop-shadow-sm">
                                 Học Tiếng Trung{' '}
                                 <span className="text-gradient-accent">Đúng Trọng Tâm</span>
                             </h1>
-                            <p className="text-lg md:text-xl text-gray-800 mb-4 max-w-2xl mx-auto font-medium leading-relaxed drop-shadow-sm">
+                            <p className="text-base sm:text-lg md:text-xl text-gray-800 mb-3 sm:mb-4 max-w-2xl mx-auto font-medium leading-relaxed drop-shadow-sm">
                                 Lộ trình từ HSK 1 → HSK 3. Giao tiếp công xưởng, công ty. Tiếng Trung vui học cho trẻ em.
                             </p>
-                            <p className="text-base text-gray-700 mb-10 max-w-xl mx-auto font-normal">
-                                Học online & offline tại Đà Nẵng · Lớp nhỏ · Giáo viên kinh nghiệm
+                            <p className="text-sm sm:text-base text-gray-700 mb-7 sm:mb-9 max-w-xl mx-auto font-normal">
+                                Học online &amp; offline tại Đà Nẵng · Lớp nhỏ · Giáo viên kinh nghiệm
                             </p>
-                            <div className="flex gap-4 flex-wrap justify-center">
-                                <Link href="/khoa-hoc/hsk-1" className="btn btn-gradient shine-gradient px-8 py-3 text-lg shadow-xl hover:scale-105 transition-transform">
+                            <div className="flex gap-3 sm:gap-4 flex-wrap justify-center">
+                                <Link href="/khoa-hoc/hsk-1" className="btn btn-gradient shine-gradient px-6 sm:px-8 py-3 text-base sm:text-lg shadow-xl hover:scale-105 transition-transform">
                                     Xem khóa học
                                 </Link>
-                                <Link href="/kiem-tra-trinh-do" className="btn bg-white/30 backdrop-blur-xl text-gray-900 border-white/30 hover:bg-white/60 px-8 py-3 text-lg shadow-lg hover:scale-105 transition-transform font-bold inline-flex items-center gap-2">
+                                <Link href="/kiem-tra-trinh-do" className="btn bg-white/40 backdrop-blur-xl text-gray-900 border-white/40 hover:bg-white/70 px-6 sm:px-8 py-3 text-base sm:text-lg shadow-lg hover:scale-105 transition-transform font-bold inline-flex items-center gap-2">
                                     <span>📝</span> Test Đầu Vào (20 câu)
+                                </Link>
+                            </div>
+
+                            {/* Lối tắt tự luyện miễn phí ngay trên Hero */}
+                            <div className="mt-5 sm:mt-6 flex flex-wrap items-center justify-center gap-2 text-xs sm:text-sm">
+                                <span className="text-gray-700 font-medium w-full sm:w-auto">Hoặc tự luyện miễn phí ngay:</span>
+                                <Link href="/luyen-noi" className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-rose-50/90 hover:bg-rose-100 text-rose-700 font-bold border border-rose-200/80 shadow-xs transition">
+                                    <span>🎙️</span> Luyện Nói Shadowing
+                                </Link>
+                                <Link href="/tro-choi" className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-amber-50/90 hover:bg-amber-100 text-amber-800 font-bold border border-amber-200/80 shadow-xs transition">
+                                    <span>🎮</span> Game Từ Vựng &amp; Ghép Câu
                                 </Link>
                             </div>
                         </div>
                     </div>
                 </section>
 
+                {/* Khu vực Tự Luyện Tương Tác: Luyện Nói & Trò Chơi */}
+                <section className="py-10 sm:py-14 px-4">
+                    <div className="container-app">
+                        <div className="text-center max-w-2xl mx-auto mb-8 sm:mb-10">
+                            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-100/80 text-rose-700 text-xs font-extrabold uppercase tracking-wider mb-2.5">
+                                <span>✨</span> Tự Luyện Phản Xạ Miễn Phí 24/7
+                            </div>
+                            <h2 className="text-2xl sm:text-3xl md:text-4xl font-[family:var(--font-serif)] font-semibold text-[var(--text)] tracking-tight">
+                                Học Đi Đôi Với Thực Hành Tức Thì
+                            </h2>
+                            <p className="text-sm sm:text-base text-[var(--muted)] mt-2">
+                                Mở miệng luyện phát âm mỗi ngày và rèn phản xạ từ vựng – ghép câu ngay trên trình duyệt
+                            </p>
+                        </div>
+
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
+                            {/* Card 1: Khu vực Luyện Nói Shadowing */}
+                            <div className="card rounded-[2rem] p-6 sm:p-8 bg-gradient-to-br from-rose-50/90 via-white/85 to-amber-50/70 backdrop-blur-xl border border-rose-200/70 shadow-xl flex flex-col justify-between gap-5">
+                                <div className="space-y-3">
+                                    <div className="flex items-center justify-between gap-2">
+                                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-100 text-rose-700 text-xs font-extrabold border border-rose-200">
+                                            <span>🎙️</span> Khu Vực Luyện Nói
+                                        </span>
+                                        <span className="text-xl font-[family:var(--font-serif)] font-bold text-rose-600/80">
+                                            开口说
+                                        </span>
+                                    </div>
+
+                                    <h3 className="text-xl sm:text-2xl font-black text-slate-900">
+                                        Luyện Nói Tiếng Trung Shadowing
+                                    </h3>
+
+                                    <p className="text-sm text-slate-600 leading-relaxed">
+                                        Máy đọc mẫu giọng bản ngữ (Chữ Hán, Pinyin, Nghĩa Việt), đếm ngược <strong>3 giây lấy hơi</strong> và dành <strong>10 giây</strong> để bạn nói lại. Hỗ trợ ghi âm để <strong>nghe đối chiếu 2 giọng đọc</strong> trực tiếp.
+                                    </p>
+
+                                    <div className="flex flex-wrap gap-1.5 pt-1">
+                                        <span className="px-2.5 py-1 rounded-lg bg-white/90 border border-rose-100 text-[11px] font-bold text-slate-700">
+                                            🗣️ 20 câu giao tiếp chuẩn
+                                        </span>
+                                        <span className="px-2.5 py-1 rounded-lg bg-white/90 border border-rose-100 text-[11px] font-bold text-slate-700">
+                                            ⏱️ Đếm ngược 3s · Đọc 10s
+                                        </span>
+                                        <span className="px-2.5 py-1 rounded-lg bg-white/90 border border-rose-100 text-[11px] font-bold text-slate-700">
+                                            🎧 So sánh Máy → Bạn
+                                        </span>
+                                    </div>
+                                </div>
+
+                                <div className="pt-1">
+                                    <Link
+                                        href="/luyen-noi"
+                                        className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-2xl bg-gradient-to-r from-rose-600 to-amber-500 text-white text-sm sm:text-base font-black shadow-md shadow-rose-500/20 hover:brightness-105 active:scale-[0.99] transition"
+                                    >
+                                        <span>🎙️</span>
+                                        <span>Vào Luyện Nói Ngay</span>
+                                        <span>→</span>
+                                    </Link>
+                                </div>
+                            </div>
+
+                            {/* Card 2: Đấu Trường Trò Chơi */}
+                            <div className="card rounded-[2rem] p-6 sm:p-8 bg-gradient-to-br from-amber-50/90 via-white/85 to-rose-50/60 backdrop-blur-xl border border-amber-200/80 shadow-xl flex flex-col justify-between gap-5">
+                                <div className="space-y-3">
+                                    <div className="flex items-center justify-between gap-2">
+                                        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-extrabold border border-amber-200">
+                                            <span>🎮</span> Đấu Trường Trò Chơi
+                                        </span>
+                                        <span className="text-xl font-[family:var(--font-serif)] font-bold text-amber-600/80">
+                                            边玩边学
+                                        </span>
+                                    </div>
+
+                                    <h3 className="text-xl sm:text-2xl font-black text-slate-900">
+                                        Game Từ Vựng &amp; Bậc Thầy Ghép Câu
+                                    </h3>
+
+                                    <p className="text-sm text-slate-600 leading-relaxed">
+                                        Thử thách phản xạ 60 giây với hơn <strong>730+ từ vựng HSK 1–5</strong>, rèn cấu trúc ngữ pháp câu chữ 把 / lượng từ và mở khóa màn chơi ẩn <strong>Cứu Máy Bay Rơi 120s</strong>.
+                                    </p>
+
+                                    <div className="flex flex-wrap gap-1.5 pt-1">
+                                        <span className="px-2.5 py-1 rounded-lg bg-white/90 border border-amber-100 text-[11px] font-bold text-slate-700">
+                                            ⚡ Từ Vựng Tan Biến
+                                        </span>
+                                        <span className="px-2.5 py-1 rounded-lg bg-white/90 border border-amber-100 text-[11px] font-bold text-slate-700">
+                                            🧩 Bậc Thầy Ghép Câu
+                                        </span>
+                                        <span className="px-2.5 py-1 rounded-lg bg-white/90 border border-amber-100 text-[11px] font-bold text-slate-700">
+                                            ✈️ Thử thách HSK 4–5
+                                        </span>
+                                    </div>
+                                </div>
+
+                                <div className="flex flex-wrap gap-2 pt-1">
+                                    <Link
+                                        href="/tro-choi"
+                                        className="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white text-sm sm:text-base font-black shadow-md active:scale-[0.99] transition whitespace-nowrap"
+                                    >
+                                        <span>⚡</span>
+                                        <span>Chơi Từ Vựng</span>
+                                    </Link>
+                                    <Link
+                                        href="/tro-choi?mode=sentence"
+                                        className="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-4 py-3 rounded-2xl bg-white hover:bg-amber-50 text-slate-800 border-2 border-amber-200 text-sm font-extrabold active:scale-[0.99] transition whitespace-nowrap"
+                                    >
+                                        <span>🧩</span>
+                                        <span>Ghép Câu</span>
+                                    </Link>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
                 {/* 6 Khóa học */}
-                <section className="py-24 px-4 bg-white/30 backdrop-blur-2xl">
+                <section className="py-16 sm:py-20 px-4 bg-white/30 backdrop-blur-2xl">
                     <div className="container-app">
                         <div className="flex items-end justify-between gap-4 mb-10">
                             <div>

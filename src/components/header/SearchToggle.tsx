@@ -19,11 +19,35 @@ export default function SearchToggle() {
 
     const handleSearch = (e: React.FormEvent) => {
         e.preventDefault();
-        if (query.trim()) {
-            router.push(`/cua-hang?search=${encodeURIComponent(query.trim())}`);
-            setIsOpen(false);
-            setQuery(''); // Optional: clear after search
+        const q = query.trim().toLowerCase();
+        if (!q) return;
+
+        if (q.includes('nói') || q.includes('shadowing') || q.includes('phát âm')) {
+            router.push('/luyen-noi');
+        } else if (q.includes('game') || q.includes('chơi') || q.includes('từ vựng')) {
+            router.push('/tro-choi');
+        } else if (q.includes('test') || q.includes('kiểm tra') || q.includes('trình độ')) {
+            router.push('/kiem-tra-trinh-do');
+        } else if (q.includes('học phí') || q.includes('giá')) {
+            router.push('/hoc-phi');
+        } else if (q.includes('hsk 1') || q.includes('hsk1') || q.includes('sơ cấp')) {
+            router.push('/khoa-hoc/hsk-1');
+        } else if (q.includes('hsk 2') || q.includes('hsk2')) {
+            router.push('/khoa-hoc/hsk-2');
+        } else if (q.includes('hsk 3') || q.includes('hsk3')) {
+            router.push('/khoa-hoc/hsk-3');
+        } else if (q.includes('xưởng') || q.includes('nhà máy')) {
+            router.push('/khoa-hoc/cong-xuong');
+        } else if (q.includes('công ty') || q.includes('văn phòng')) {
+            router.push('/khoa-hoc/cong-ty');
+        } else if (q.includes('trẻ em') || q.includes('thiếu nhi')) {
+            router.push('/tre-em');
+        } else {
+            router.push('/khoa-hoc');
         }
+
+        setIsOpen(false);
+        setQuery('');
     };
 
     // Close on click outside
@@ -53,7 +77,7 @@ export default function SearchToggle() {
                         type="text"
                         value={query}
                         onChange={(e) => setQuery(e.target.value)}
-                        placeholder="Tìm kiếm..."
+                        placeholder="Tìm khóa học, HSK, luyện nói..."
                         className="w-full pl-4 pr-4 py-2 text-sm bg-[var(--surface)] border border-[var(--border)] rounded-full shadow-lg outline-none focus:border-[var(--accent)]"
                     />
                 </form>

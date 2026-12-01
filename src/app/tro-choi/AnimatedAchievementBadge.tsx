@@ -3,8 +3,8 @@
 import { useState, useRef, useEffect } from 'react';
 
 export interface PilotTier {
-    level: 1 | 2 | 3 | 4 | 5;
-    rankCode: 'SSS+' | 'SSS' | 'SS' | 'S' | 'A';
+    level: 1 | 2 | 3 | 4 | 5 | 6;
+    rankCode: 'SSS+' | 'SSS' | 'SS' | 'S' | 'A' | 'B';
     title: string;
     subtitle: string;
     description: string;
@@ -63,7 +63,7 @@ export function getPilotTier(rescuedSeconds: number): PilotTier {
             },
             icon: '🦅',
         };
-    } else if (rescuedSeconds >= 65) {
+    } else if (rescuedSeconds >= 70) {
         return {
             level: 3,
             rankCode: 'SS',
@@ -83,7 +83,7 @@ export function getPilotTier(rescuedSeconds: number): PilotTier {
             },
             icon: '⚡',
         };
-    } else if (rescuedSeconds >= 40) {
+    } else if (rescuedSeconds >= 50) {
         return {
             level: 4,
             rankCode: 'S',
@@ -103,14 +103,14 @@ export function getPilotTier(rescuedSeconds: number): PilotTier {
             },
             icon: '🛡️',
         };
-    } else {
+    } else if (rescuedSeconds >= 35) {
         return {
             level: 5,
             rankCode: 'A',
             title: 'HỌC VIÊN BAY KIÊN CƯỜNG',
-            subtitle: 'Khởi Đầu Đầy Triển Vọng',
-            description: 'Khởi đầu kiên cường và đầy triển vọng, rèn luyện phản xạ để tiếp tục bứt phá!',
-            stars: 1,
+            subtitle: 'Vượt Qua Thử Thách Khởi Đầu',
+            description: 'Đã bắt nhịp tốt với tốc độ bay và ghi điểm cộng giờ đầu tiên, tiếp tục bứt phá nhé!',
+            stars: 2,
             color: {
                 primary: '#cd7f32',
                 secondary: '#b45309',
@@ -122,6 +122,26 @@ export function getPilotTier(rescuedSeconds: number): PilotTier {
                 text: 'text-amber-200',
             },
             icon: '🎖️',
+        };
+    } else {
+        return {
+            level: 6,
+            rankCode: 'B',
+            title: 'PHI CÔNG TẬP SỰ',
+            subtitle: 'Bước Đầu Làm Quen Bầu Trời',
+            description: 'Hãy đọc kỹ đáp án và trả lời đúng nhiều câu hơn để tích thêm giây bay nhé!',
+            stars: 1,
+            color: {
+                primary: '#94a3b8',
+                secondary: '#475569',
+                accent: '#cbd5e1',
+                glow: 'rgba(148, 163, 184, 0.5)',
+                badgeBg: 'from-slate-600 via-slate-800 to-slate-950',
+                ring: '#64748b',
+                banner: 'from-slate-600 via-slate-500 to-slate-700',
+                text: 'text-slate-200',
+            },
+            icon: '🛫',
         };
     }
 }

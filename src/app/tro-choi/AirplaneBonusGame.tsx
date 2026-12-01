@@ -83,16 +83,16 @@ export default function AirplaneBonusGame({
     // Bộ nhớ lịch sử từ vừa hỏi để không lặp lại trong cùng một lượt bay
     const recentlyUsedWordIdsRef = useRef<Set<string>>(new Set());
 
-    // Hàm chọn ngẫu nhiên từ theo tầng độ khó thời gian sinh tồn:
-    // Tầng 1 (0s - 24s): 50% HSK 2 + 50% HSK 3
-    // Tầng 2 (25s - 49s): 70% HSK 4 + 30% HSK 3
-    // Tầng 3 (>= 50s): 75% HSK 5 + 25% HSK 4
-    const getRandomWord = useCallback((elapsedSec: number): AirplaneWordItem => {
+    // Hàm chọn ngẫu nhiên từ theo độ cao máy bay (bay thấp thì dễ, bay cao thì HSK 4-5):
+    // Bay thấp (< 40%, dưới 2000m): 60% HSK 2 + 40% HSK 3
+    // Bay trung bình (40% - 74%, 2000m - 3700m): 70% HSK 4 + 30% HSK 3
+    // Bay cao (>= 75%, 3750m - 5000m): 75% HSK 5 + 25% HSK 4
+    const getRandomWord = useCallback((currentAlt: number): AirplaneWordItem => {
         let targetPool: AirplaneWordItem[] = [];
         const r = Math.random();
 
-        if (elapsedSec >= 50) {
-            // TẦNG 3: Bầu trời bình lưu tối thượng
+        if (currentAlt >= 75) {
+            // TẦNG CAO: Bầu trời bình lưu tối thượng
             if (r < 0.75 && hsk5Pool.length > 0) {
                 targetPool = hsk5Pool;
             } else if (hsk4Pool.length > 0) {
@@ -100,8 +100,8 @@ export default function AirplaneBonusGame({
             } else {
                 targetPool = hsk3Pool.length > 0 ? hsk3Pool : allVocab;
             }
-        } else if (elapsedSec >= 25) {
-            // TẦNG 2: Vượt mây dày đặc
+        } else if (currentAlt >= 40) {
+            // TẦNG TRUNG BÌNH: Vượt mây dày đặc
             if (r < 0.70 && hsk4Pool.length > 0) {
                 targetPool = hsk4Pool;
             } else if (hsk3Pool.length > 0) {
@@ -110,8 +110,8 @@ export default function AirplaneBonusGame({
                 targetPool = hsk2Pool.length > 0 ? hsk2Pool : allVocab;
             }
         } else {
-            // TẦNG 1: Khởi động sinh tồn
-            if (r < 0.50 && hsk2Pool.length > 0) {
+            // TẦNG THẤP: Dễ để lấy lại độ cao
+            if (r < 0.60 && hsk2Pool.length > 0) {
                 targetPool = hsk2Pool;
             } else if (hsk3Pool.length > 0) {
                 targetPool = hsk3Pool;
@@ -239,7 +239,7 @@ export default function AirplaneBonusGame({
         airplaneSfx.enabled = soundEnabled;
         airplaneSfx.init();
 
-        const firstWord = getRandomWord(0);
+        const firstWord = getRandomWord(55);
         setCurrentWord(firstWord);
         setChoices(makeChoices(firstWord));
 
@@ -383,7 +383,7 @@ export default function AirplaneBonusGame({
         setChoiceResult(null);
         setIsAnswering(false);
 
-        const nextWord = getRandomWord(totalElapsedRef.current);
+        const nextWord = getRandomWord(altitude);
         setCurrentWord(nextWord);
         setChoices(makeChoices(nextWord));
 
@@ -549,8 +549,14 @@ export default function AirplaneBonusGame({
                 {/* Vùng bay của chiếc máy bay */}
                 <div className="relative flex-1 w-full flex items-center justify-center">
                     {/* Thanh đo độ cao (Altitude Meter) ở cạnh trái */}
-                    <div className="absolute left-3 sm:left-6 top-1/2 -translate-y-1/2 flex flex-col items-center gap-1 bg-black/50 backdrop-blur-md p-2 rounded-2xl border border-white/15 text-[10px] z-10">
-                        <span className="text-sky-300 font-bold">5000m</span>
+                    <div className={`absolute left-3 sm:left-6 top-1/2 -translate-y-1/2 flex flex-col items-center gap-1 bg-black/50 backdrop-blur-md p-2 rounded-2xl border text-[10px] z-10 transition-all duration-500 ${
+                        altitude >= 90
+                            ? 'border-amber-400/80 shadow-[0_0_24px_rgba(251,191,36,0.55)]'
+                            : 'border-white/15'
+                    }`}>
+                        <span className={`font-bold ${altitude >= 90 ? 'text-amber-300 animate-pulse' : 'text-sky-300'}`}>
+                            {altitude >= 90 ? '5000m ✨' : '5000m'}
+                        </span>
                         <div className="w-2.5 h-32 sm:h-40 bg-slate-800 rounded-full overflow-hidden flex flex-col justify-end border border-white/20 p-0.5">
                             <div
                                 className={`w-full rounded-full transition-all duration-300 ${
@@ -745,7 +751,29 @@ export default function AirplaneBonusGame({
 
             {/* Màn hình thông báo khi hết giờ / tiếp đất an toàn / PHÁ ĐẢO */}
             {isEnding && (
-                <div className="absolute inset-0 bg-black/85 backdrop-blur-lg flex flex-col items-center justify-center p-6 text-center animate-fade-in z-50">
+                <div className="absolute inset-0 bg-black/85 backdrop-blur-lg flex flex-col items-center justify-center p-6 text-center animate-fade-in z-50 overflow-hidden">
+                    {isVictory && maxAltitude > 90 && (
+                        <div className="pointer-events-none absolute inset-0 overflow-hidden">
+                            {[
+                                { left: '15%', top: '20%', color: 'bg-amber-400', delay: '0s' },
+                                { left: '82%', top: '22%', color: 'bg-rose-400', delay: '0.2s' },
+                                { left: '25%', top: '72%', color: 'bg-sky-400', delay: '0.4s' },
+                                { left: '78%', top: '70%', color: 'bg-emerald-400', delay: '0.15s' },
+                                { left: '50%', top: '14%', color: 'bg-purple-400', delay: '0.35s' },
+                                { left: '12%', top: '48%', color: 'bg-yellow-300', delay: '0.5s' },
+                                { left: '88%', top: '46%', color: 'bg-pink-400', delay: '0.25s' },
+                            ].map((fw, idx) => (
+                                <div
+                                    key={idx}
+                                    style={{ left: fw.left, top: fw.top, animationDelay: fw.delay }}
+                                    className="absolute -translate-x-1/2 -translate-y-1/2"
+                                >
+                                    <span className={`block w-4 h-4 rounded-full ${fw.color} animate-ping opacity-80`} />
+                                    <span className={`block w-2 h-2 rounded-full ${fw.color} -mt-3 mx-auto shadow-[0_0_16px_currentColor]`} />
+                                </div>
+                            ))}
+                        </div>
+                    )}
                     <div className="text-6xl sm:text-7xl animate-bounce mb-3">
                         {isVictory ? '🏆' : altitude > 40 ? '🛬' : '✈️'}
                     </div>

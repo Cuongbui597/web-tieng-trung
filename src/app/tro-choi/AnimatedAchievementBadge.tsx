@@ -43,7 +43,7 @@ export function getPilotTier(rescuedSeconds: number): PilotTier {
             },
             icon: '👑',
         };
-    } else if (rescuedSeconds >= 80) {
+    } else if (rescuedSeconds >= 90) {
         return {
             level: 2,
             rankCode: 'SSS',
@@ -63,7 +63,7 @@ export function getPilotTier(rescuedSeconds: number): PilotTier {
             },
             icon: '🦅',
         };
-    } else if (rescuedSeconds >= 50) {
+    } else if (rescuedSeconds >= 65) {
         return {
             level: 3,
             rankCode: 'SS',
@@ -83,7 +83,7 @@ export function getPilotTier(rescuedSeconds: number): PilotTier {
             },
             icon: '⚡',
         };
-    } else if (rescuedSeconds >= 25) {
+    } else if (rescuedSeconds >= 40) {
         return {
             level: 4,
             rankCode: 'S',

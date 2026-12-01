@@ -5,7 +5,7 @@ import RegistrationForm from './RegistrationForm';
 
 export const metadata: Metadata = {
     title: 'Đăng Ký Học Tiếng Trung',
-    description: 'Đăng ký khóa học tiếng Trung HSK 1-3, giao tiếp công xưởng, công ty hoặc tiếng Trung trẻ em tại Đà Nẵng. Nhận 1 buổi học thử miễn phí.',
+    description: 'Đăng ký khóa học tiếng Trung HSK 1-3, giao tiếp công xưởng, công ty tại Đà Nẵng. Nhận 1 buổi học thử miễn phí.',
 };
 
 export default function DangKyPage() {

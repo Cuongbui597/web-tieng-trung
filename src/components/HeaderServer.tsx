@@ -12,7 +12,6 @@ export default function HeaderServer() {
         { label: '📘 HSK 3 – Trung Cấp', href: '/khoa-hoc/hsk-3' },
         { label: '🏭 Giao tiếp Công xưởng', href: '/khoa-hoc/cong-xuong' },
         { label: '🏢 Giao tiếp Công ty', href: '/khoa-hoc/cong-ty' },
-        { label: '🎨 Tiếng Trung Trẻ em', href: '/tre-em' },
         { label: '📝 Test Trình Độ Đầu Vào', href: '/kiem-tra-trinh-do' },
         { label: '🎙️ Luyện Nói Shadowing', href: '/luyen-noi' },
         { label: '🎮 Game Từ Vựng', href: '/tro-choi' },
@@ -28,7 +27,7 @@ export default function HeaderServer() {
                             Hotline: {phone}
                         </a>
                         <span className="hidden lg:inline whitespace-nowrap">Giờ học: 08:00 – 21:00</span>
-                        <span className="hidden xl:inline whitespace-nowrap">Đào tạo HSK 1→3, Giao tiếp thực chiến & Trẻ em</span>
+                        <span className="hidden xl:inline whitespace-nowrap">Đào tạo HSK 1→3 &amp; Giao tiếp thực chiến</span>
                     </div>
                     <div className="flex items-center gap-3.5">
                         <Link href="/gioi-thieu" className="hover:text-[var(--text)] transition whitespace-nowrap lg:hidden">
@@ -98,7 +97,7 @@ export default function HeaderServer() {
                                 </Link>
 
                                 <div className="border-t border-[var(--border)] my-1.5"></div>
-                                <div className="text-xs font-semibold uppercase tracking-wider text-[var(--muted)] px-3 py-1">Giao tiếp & Trẻ em</div>
+                                <div className="text-xs font-semibold uppercase tracking-wider text-[var(--muted)] px-3 py-1">Giao tiếp thực chiến</div>
 
                                 <Link href="/khoa-hoc/cong-xuong" className="flex items-center gap-2 px-3 py-2 rounded-xl text-sm text-[var(--text)] hover:bg-[var(--earth-100)] transition">
                                     <span>🏭</span>
@@ -112,13 +111,6 @@ export default function HeaderServer() {
                                     <div>
                                         <div className="font-medium">Giao tiếp Công ty</div>
                                         <div className="text-xs text-[var(--muted)]">Văn phòng, họp, email, báo cáo</div>
-                                    </div>
-                                </Link>
-                                <Link href="/tre-em" className="flex items-center gap-2 px-3 py-2 rounded-xl text-sm text-[var(--text)] hover:bg-[var(--earth-100)] transition">
-                                    <span>🎨</span>
-                                    <div>
-                                        <div className="font-medium">Tiếng Trung Trẻ em</div>
-                                        <div className="text-xs text-[var(--muted)]">Vui học qua bài hát, hình ảnh</div>
                                     </div>
                                 </Link>
                             </div>

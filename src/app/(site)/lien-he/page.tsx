@@ -5,7 +5,7 @@ import { SITE_NAME, SITE_PHONE, SITE_EMAIL, SITE_ADDRESS, SITE_HOURS } from '@/l
 
 export const metadata: Metadata = {
     title: "Liên Hệ Tuyển Sinh",
-    description: "Liên hệ Trung Tâm Tiếng Trung HSK Việt tại Đà Nẵng để được tư vấn lộ trình học HSK 1-3, giao tiếp công xưởng và trẻ em.",
+    description: "Liên hệ Trung Tâm Tiếng Trung HSK Việt tại Đà Nẵng để được tư vấn lộ trình học HSK 1-3 và giao tiếp công xưởng.",
     alternates: {
         canonical: "https://tiengtrunghsk.vn/lien-he"
     },

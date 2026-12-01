@@ -80,12 +80,6 @@ export default async function sitemap() {
       priority: 0.8,
     },
     {
-      url: `${baseUrl}/tre-em`,
-      lastModified: now,
-      changeFrequency: 'monthly',
-      priority: 0.8,
-    },
-    {
       url: `${baseUrl}/cua-hang`,
       lastModified: now,
       changeFrequency: 'weekly',

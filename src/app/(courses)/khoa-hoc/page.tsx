@@ -3,7 +3,7 @@ import { Metadata } from 'next';
 
 export const metadata: Metadata = {
     title: 'Tất Cả Khóa Học',
-    description: 'Danh sách các khóa tiếng Trung: HSK 1, HSK 2, HSK 3, giao tiếp công xưởng, công ty, trẻ em.',
+    description: 'Danh sách các khóa tiếng Trung: HSK 1, HSK 2, HSK 3, giao tiếp công xưởng, công ty.',
 };
 
 const ALL_COURSES = [
@@ -12,7 +12,6 @@ const ALL_COURSES = [
     { slug: 'hsk-3', href: '/khoa-hoc/hsk-3', title: 'HSK 3 – Trung Cấp', hanzi: '中级', icon: '📘', badge: '600 từ', desc: 'Đọc hiểu đoạn văn dài, giao tiếp trôi chảy và thi lấy chứng chỉ HSK 3 quốc tế.' },
     { slug: 'cong-xuong', href: '/khoa-hoc/cong-xuong', title: 'Giao Tiếp Công Xưởng', hanzi: '工厂', icon: '🏭', badge: 'Thực tế', desc: 'Từ vựng nhà máy, máy móc thiết bị, an toàn lao động và giao tiếp với quản đốc.' },
     { slug: 'cong-ty', href: '/khoa-hoc/cong-ty', title: 'Giao Tiếp Công Ty Văn Phòng', hanzi: '公司', icon: '🏢', badge: 'Văn phòng', desc: 'Tiếng Trung văn phòng, họp hành, soạn email, hợp đồng và thương mại.' },
-    { slug: 'tre-em', href: '/tre-em', title: 'Tiếng Trung Trẻ Em', hanzi: '儿童', icon: '🎨', badge: '5–12 tuổi', desc: 'Phương pháp vui học qua hình ảnh, ca khúc thiếu nhi và trò chơi tương tác.' },
 ];
 
 export default function AllCoursesPage() {

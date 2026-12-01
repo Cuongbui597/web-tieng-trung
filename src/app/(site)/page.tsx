@@ -65,15 +65,6 @@ const COURSES = [
         icon: '🏢',
         href: '/khoa-hoc/cong-ty',
     },
-    {
-        slug: 'tre-em',
-        title: 'Tiếng Trung Trẻ Em',
-        hanzi: '儿童',
-        desc: 'Phương pháp vui học qua hình ảnh, bài hát, trò chơi. Từ vựng màu sắc, con số, động vật, gia đình.',
-        badge: '5–12 tuổi',
-        icon: '🎨',
-        href: '/tre-em',
-    },
 ];
 
 const FEATURES = [
@@ -106,13 +97,13 @@ export default async function Home() {
                 <section className="pt-10 pb-10 md:pt-20 md:pb-14 flex items-center justify-center">
                     <div className="container-app">
                         <div className="max-w-4xl mx-auto text-center p-6 sm:p-8 md:p-12 rounded-[2rem] sm:rounded-[2.5rem] bg-white/20 backdrop-blur-lg border border-white/20 shadow-2xl">
-                            <div className="inline-flex badge-gradient mb-4 sm:mb-6 bg-white/30 backdrop-blur-2xl ring-1 ring-white/20 shadow-sm text-xs sm:text-sm">HSK 1 · HSK 2 · HSK 3 · Giao tiếp · Trẻ em</div>
+                            <div className="inline-flex badge-gradient mb-4 sm:mb-6 bg-white/30 backdrop-blur-2xl ring-1 ring-white/20 shadow-sm text-xs sm:text-sm">HSK 1 · HSK 2 · HSK 3 · Giao tiếp</div>
                             <h1 className="text-3xl sm:text-4xl md:text-6xl lg:text-7xl font-bold text-gray-900 mb-4 sm:mb-6 tracking-tight drop-shadow-sm">
                                 Học Tiếng Trung{' '}
                                 <span className="text-gradient-accent">Đúng Trọng Tâm</span>
                             </h1>
                             <p className="text-base sm:text-lg md:text-xl text-gray-800 mb-3 sm:mb-4 max-w-2xl mx-auto font-medium leading-relaxed drop-shadow-sm">
-                                Lộ trình từ HSK 1 → HSK 3. Giao tiếp công xưởng, công ty. Tiếng Trung vui học cho trẻ em.
+                                Lộ trình từ HSK 1 → HSK 3. Giao tiếp công xưởng, văn phòng công ty thực chiến.
                             </p>
                             <p className="text-sm sm:text-base text-gray-700 mb-7 sm:mb-9 max-w-xl mx-auto font-normal">
                                 Học online &amp; offline tại Đà Nẵng · Lớp nhỏ · Giáo viên kinh nghiệm

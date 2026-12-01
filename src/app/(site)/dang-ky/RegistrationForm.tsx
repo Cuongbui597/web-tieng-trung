@@ -193,7 +193,6 @@ export default function RegistrationForm() {
                             <option value="HSK 3 - Trung Cấp">📘 HSK 3 – Trung Cấp (600 từ vựng)</option>
                             <option value="Tiếng Trung Công Xưởng">🏭 Giao Tiếp Công Xưởng / Nhà Máy</option>
                             <option value="Tiếng Trung Công Ty">🏢 Giao Tiếp Văn Phòng / Doanh Nghiệp</option>
-                            <option value="Tiếng Trung Trẻ Em">🎨 Tiếng Trung Trẻ Em (5 - 12 tuổi)</option>
                             <option value="Chưa rõ, cần kiểm tra trình độ">❓ Chưa rõ, cần tư vấn thêm</option>
                         </select>
                     </div>

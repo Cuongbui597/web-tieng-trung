@@ -97,24 +97,6 @@ const PRICE_PLANS = [
         highlight: false,
         href: '/khoa-hoc/cong-ty',
     },
-    {
-        name: 'Tiếng Trung Trẻ Em',
-        hanzi: '少儿趣味',
-        price: '1.300.000',
-        unit: 'tháng (8 buổi)',
-        sessions: 8,
-        duration: '60 phút/buổi',
-        features: [
-            'Dành cho bé từ 5 đến 12 tuổi',
-            'Tiếp cận tự nhiên qua tranh ảnh, bài hát, truyện tranh',
-            'Lớp học siêu nhỏ: 4 - 6 bé / lớp',
-            'Giáo viên kiên nhẫn, yêu trẻ, phát âm chuẩn Bắc Kinh',
-            'Rèn luyện trí nhớ và phản xạ ngôn ngữ song song',
-            'Báo cáo tình hình học tập định kỳ hàng tuần cho phụ huynh'
-        ],
-        highlight: false,
-        href: '/tre-em',
-    },
 ];
 
 export default function HocPhiPage() {

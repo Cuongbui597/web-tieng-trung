@@ -32,14 +32,14 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
     title: {
-        default: "Trung Tâm Tiếng Trung HSK Việt – Đào Tạo HSK 1→3, Giao Tiếp, Trẻ Em",
+        default: "Trung Tâm Tiếng Trung HSK Việt – Đào Tạo HSK 1→3 & Giao Tiếp",
         template: "%s | Tiếng Trung HSK Việt"
     },
-    description: "Đào tạo tiếng Trung chất lượng cao: Luyện thi HSK 1-3, giao tiếp công xưởng, văn phòng công ty, tiếng Trung cho trẻ em. Giáo viên nhiệt tình, lộ trình rõ ràng.",
+    description: "Đào tạo tiếng Trung chất lượng cao: Luyện thi HSK 1-3, giao tiếp công xưởng, văn phòng công ty. Giáo viên nhiệt tình, lộ trình rõ ràng.",
     keywords: [
         "học tiếng trung", "hsk 1", "hsk 2", "hsk 3", "luyện thi hsk",
         "tiếng trung giao tiếp", "tiếng trung công xưởng", "tiếng trung công ty",
-        "tiếng trung trẻ em", "học tiếng trung đà nẵng", "tự học tiếng trung",
+        "học tiếng trung đà nẵng", "tự học tiếng trung",
         "từ vựng hsk", "ngữ pháp tiếng trung"
     ],
     openGraph: {
@@ -47,7 +47,7 @@ export const metadata: Metadata = {
         locale: "vi_VN",
         url: "https://tiengtrunghsk.vn",
         siteName: "Trung Tâm Tiếng Trung HSK Việt",
-        title: "Trung Tâm Tiếng Trung HSK Việt – HSK 1-3, Giao Tiếp, Trẻ Em",
+        title: "Trung Tâm Tiếng Trung HSK Việt – HSK 1-3 & Giao Tiếp",
         description: "Khóa học tiếng Trung toàn diện từ cơ bản đến nâng cao. Giáo trình chuẩn quốc tế.",
         images: [
             {
@@ -61,7 +61,7 @@ export const metadata: Metadata = {
     twitter: {
         card: "summary_large_image",
         title: "Trung Tâm Tiếng Trung HSK Việt",
-        description: "Luyện thi HSK 1-3, Tiếng Trung công xưởng & công ty, Tiếng Trung trẻ em.",
+        description: "Luyện thi HSK 1-3, Tiếng Trung công xưởng & công ty.",
     },
     icons: {
         icon: [{ url: "/icon.svg", type: "image/svg+xml" }],

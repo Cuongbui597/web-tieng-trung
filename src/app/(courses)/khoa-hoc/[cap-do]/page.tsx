@@ -11,7 +11,13 @@ const COURSE_INFO: Record<string, {
     icon: string;
     color: string;
     vocab: number;
+    duration: string;
+    format: string;
+    materials: string;
+    targetAudience: string[];
+    outcomes: string[];
     topics: string[];
+    faqs: Array<{ q: string; a: string }>;
 }> = {
     'hsk-1': {
         title: 'HSK 1 – Sơ Cấp',
@@ -20,7 +26,26 @@ const COURSE_INFO: Record<string, {
         icon: '🎯',
         color: 'from-red-500/20 to-orange-400/10',
         vocab: 150,
+        duration: '24 buổi (2 - 2.5 tháng)',
+        format: 'Nhóm nhỏ 6-10 học viên hoặc 1 kèm 1 (Online / Offline)',
+        materials: 'Giáo trình HSK 1 Chuẩn + Bộ Flashcard & App luyện nói Shadowing',
+        targetAudience: [
+            'Người mới bắt đầu từ con số 0, chưa biết gì về tiếng Trung.',
+            'Học sinh, sinh viên hoặc người đi làm muốn xây nền tảng phát âm Pinyin chuẩn.',
+            'Người chuẩn bị đi du lịch, du học hoặc làm việc bước đầu với đối tác Trung Quốc.',
+        ],
+        outcomes: [
+            'Phát âm chuẩn 4 thanh điệu và ghép vần Pinyin không bị ngọng.',
+            'Nắm vững 150+ từ vựng cốt lõi và 30+ mẫu câu giao tiếp hàng ngày.',
+            'Nghe hiểu và phản xạ trôi chảy các tình huống chào hỏi, mua sắm, hỏi giờ, ăn uống.',
+            'Đủ năng lực thi đỗ chứng chỉ HSK 1 quốc tế với điểm số cao.',
+        ],
         topics: ['Phát âm Pinyin & Thanh điệu', 'Chào hỏi & Xưng hô', 'Số đếm, Ngày tháng, Giờ giấc', 'Gia đình & Bản thân', 'Mua sắm đồ dùng hàng ngày', 'Ăn uống & Nhà hàng'],
+        faqs: [
+            { q: 'Mất gốc hoàn toàn, chưa biết chữ Hán có học được không?', a: 'Hoàn toàn được. Khóa học bắt đầu từ bảng chữ cái Pinyin và cách viết nét cơ bản trong 3 buổi đầu tiên.' },
+            { q: 'Học xong HSK 1 có giao tiếp được không?', a: 'Bạn có thể nghe hiểu và phản xạ các câu giao tiếp sinh hoạt cơ bản, tự giới thiệu bản thân và hỏi đáp đơn giản.' },
+            { q: 'Nếu bận đột xuất có được học bù không?', a: 'Trung tâm hỗ trợ xem lại video bài giảng, học bù sang lớp song song hoặc bảo lưu buổi học.' },
+        ],
     },
     'hsk-2': {
         title: 'HSK 2 – Cơ Bản',
@@ -29,7 +54,26 @@ const COURSE_INFO: Record<string, {
         icon: '📗',
         color: 'from-emerald-500/20 to-teal-400/10',
         vocab: 300,
+        duration: '26 buổi (2.5 - 3 tháng)',
+        format: 'Nhóm nhỏ 6-10 học viên hoặc 1 kèm 1 (Online / Offline)',
+        materials: 'Giáo trình HSK 2 Chuẩn + Kho bài tập phản xạ & Game từ vựng',
+        targetAudience: [
+            'Học viên đã hoàn thành HSK 1 hoặc có nền tảng ~150 từ vựng cơ bản.',
+            'Người muốn mở rộng khả năng diễn đạt câu dài, hỏi đường, khám bệnh, du lịch.',
+            'Người cần nền tảng vững chắc để bước lên trình độ trung cấp HSK 3.',
+        ],
+        outcomes: [
+            'Làm chủ 300+ từ vựng thông dụng và các cấu trúc so sánh, thời gian, trạng thái.',
+            'Giao tiếp tự nhiên trong các tình huống du lịch, công việc hàng ngày, sở thích.',
+            'Đọc hiểu đoạn văn ngắn và gõ tiếng Trung Pinyin nhanh trên điện thoại/máy tính.',
+            'Tự tin chinh phục kỳ thi HSK 2 quốc tế.',
+        ],
         topics: ['Thời tiết & Mùa màng', 'Du lịch & Hỏi đường', 'Sức khỏe & Khám bệnh', 'Công việc & Thói quen', 'Sở thích & Giải trí', 'Phương tiện giao thông'],
+        faqs: [
+            { q: 'Chưa thi HSK 1 nhưng tự học ở nhà rồi có vào thẳng HSK 2 được không?', a: 'Bạn có thể làm bài Test đầu vào 20 câu miễn phí trên web để trung tâm xếp lớp đúng trình độ.' },
+            { q: 'Khóa HSK 2 có luyện nói nhiều không?', a: 'Hơn 60% thời lượng trên lớp dành cho thực hành hội thoại theo cặp và sửa phát âm trực tiếp.' },
+            { q: 'Có tài liệu tự luyện ở nhà không?', a: 'Bạn được dùng miễn phí tính năng Luyện nói Shadowing và Game từ vựng trên website.' },
+        ],
     },
     'hsk-3': {
         title: 'HSK 3 – Trung Cấp',
@@ -38,7 +82,26 @@ const COURSE_INFO: Record<string, {
         icon: '📘',
         color: 'from-blue-500/20 to-indigo-400/10',
         vocab: 600,
+        duration: '30 buổi (3 tháng)',
+        format: 'Nhóm nhỏ 6-10 học viên hoặc 1 kèm 1 (Online / Offline)',
+        materials: 'Giáo trình HSK 3 Chuẩn + Bộ đề thi thử HSK 3 thực chiến',
+        targetAudience: [
+            'Học viên đã có nền tảng HSK 2 (~300 từ vựng).',
+            'Người cần chứng chỉ HSK 3 để xét tốt nghiệp, xin học bổng hoặc ứng tuyển việc làm.',
+            'Người muốn giao tiếp lưu loát, trình bày quan điểm cá nhân bằng tiếng Trung.',
+        ],
+        outcomes: [
+            'Thành thạo 600+ từ vựng và các cấu trúc ngữ pháp trung cấp quan trọng (bổ ngữ kết quả, câu chữ 把/被).',
+            'Đọc hiểu văn bản dài, viết đoạn văn ngắn và trả lời phỏng vấn cơ bản.',
+            'Nghe hiểu hội thoại tốc độ tự nhiên của người bản xứ.',
+            'Đạt mục tiêu chứng chỉ HSK 3 quốc tế ngay sau khóa học.',
+        ],
         topics: ['Phỏng vấn & Xin việc làm', 'Kinh tế & Thương mại cơ bản', 'Văn hóa & Đời sống xã hội', 'Môi trường sống', 'Thể thao & Sức khỏe tinh thần', 'Công nghệ & Mạng xã hội'],
+        faqs: [
+            { q: 'HSK 3 có bắt buộc phải viết tay chữ Hán không?', a: 'Bạn sẽ được luyện nhận mặt chữ, gõ máy tính chuẩn xác và luyện viết các chữ trọng tâm phục vụ thi HSK 3.' },
+            { q: 'Khóa học có luyện đề thi HSK 3 không?', a: 'Có, 5 buổi cuối khóa tập trung giải đề thi thật và rèn kỹ năng phân bổ thời gian làm bài.' },
+            { q: 'Sau HSK 3 có thể đi làm công ty Trung Quốc được chưa?', a: 'Hoàn toàn có thể ứng tuyển các vị trí nhân viên văn phòng, trợ lý hoặc tiếp tục học chuyên ngành công ty/công xưởng.' },
+        ],
     },
     'cong-xuong': {
         title: 'Giao Tiếp Công Xưởng',
@@ -47,7 +110,26 @@ const COURSE_INFO: Record<string, {
         icon: '🏭',
         color: 'from-amber-500/20 to-yellow-400/10',
         vocab: 250,
+        duration: '20 buổi (2 tháng)',
+        format: 'Nhóm nhỏ hoặc 1 kèm 1 theo ngành nghề thực tế',
+        materials: 'Giáo trình Tiếng Trung Công Xưởng độc quyền + Audio khẩu ngữ nhà máy',
+        targetAudience: [
+            'Công nhân, tổ trưởng, kỹ thuật viên, QC/KCS đang làm việc tại nhà máy Trung Quốc/Đài Loan.',
+            'Người chuẩn bị phỏng vấn vào các khu công nghiệp, xưởng sản xuất.',
+            'Người cần giao tiếp nhanh ngoài hiện trường mà không cần học nặng về viết chữ Hán.',
+        ],
+        outcomes: [
+            'Nghe nói phản xạ nhanh các mệnh lệnh sản xuất, giao ca, báo cáo sản lượng.',
+            'Nắm vững 250+ từ vựng chuyên ngành: máy móc, bảo hộ, kiểm tra chất lượng (QC), kho vận.',
+            'Giao tiếp tự tin với quản đốc, chuyên gia người Trung Quốc/Đài Loan.',
+            'Tăng cơ hội thăng tiến lên tổ trưởng, quản lý chuyền và tăng thu nhập.',
+        ],
         topics: ['Quy tắc an toàn & Thiết bị bảo hộ', 'Vận hành máy & Báo cáo sự cố', 'Báo cáo sản lượng & Giao ca', 'Kiểm tra chất lượng (QC/KCS)', 'Đặt hàng vật tư & Quản lý kho', 'Giao tiếp đốc công & quản đốc Đài Loan/Trung Quốc'],
+        faqs: [
+            { q: 'Chưa biết tiếng Trung có học thẳng khóa Công xưởng được không?', a: 'Được, khóa học có phần ghép âm Pinyin thực chiến để bạn nói được ngay trong tuần đầu tiên.' },
+            { q: 'Tôi làm ngành may mặc/điện tử có được học từ vựng riêng ngành mình không?', a: 'Có, giảng viên sẽ bổ sung bộ từ vựng chuyên ngành sát với xưởng bạn đang làm.' },
+            { q: 'Lịch học có phù hợp với người làm ca không?', a: 'Trung tâm có các ca tối và cuối tuần linh hoạt cho người đi làm.' },
+        ],
     },
     'cong-ty': {
         title: 'Giao Tiếp Công Ty & Văn Phòng',
@@ -56,7 +138,26 @@ const COURSE_INFO: Record<string, {
         icon: '🏢',
         color: 'from-purple-500/20 to-pink-400/10',
         vocab: 300,
+        duration: '24 buổi (2.5 tháng)',
+        format: 'Nhóm nhỏ 4-8 học viên hoặc 1 kèm 1 cho doanh nghiệp',
+        materials: 'Giáo trình Tiếng Trung Thương Mại & Mẫu Email/Hợp đồng thực tế',
+        targetAudience: [
+            'Nhân viên văn phòng, sale, thu mua, xuất nhập khẩu, kế toán làm việc với đối tác Trung Quốc.',
+            'Trợ lý giám đốc, phiên dịch viên muốn nâng cao văn phong thương mại chuyên nghiệp.',
+            'Chủ doanh nghiệp, người kinh doanh nhập hàng cần đàm phán trực tiếp.',
+        ],
+        outcomes: [
+            'Thành thạo kỹ năng họp hành, thuyết trình dự án và báo cáo công việc bằng tiếng Trung.',
+            'Soạn thảo email, tin nhắn WeChat/Zalo chuyên nghiệp, đúng lễ nghi công sở.',
+            'Tự tin đàm phán giá cả, điều khoản hợp đồng và xử lý khiếu nại khách hàng.',
+            'Mở rộng vốn từ chuyên ngành kinh tế, xuất nhập khẩu và tài chính.',
+        ],
         topics: ['Giới thiệu doanh nghiệp & Năng lực', 'Họp giao ban & Thuyết trình dự án', 'Soạn email & Tin nhắn Wechat/Zalo', 'Điện thoại & Đón tiếp đối tác', 'Thương lượng giá cả & Hợp đồng', 'Báo cáo tài chính & Kế toán tổng quan'],
+        faqs: [
+            { q: 'Khóa học yêu cầu trình độ đầu vào như thế nào?', a: 'Phù hợp nhất với học viên đã có nền tảng tương đương HSK 2 trở lên.' },
+            { q: 'Có được thực hành tình huống đàm phán thật không?', a: 'Mỗi buổi đều có phần đóng vai (role-play) xử lý email, gọi điện và thương lượng với đối tác.' },
+            { q: 'Công ty muốn đăng ký đào tạo cho cả phòng ban có được không?', a: 'Có, trung tâm có gói đào tạo doanh nghiệp thiết kế riêng theo ngành hàng của công ty.' },
+        ],
     },
 };
 
@@ -112,10 +213,40 @@ export default async function CourseDetailPage({ params }: Props) {
                             <div className="flex gap-3 flex-wrap">
                                 <span className="badge">📚 Chuẩn {info.vocab}+ từ vựng</span>
                                 <span className="badge">🎓 {info.topics.length} học phần lớn</span>
-                                <span className="badge">⏱ Lộ trình 2.5 - 3 tháng</span>
+                                <span className="badge">⏱ {info.duration}</span>
                                 <span className="badge">🎯 Cam kết đầu ra</span>
                             </div>
                         </div>
+                    </div>
+                </div>
+
+                {/* Đối tượng phù hợp & Mục tiêu đầu ra */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-14">
+                    <div className="card p-6 sm:p-8 rounded-[2rem] bg-white/35 backdrop-blur-lg border border-white/30 shadow-md">
+                        <h2 className="text-lg sm:text-xl font-bold text-[var(--text)] mb-4 flex items-center gap-2">
+                            <span>👥</span> Khóa Học Này Dành Cho Ai?
+                        </h2>
+                        <ul className="space-y-3 text-sm text-[var(--muted)]">
+                            {info.targetAudience.map((item, idx) => (
+                                <li key={idx} className="flex items-start gap-2.5">
+                                    <span className="text-[var(--accent)] font-bold mt-0.5">•</span>
+                                    <span>{item}</span>
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
+                    <div className="card p-6 sm:p-8 rounded-[2rem] bg-white/35 backdrop-blur-lg border border-white/30 shadow-md">
+                        <h2 className="text-lg sm:text-xl font-bold text-[var(--text)] mb-4 flex items-center gap-2">
+                            <span>🏆</span> Mục Tiêu Đầu Ra Cam Kết
+                        </h2>
+                        <ul className="space-y-3 text-sm text-[var(--muted)]">
+                            {info.outcomes.map((item, idx) => (
+                                <li key={idx} className="flex items-start gap-2.5">
+                                    <span className="text-emerald-600 font-bold mt-0.5">✓</span>
+                                    <span>{item}</span>
+                                </li>
+                            ))}
+                        </ul>
                     </div>
                 </div>
 
@@ -149,6 +280,47 @@ export default async function CourseDetailPage({ params }: Props) {
                                     </span>
                                     <p className="font-semibold text-sm sm:text-base text-[var(--text)]">{topic}</p>
                                 </div>
+                            </div>
+                        ))}
+                    </div>
+                </div>
+
+                {/* Phương pháp, Giáo trình & Công cụ tự luyện */}
+                <div className="card p-6 sm:p-8 rounded-[2rem] bg-white/30 backdrop-blur-lg border border-white/30 shadow-md mb-14">
+                    <h2 className="text-xl sm:text-2xl font-bold text-[var(--text)] mb-4">Hình Thức Học &amp; Tài Liệu Đi Kèm</h2>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm text-[var(--muted)] mb-6">
+                        <div className="p-4 rounded-2xl bg-white/40 border border-white/30">
+                            <div className="font-bold text-[var(--text)] mb-1">🏫 Hình thức đào tạo</div>
+                            <p>{info.format}</p>
+                        </div>
+                        <div className="p-4 rounded-2xl bg-white/40 border border-white/30">
+                            <div className="font-bold text-[var(--text)] mb-1">📖 Giáo trình &amp; Học liệu</div>
+                            <p>{info.materials}</p>
+                        </div>
+                    </div>
+                    <div className="flex flex-wrap gap-3">
+                        <Link href="/luyen-noi" className="btn btn-secondary px-4 py-2 text-xs sm:text-sm font-semibold">
+                            🎙️ Luyện Nói Shadowing
+                        </Link>
+                        <Link href="/tro-choi" className="btn btn-secondary px-4 py-2 text-xs sm:text-sm font-semibold">
+                            🎮 Game Từ Vựng &amp; Ghép Câu
+                        </Link>
+                        <Link href="/kiem-tra-trinh-do" className="btn btn-secondary px-4 py-2 text-xs sm:text-sm font-semibold">
+                            📝 Test Đầu Vào Miễn Phí
+                        </Link>
+                    </div>
+                </div>
+
+                {/* Câu hỏi thường gặp (FAQ) */}
+                <div className="mb-14">
+                    <h2 className="text-xl sm:text-2xl font-bold text-[var(--text)] mb-6">Câu Hỏi Thường Gặp</h2>
+                    <div className="space-y-4">
+                        {info.faqs.map((faq, idx) => (
+                            <div key={idx} className="card p-5 sm:p-6 rounded-2xl bg-white/30 backdrop-blur-lg border border-white/30 shadow-sm">
+                                <h3 className="font-bold text-sm sm:text-base text-[var(--text)] mb-1.5">
+                                    ❓ {faq.q}
+                                </h3>
+                                <p className="text-sm text-[var(--muted)] leading-relaxed">{faq.a}</p>
                             </div>
                         ))}
                     </div>

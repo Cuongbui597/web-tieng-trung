@@ -49,7 +49,6 @@ export default function Footer() {
                             <li><Link href="/khoa-hoc/hsk-3" className="text-[var(--muted)] hover:text-[var(--text)] transition">Khóa học HSK 3 (Trung cấp)</Link></li>
                             <li><Link href="/khoa-hoc/cong-xuong" className="text-[var(--muted)] hover:text-[var(--text)] transition">Tiếng Trung Công xưởng / Nhà máy</Link></li>
                             <li><Link href="/khoa-hoc/cong-ty" className="text-[var(--muted)] hover:text-[var(--text)] transition">Tiếng Trung Văn phòng / Doanh nghiệp</Link></li>
-                            <li><Link href="/tre-em" className="text-[var(--muted)] hover:text-[var(--text)] transition">Tiếng Trung Trẻ em (5 - 12 tuổi)</Link></li>
                         </ul>
                     </div>
 

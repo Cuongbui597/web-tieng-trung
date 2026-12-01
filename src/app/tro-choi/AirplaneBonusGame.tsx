@@ -280,30 +280,8 @@ export default function AirplaneBonusGame({
                 const nextSec = prev + 1;
                 totalElapsedRef.current = nextSec;
 
-                // MỐC 1: 25 giây -> KÍCH HOẠT HSK 4
-                if (nextSec === 25) {
-                    setTierAlert({
-                        title: '🌪️ ĐỘ KHÓ TĂNG CẤP: KÍCH HOẠT HSK 4!',
-                        subtitle: 'Đang vượt tầng mây dày đặc · Điểm thưởng +150đ/câu!',
-                        icon: '⚡',
-                    });
-                    airplaneSfx.playBoostRocket();
-                    triggerHaptic([30, 45, 60]);
-                    setTimeout(() => setTierAlert(null), 3500);
-                }
-                // MỐC 2: 50 giây -> KÍCH HOẠT HSK 5 TỐI THƯỢNG
-                else if (nextSec === 50) {
-                    setTierAlert({
-                        title: '👑 CẢNH BÁO TỐI THƯỢNG: KÍCH HOẠT HSK 5!',
-                        subtitle: 'Vượt tầng bình lưu 2600m+ · Điểm thưởng cực đại +200đ/câu!',
-                        icon: '🔥',
-                    });
-                    airplaneSfx.playBoostRocket();
-                    triggerHaptic([40, 50, 70]);
-                    setTimeout(() => setTierAlert(null), 3500);
-                }
-                // MỐC 3: 120 GIÂY -> PHÁ ĐẢO GAME MÁY BAY THÀNH CÔNG!
-                else if (nextSec >= 120) {
+                // MỐC PHÁ ĐẢO: 120 GIÂY -> PHÁ ĐẢO GAME MÁY BAY THÀNH CÔNG!
+                if (nextSec >= 120) {
                     if (timerRef.current) clearInterval(timerRef.current);
                     handleVictory();
                     return 120;
@@ -513,11 +491,9 @@ export default function AirplaneBonusGame({
                     <div className={`flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 rounded-2xl font-black text-base sm:text-xl border shadow-lg transition-all ${
                         timeLeft <= 5
                             ? 'bg-rose-600/90 border-rose-400 text-white animate-bounce shadow-rose-600/50'
-                            : totalElapsed >= 90
-                            ? 'bg-gradient-to-r from-red-600 via-rose-600 to-amber-600 border-yellow-300 text-white shadow-red-500/50 animate-pulse'
                             : 'bg-amber-500/80 border-amber-300 text-slate-950 shadow-amber-500/30'
                     }`}>
-                        <span className="text-lg sm:text-2xl">{totalElapsed >= 90 ? '⚡' : '⏱️'}</span>
+                        <span className="text-lg sm:text-2xl">⏱️</span>
                         <span className="tabular-nums font-mono tracking-wider">{Math.ceil(timeLeft)}s</span>
                         {timeLeft <= 5 && (
                             <span className="text-xs uppercase font-extrabold animate-pulse">CẤP CỨU!</span>
@@ -652,23 +628,19 @@ export default function AirplaneBonusGame({
                 {/* Huy hiệu Cấp độ khó động theo thời gian bay */}
                 <div className="relative z-10 flex items-center justify-center gap-2 pb-2">
                     <span className={`px-3 py-1 rounded-full text-[11px] font-black uppercase tracking-wider border shadow-md flex items-center gap-1.5 transition-all ${
-                        totalElapsed >= 90
-                            ? 'bg-gradient-to-r from-rose-600 via-red-600 to-amber-500 text-white border-yellow-400 shadow-red-500/50 animate-pulse font-extrabold'
-                            : totalElapsed >= 50
+                        altitude >= 75
                             ? 'bg-gradient-to-r from-purple-600 via-pink-600 to-rose-600 text-white border-purple-300 shadow-purple-500/40 animate-pulse'
-                            : totalElapsed >= 25
+                            : altitude >= 40
                             ? 'bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 text-slate-950 border-amber-300 shadow-amber-500/30 font-extrabold'
                             : 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
                     }`}>
-                        <span>{totalElapsed >= 90 ? '🌪️' : totalElapsed >= 50 ? '👑' : totalElapsed >= 25 ? '⚡' : '🌱'}</span>
+                        <span>{altitude >= 75 ? '👑' : altitude >= 40 ? '⚡' : '🌱'}</span>
                         <span>
-                            {totalElapsed >= 90
-                                ? 'CHẶNG CUỐI 90s-120s (HSK 5 TỐI THƯỢNG)'
-                                : totalElapsed >= 50
-                                ? 'Tầng Bình Lưu: Thử Thách HSK 5 Tối Thượng (+200đ)'
-                                : totalElapsed >= 25
-                                ? 'Vượt Mây: Đang Chinh Phục HSK 4 (+150đ)'
-                                : 'Khởi Động: Từ Vựng HSK 2 & 3 (+100đ)'}
+                            {altitude >= 75
+                                ? 'Tầng Cao (3750m+): Thử Thách HSK 4 & 5 (+200đ)'
+                                : altitude >= 40
+                                ? 'Tầng Trung (2000m+): Chinh Phục HSK 3 & 4 (+150đ)'
+                                : 'Tầng Thấp (<2000m): Từ Vựng HSK 2 & 3 (+100đ)'}
                         </span>
                     </span>
                     {streak >= 2 && (

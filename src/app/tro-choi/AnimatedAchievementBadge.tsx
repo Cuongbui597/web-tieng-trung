@@ -22,8 +22,8 @@ export interface PilotTier {
     icon: string;
 }
 
-export function getPilotTier(rescuedSeconds: number): PilotTier {
-    if (rescuedSeconds >= 120) {
+export function getPilotTier(rescuedSeconds: number, maxAltitude: number = 0): PilotTier {
+    if (rescuedSeconds >= 120 && maxAltitude >= 90) {
         return {
             level: 1,
             rankCode: 'SSS+',
@@ -43,7 +43,7 @@ export function getPilotTier(rescuedSeconds: number): PilotTier {
             },
             icon: '👑',
         };
-    } else if (rescuedSeconds >= 90) {
+    } else if (rescuedSeconds >= 90 && maxAltitude >= 75) {
         return {
             level: 2,
             rankCode: 'SSS',
@@ -63,7 +63,7 @@ export function getPilotTier(rescuedSeconds: number): PilotTier {
             },
             icon: '🦅',
         };
-    } else if (rescuedSeconds >= 70) {
+    } else if (rescuedSeconds >= 70 && maxAltitude >= 60) {
         return {
             level: 3,
             rankCode: 'SS',
@@ -83,7 +83,7 @@ export function getPilotTier(rescuedSeconds: number): PilotTier {
             },
             icon: '⚡',
         };
-    } else if (rescuedSeconds >= 50) {
+    } else if (rescuedSeconds >= 50 && maxAltitude >= 45) {
         return {
             level: 4,
             rankCode: 'S',
@@ -103,7 +103,7 @@ export function getPilotTier(rescuedSeconds: number): PilotTier {
             },
             icon: '🛡️',
         };
-    } else if (rescuedSeconds >= 35) {
+    } else if (rescuedSeconds >= 35 && maxAltitude >= 30) {
         return {
             level: 5,
             rankCode: 'A',
@@ -163,7 +163,7 @@ export default function AnimatedAchievementBadge({
     baseScore,
     totalScore,
 }: AnimatedAchievementBadgeProps) {
-    const tier = getPilotTier(airplaneStats.totalRescuedSeconds);
+    const tier = getPilotTier(airplaneStats.totalRescuedSeconds, airplaneStats.maxAltitude);
     const [isExporting, setIsExporting] = useState(false);
     const [exportNotice, setExportNotice] = useState<string | null>(null);
     const canvasRef = useRef<HTMLCanvasElement | null>(null);

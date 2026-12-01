@@ -146,9 +146,9 @@ export default function AirplaneBonusGame({
     const [wrongCount, setWrongCount] = useState<number>(0);
     const [streak, setStreak] = useState<number>(0);
 
-    // Độ cao máy bay (0% -> 100%, ban đầu 55%)
-    const [altitude, setAltitude] = useState<number>(55);
-    const [maxAltitude, setMaxAltitude] = useState<number>(55);
+    // Độ cao máy bay (0% -> 100%, ban đầu 25% = 1250m)
+    const [altitude, setAltitude] = useState<number>(25);
+    const [maxAltitude, setMaxAltitude] = useState<number>(25);
 
     // Trạng thái máy bay: bình thường, bay vút lên (boosting) hoặc rơi lắc (dropping)
     const [planeAction, setPlaneAction] = useState<'normal' | 'boosting' | 'dropping'>('normal');
@@ -239,7 +239,7 @@ export default function AirplaneBonusGame({
         airplaneSfx.enabled = soundEnabled;
         airplaneSfx.init();
 
-        const firstWord = getRandomWord(55);
+        const firstWord = getRandomWord(25);
         setCurrentWord(firstWord);
         setChoices(makeChoices(firstWord));
 

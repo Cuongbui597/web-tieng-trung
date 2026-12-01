@@ -4,7 +4,7 @@ import { slugify, STORE_CATEGORIES } from '@/lib/client';
 export const revalidate = 86400;
 
 export default async function sitemap() {
-  const baseUrl = 'https://chamsoccanhquan.com';
+  const baseUrl = 'https://tiengtrunghsk.vn';
   const now = new Date();
 
   const allProducts = await getAllProducts();
@@ -48,6 +48,42 @@ export default async function sitemap() {
       lastModified: now,
       changeFrequency: 'daily',
       priority: 1.0,
+    },
+    {
+      url: `${baseUrl}/khoa-hoc`,
+      lastModified: now,
+      changeFrequency: 'weekly',
+      priority: 0.9,
+    },
+    {
+      url: `${baseUrl}/luyen-noi`,
+      lastModified: now,
+      changeFrequency: 'weekly',
+      priority: 0.9,
+    },
+    {
+      url: `${baseUrl}/tro-choi`,
+      lastModified: now,
+      changeFrequency: 'weekly',
+      priority: 0.9,
+    },
+    {
+      url: `${baseUrl}/kiem-tra-trinh-do`,
+      lastModified: now,
+      changeFrequency: 'monthly',
+      priority: 0.8,
+    },
+    {
+      url: `${baseUrl}/bang-gia`,
+      lastModified: now,
+      changeFrequency: 'monthly',
+      priority: 0.8,
+    },
+    {
+      url: `${baseUrl}/tre-em`,
+      lastModified: now,
+      changeFrequency: 'monthly',
+      priority: 0.8,
     },
     {
       url: `${baseUrl}/cua-hang`,

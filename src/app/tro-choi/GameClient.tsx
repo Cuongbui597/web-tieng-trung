@@ -1551,7 +1551,7 @@ export default function GameClient() {
                         <div className="text-gray-300 text-xs space-y-1.5 pl-1">
                             <p>• Trắc nghiệm phản xạ từ vựng <strong className="text-amber-300">HSK 2 & HSK 3</strong> ngẫu nhiên.</p>
                             <p className="text-emerald-400 font-semibold">• Đúng: <span className="text-white">+5 giây ⏱️</span>, máy bay vút bay cao 🚀</p>
-                            <p className="text-rose-400 font-semibold">• Sai: <span className="text-white">-2 giây ⚠️</span>, máy bay hạ độ cao 💥</p>
+                            <p className="text-rose-400 font-semibold">• Sai: <span className="text-white">Không trừ giây</span>, máy bay hạ độ cao nhẹ 💥</p>
                         </div>
                     </div>
 

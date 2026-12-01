@@ -28,7 +28,7 @@ export function getPilotTier(rescuedSeconds: number): PilotTier {
             level: 1,
             rankCode: 'SSS+',
             title: 'CƠ TRƯỞNG HUYỀN THOẠI',
-            subtitle: 'Phá Đảo Bầu Trời 120s · Độ Cao 3000m',
+            subtitle: 'Phá Đảo Bầu Trời 120s · Độ Cao 5000m',
             description: 'Đỉnh cao tuyệt đối! Sống sót trọn vẹn 120 giây phá đảo game, làm chủ toàn bộ thử thách HSK 5 tối thượng!',
             stars: 5,
             color: {

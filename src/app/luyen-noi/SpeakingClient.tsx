@@ -14,7 +14,7 @@ import {
 } from '../tro-choi/ssmlHelper';
 
 type ScreenMode = 'setup' | 'practice' | 'summary';
-type PracticePhase = 'listening' | 'countdown' | 'speaking' | 'reviewing';
+type PracticePhase = 'listening' | 'countdown' | 'speaking' | 'scoring' | 'reviewing';
 type PostSpeakBehavior = 'compare' | 'auto_next';
 type PlayingAudioState = 'machine' | 'user' | 'compare_machine' | 'compare_user' | null;
 
@@ -273,6 +273,52 @@ export default function SpeakingClient() {
     // Trạng thái kiểm tra độ chuẩn phát âm (%)
     const [isCheckingPronunciation, setIsCheckingPronunciation] = useState<boolean>(false);
     const [pronunciationResults, setPronunciationResults] = useState<Record<string, PronunciationResult>>({});
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const bgRecognitionRef = useRef<any>(null);
+
+    const startBackgroundRecognition = useCallback((sentence: SpeakingSentence) => {
+        if (typeof window === 'undefined') return;
+        const SpeechRecognitionCtor =
+            (window as unknown as { SpeechRecognition?: new () => unknown }).SpeechRecognition ||
+            (window as unknown as { webkitSpeechRecognition?: new () => unknown }).webkitSpeechRecognition;
+        if (!SpeechRecognitionCtor) return;
+
+        try {
+            if (bgRecognitionRef.current) {
+                try { bgRecognitionRef.current.abort(); } catch {}
+            }
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            const recognition = new (SpeechRecognitionCtor as any)();
+            recognition.lang = 'zh-CN';
+            recognition.interimResults = false;
+            recognition.maxAlternatives = 1;
+
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            recognition.onresult = (event: any) => {
+                const res = event?.results?.[0]?.[0];
+                const transcript = String(res?.transcript || '').trim();
+                const confidence = Number(res?.confidence ?? 0.85);
+                const score = computeChinesePronunciationScore(sentence.hanzi, transcript, confidence);
+                setPronunciationResults(prev => ({
+                    ...prev,
+                    [sentence.id]: { score, transcript },
+                }));
+            };
+
+            recognition.onerror = () => {
+                // Nếu không bắt được giọng thì giữ nguyên hoặc không ghi đè kết quả cũ
+            };
+
+            bgRecognitionRef.current = recognition;
+            recognition.start();
+        } catch {}
+    }, []);
+
+    const stopBackgroundRecognition = useCallback(() => {
+        if (bgRecognitionRef.current) {
+            try { bgRecognitionRef.current.stop(); } catch {}
+        }
+    }, []);
 
     // Token kiểm soát bất đồng bộ
     const runIdRef = useRef<number>(0);
@@ -573,6 +619,7 @@ export default function SpeakingClient() {
                 sfx.playStartSpeak();
                 if (shouldRecord && mediaStreamRef.current?.active) {
                     startRecordingForSentence(sentence.id);
+                    startBackgroundRecognition(sentence);
                 }
 
                 const totalSpeakSecs = sentence.speakSeconds;
@@ -616,7 +663,14 @@ export default function SpeakingClient() {
                         return;
                     }
                 } else {
-                    // Dừng lại ở pha đối chiếu 2 giọng đọc
+                    // Tính điểm phát âm trên màn hình rồi mới hiện giao diện so sánh
+                    stopBackgroundRecognition();
+                    setPhase('scoring');
+                    await new Promise<void>(resolve => {
+                        const t = setTimeout(() => resolve(), 750);
+                        timersRef.current.push(t);
+                    });
+                    if (runIdRef.current !== myRunId) return;
                     setPhase('reviewing');
                     return;
                 }
@@ -637,12 +691,17 @@ export default function SpeakingClient() {
         const myRunId = runIdRef.current;
         clearAllPhaseTimers();
         stopRecordingSafely(false);
+        stopBackgroundRecognition();
         sfx.playEndSpeak();
         setCompletedIds(prev => {
             const next = new Set(prev);
             next.add(currentSentence.id);
             return next;
         });
+
+        if (postSpeakBehavior !== 'auto_next') {
+            setPhase('scoring');
+        }
 
         const t = setTimeout(() => {
             if (runIdRef.current !== myRunId) return;
@@ -662,7 +721,7 @@ export default function SpeakingClient() {
             } else {
                 setPhase('reviewing');
             }
-        }, 250);
+        }, postSpeakBehavior === 'auto_next' ? 250 : 750);
         timersRef.current.push(t);
     };
 
@@ -1284,6 +1343,18 @@ export default function SpeakingClient() {
                                             ✓ Tôi đã nói xong
                                         </button>
                                     </div>
+                                </div>
+                            )}
+
+                            {phase === 'scoring' && (
+                                <div className="p-4 sm:p-6 rounded-2xl bg-amber-50/90 border border-amber-200 text-center space-y-2 animate-fade-in">
+                                    <div className="text-2xl sm:text-3xl animate-bounce">🎯</div>
+                                    <p className="text-xs sm:text-sm font-extrabold text-amber-900">
+                                        Đang tính điểm độ chuẩn phát âm...
+                                    </p>
+                                    <p className="text-[11px] text-amber-700">
+                                        Vui lòng chờ trong giây lát
+                                    </p>
                                 </div>
                             )}
 

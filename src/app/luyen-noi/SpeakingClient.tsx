@@ -1437,27 +1437,9 @@ export default function SpeakingClient() {
                                         </button>
                                     </div>
 
-                                    {/* Kiểm tra độ chuẩn phát âm (%) */}
-                                    <div className="pt-2 border-t border-slate-200/80 space-y-2">
-                                        <button
-                                            type="button"
-                                            disabled={isCheckingPronunciation}
-                                            onClick={() => handleCheckPronunciation(currentSentence)}
-                                            className={`w-full min-h-[40px] px-3 py-2 rounded-xl border-2 text-xs font-extrabold transition flex items-center justify-center gap-1.5 ${
-                                                isCheckingPronunciation
-                                                    ? 'bg-rose-600 border-rose-600 text-white animate-pulse cursor-wait'
-                                                    : 'bg-white border-amber-300 text-amber-800 hover:bg-amber-50 cursor-pointer'
-                                            }`}
-                                        >
-                                            <span>🎯</span>
-                                            <span>
-                                                {isCheckingPronunciation
-                                                    ? 'Đang nghe giọng bạn (hãy đọc câu mẫu)...'
-                                                    : 'Kiểm tra độ chuẩn phát âm (%)'}
-                                            </span>
-                                        </button>
-
-                                        {pronunciationResults[currentSentence.id] && (
+                                    {/* Kết quả độ chuẩn phát âm (%) & AI nghe được */}
+                                    {pronunciationResults[currentSentence.id] && (
+                                        <div className="pt-2 border-t border-slate-200/80">
                                             <div className="p-2.5 sm:p-3.5 rounded-xl bg-white border border-slate-200 text-xs sm:text-sm space-y-2 shadow-xs">
                                                 {pronunciationResults[currentSentence.id].error ? (
                                                     <p className="text-rose-600 font-medium leading-relaxed">
@@ -1504,8 +1486,8 @@ export default function SpeakingClient() {
                                                     </>
                                                 )}
                                             </div>
-                                        )}
-                                    </div>
+                                        </div>
+                                    )}
 
                                     {/* Nút Thu lại hoặc Sang câu tiếp */}
                                     <div className="grid grid-cols-2 sm:flex sm:items-center sm:justify-between gap-2 pt-0.5">

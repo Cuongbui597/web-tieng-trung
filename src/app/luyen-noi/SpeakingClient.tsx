@@ -24,6 +24,38 @@ interface RecordingItem {
     createdAt: number;
 }
 
+interface PronunciationResult {
+    score: number;
+    transcript: string;
+    error?: string;
+}
+
+function normalizeChineseText(text: string): string {
+    return text.replace(/[\s，。？！、；：“”‘’（）《》,.?!'"()\-]/g, '').trim();
+}
+
+function computeChinesePronunciationScore(target: string, spoken: string, confidence: number): number {
+    const a = normalizeChineseText(target);
+    const b = normalizeChineseText(spoken);
+    if (!a || !b) return 0;
+
+    // Tính khoảng cách Levenshtein ở mức ký tự Hán tự
+    const dp: number[][] = Array.from({ length: a.length + 1 }, () => Array(b.length + 1).fill(0));
+    for (let i = 0; i <= a.length; i++) dp[i][0] = i;
+    for (let j = 0; j <= b.length; j++) dp[0][j] = j;
+    for (let i = 1; i <= a.length; i++) {
+        for (let j = 1; j <= b.length; j++) {
+            const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+            dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
+        }
+    }
+    const maxLen = Math.max(a.length, b.length);
+    const textSimilarity = Math.max(0, 1 - dp[a.length][b.length] / maxLen);
+    const conf = confidence > 0 && confidence <= 1 ? confidence : 0.85;
+    const blended = textSimilarity * 0.85 + conf * 0.15;
+    return Math.min(100, Math.max(0, Math.round(blended * 100)));
+}
+
 class SpeakingSfx {
     ctx: AudioContext | null = null;
     enabled = true;
@@ -238,6 +270,10 @@ export default function SpeakingClient() {
     const [playingItemId, setPlayingItemId] = useState<string | null>(null);
     const audioPlayerRef = useRef<HTMLAudioElement | null>(null);
 
+    // Trạng thái kiểm tra độ chuẩn phát âm (%)
+    const [isCheckingPronunciation, setIsCheckingPronunciation] = useState<boolean>(false);
+    const [pronunciationResults, setPronunciationResults] = useState<Record<string, PronunciationResult>>({});
+
     // Token kiểm soát bất đồng bộ
     const runIdRef = useRef<number>(0);
     const compareRunIdRef = useRef<number>(0);
@@ -245,6 +281,69 @@ export default function SpeakingClient() {
     const practiceTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
     const currentSentence = practiceList[currentIdx] || null;
+
+    // Chấm điểm độ chuẩn phát âm (%) qua Web Speech API (zh-CN)
+    const handleCheckPronunciation = useCallback((sentence: SpeakingSentence) => {
+        if (typeof window === 'undefined' || isCheckingPronunciation) return;
+        const SpeechRecognitionCtor =
+            (window as unknown as { SpeechRecognition?: new () => unknown }).SpeechRecognition ||
+            (window as unknown as { webkitSpeechRecognition?: new () => unknown }).webkitSpeechRecognition;
+
+        if (!SpeechRecognitionCtor) {
+            setPronunciationResults(prev => ({
+                ...prev,
+                [sentence.id]: {
+                    score: 0,
+                    transcript: '',
+                    error: 'Trình duyệt chưa hỗ trợ nhận diện giọng nói. Hãy dùng Chrome, Edge hoặc Safari.',
+                },
+            }));
+            return;
+        }
+
+        try {
+            stopAllAudioPlayback();
+            setIsCheckingPronunciation(true);
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            const recognition = new (SpeechRecognitionCtor as any)();
+            recognition.lang = 'zh-CN';
+            recognition.interimResults = false;
+            recognition.maxAlternatives = 1;
+
+            // eslint-disable-next-line @typescript-eslint/no-explicit-any
+            recognition.onresult = (event: any) => {
+                const res = event?.results?.[0]?.[0];
+                const transcript = String(res?.transcript || '').trim();
+                const confidence = Number(res?.confidence ?? 0.85);
+                const score = computeChinesePronunciationScore(sentence.hanzi, transcript, confidence);
+                setPronunciationResults(prev => ({
+                    ...prev,
+                    [sentence.id]: { score, transcript },
+                }));
+                setIsCheckingPronunciation(false);
+            };
+
+            recognition.onerror = () => {
+                setPronunciationResults(prev => ({
+                    ...prev,
+                    [sentence.id]: {
+                        score: 0,
+                        transcript: '',
+                        error: 'Không nghe rõ giọng nói hoặc micro bị chặn. Hãy thử nói lại gần mic hơn.',
+                    },
+                }));
+                setIsCheckingPronunciation(false);
+            };
+
+            recognition.onend = () => {
+                setIsCheckingPronunciation(false);
+            };
+
+            recognition.start();
+        } catch {
+            setIsCheckingPronunciation(false);
+        }
+    }, [isCheckingPronunciation]);
 
     // Dọn dẹp tất cả timer của pha Shadowing
     const clearAllPhaseTimers = useCallback(() => {
@@ -1265,6 +1364,76 @@ export default function SpeakingClient() {
                                                     : 'So sánh (Máy → Bạn)'}
                                             </span>
                                         </button>
+                                    </div>
+
+                                    {/* Kiểm tra độ chuẩn phát âm (%) */}
+                                    <div className="pt-2 border-t border-slate-200/80 space-y-2">
+                                        <button
+                                            type="button"
+                                            disabled={isCheckingPronunciation}
+                                            onClick={() => handleCheckPronunciation(currentSentence)}
+                                            className={`w-full min-h-[40px] px-3 py-2 rounded-xl border-2 text-xs font-extrabold transition flex items-center justify-center gap-1.5 ${
+                                                isCheckingPronunciation
+                                                    ? 'bg-rose-600 border-rose-600 text-white animate-pulse cursor-wait'
+                                                    : 'bg-white border-amber-300 text-amber-800 hover:bg-amber-50 cursor-pointer'
+                                            }`}
+                                        >
+                                            <span>🎯</span>
+                                            <span>
+                                                {isCheckingPronunciation
+                                                    ? 'Đang nghe giọng bạn (hãy đọc câu mẫu)...'
+                                                    : 'Kiểm tra độ chuẩn phát âm (%)'}
+                                            </span>
+                                        </button>
+
+                                        {pronunciationResults[currentSentence.id] && (
+                                            <div className="p-2.5 rounded-xl bg-white border border-slate-200 text-xs space-y-1.5">
+                                                {pronunciationResults[currentSentence.id].error ? (
+                                                    <p className="text-rose-600 font-medium">
+                                                        ⚠️ {pronunciationResults[currentSentence.id].error}
+                                                    </p>
+                                                ) : (
+                                                    <>
+                                                        <div className="flex items-center justify-between gap-2">
+                                                            <span className="text-slate-600">
+                                                                AI nghe được:{' '}
+                                                                <strong className="text-slate-900">
+                                                                    {pronunciationResults[currentSentence.id].transcript || '(trống)'}
+                                                                </strong>
+                                                            </span>
+                                                            <span
+                                                                className={`font-black px-2 py-0.5 rounded-full ${
+                                                                    pronunciationResults[currentSentence.id].score >= 85
+                                                                        ? 'bg-emerald-100 text-emerald-700'
+                                                                        : pronunciationResults[currentSentence.id].score >= 60
+                                                                        ? 'bg-amber-100 text-amber-800'
+                                                                        : 'bg-rose-100 text-rose-700'
+                                                                }`}
+                                                            >
+                                                                {pronunciationResults[currentSentence.id].score}%{' '}
+                                                                {pronunciationResults[currentSentence.id].score >= 85
+                                                                    ? 'Xuất sắc 🌟'
+                                                                    : pronunciationResults[currentSentence.id].score >= 60
+                                                                    ? 'Khá tốt 👍'
+                                                                    : 'Luyện thêm 💪'}
+                                                            </span>
+                                                        </div>
+                                                        <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                                                            <div
+                                                                className={`h-full rounded-full transition-all duration-500 ${
+                                                                    pronunciationResults[currentSentence.id].score >= 85
+                                                                        ? 'bg-emerald-500'
+                                                                        : pronunciationResults[currentSentence.id].score >= 60
+                                                                        ? 'bg-amber-500'
+                                                                        : 'bg-rose-500'
+                                                                }`}
+                                                                style={{ width: `${pronunciationResults[currentSentence.id].score}%` }}
+                                                            />
+                                                        </div>
+                                                    </>
+                                                )}
+                                            </div>
+                                        )}
                                     </div>
 
                                     {/* Nút Thu lại hoặc Sang câu tiếp */}

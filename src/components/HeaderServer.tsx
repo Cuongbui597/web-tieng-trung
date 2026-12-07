@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import MobileMenuComponent from './MobileMenuComponent';
+import GeminiChatWidget from './GeminiChatWidget';
 import SearchToggle from '@/components/header/SearchToggle';
 import { SITE_NAME, SITE_PHONE } from '@/lib/constants';
 
@@ -142,6 +143,8 @@ export default function HeaderServer() {
                             <span>📝</span>
                             <span>Test HSK</span>
                         </Link>
+
+                        <GeminiChatWidget />
 
                         <div className="hidden lg:block">
                             <SearchToggle />

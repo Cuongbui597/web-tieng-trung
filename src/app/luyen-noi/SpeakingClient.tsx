@@ -1458,22 +1458,22 @@ export default function SpeakingClient() {
                                         </button>
 
                                         {pronunciationResults[currentSentence.id] && (
-                                            <div className="p-2.5 rounded-xl bg-white border border-slate-200 text-xs space-y-1.5">
+                                            <div className="p-2.5 sm:p-3.5 rounded-xl bg-white border border-slate-200 text-xs sm:text-sm space-y-2 shadow-xs">
                                                 {pronunciationResults[currentSentence.id].error ? (
-                                                    <p className="text-rose-600 font-medium">
+                                                    <p className="text-rose-600 font-medium leading-relaxed">
                                                         ⚠️ {pronunciationResults[currentSentence.id].error}
                                                     </p>
                                                 ) : (
                                                     <>
-                                                        <div className="flex items-center justify-between gap-2">
-                                                            <span className="text-slate-600">
+                                                        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5 sm:gap-3">
+                                                            <span className="text-slate-600 break-words">
                                                                 AI nghe được:{' '}
                                                                 <strong className="text-slate-900">
                                                                     {pronunciationResults[currentSentence.id].transcript || '(trống)'}
                                                                 </strong>
                                                             </span>
                                                             <span
-                                                                className={`font-black px-2 py-0.5 rounded-full ${
+                                                                className={`self-start sm:self-auto shrink-0 font-black px-2.5 py-0.5 rounded-full text-[11px] sm:text-xs ${
                                                                     pronunciationResults[currentSentence.id].score >= 85
                                                                         ? 'bg-emerald-100 text-emerald-700'
                                                                         : pronunciationResults[currentSentence.id].score >= 60
@@ -1489,7 +1489,7 @@ export default function SpeakingClient() {
                                                                     : 'Luyện thêm 💪'}
                                                             </span>
                                                         </div>
-                                                        <div className="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                                                        <div className="w-full h-2 sm:h-2.5 bg-slate-100 rounded-full overflow-hidden">
                                                             <div
                                                                 className={`h-full rounded-full transition-all duration-500 ${
                                                                     pronunciationResults[currentSentence.id].score >= 85

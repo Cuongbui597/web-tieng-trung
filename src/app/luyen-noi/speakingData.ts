@@ -1,4 +1,4 @@
-export type SpeakingTopic = 'all' | 'chao-hoi' | 'doi-song' | 'cong-viec' | 'giao-tiep';
+export type SpeakingTopic = 'all' | 'chao-hoi' | 'doi-song' | 'cong-viec' | 'giao-tiep' | 'buoi-3' | 'buoi-4';
 
 export interface SpeakingSentence {
     id: string;
@@ -13,11 +13,13 @@ export interface SpeakingSentence {
 }
 
 export const SPEAKING_TOPICS: Array<{ id: SpeakingTopic; label: string; icon: string }> = [
-    { id: 'all', label: 'Tất cả 20 câu', icon: '🌟' },
+    { id: 'all', label: 'Tất cả 30 câu', icon: '🌟' },
     { id: 'chao-hoi', label: 'Chào hỏi & Làm quen', icon: '👋' },
     { id: 'doi-song', label: 'Đời sống & Mua sắm', icon: '🛍️' },
     { id: 'cong-viec', label: 'Công việc & Xưởng', icon: '💼' },
     { id: 'giao-tiep', label: 'Phản xạ & Hẹn gặp', icon: '💬' },
+    { id: 'buoi-3', label: 'Buổi 3: Bếp núc & Tuần', icon: '🍲' },
+    { id: 'buoi-4', label: 'Buổi 4: Trang phục & Ngày', icon: '👕' },
 ];
 
 export const SPEAKING_SENTENCES: SpeakingSentence[] = [
@@ -247,5 +249,117 @@ export const SPEAKING_SENTENCES: SpeakingSentence[] = [
         vietnamese: 'Muộn rồi đấy, ngày mai chúng ta gặp lại nhé!',
         speakSeconds: 10,
         tip: 'Chữ 不 trước thanh 3 đọc thanh 4: bù zǎo le.',
+    },
+    // ==================== 5. BUỔI 3: BẾP NÚC & THỜI GIAN TRONG TUẦN (5 CÂU) ====================
+    {
+        id: 'sp_21',
+        order: 21,
+        topic: 'buoi-3',
+        topicLabel: 'Buổi 3: Bếp núc & Tuần',
+        hanzi: '请帮我拿两个干净的碗。',
+        pinyin: 'Qǐng bāng wǒ ná liǎng gè gānjìng de wǎn.',
+        vietnamese: 'Xin lấy giúp tôi hai cái bát sạch.',
+        speakSeconds: 10,
+        tip: 'Lượng từ của bát dùng 个 (两个碗).',
+    },
+    {
+        id: 'sp_22',
+        order: 22,
+        topic: 'buoi-3',
+        topicLabel: 'Buổi 3: Bếp núc & Tuần',
+        hanzi: '请递给我一双竹筷子。',
+        pinyin: 'Qǐng dì gěi wǒ yì shuāng zhú kuàizi.',
+        vietnamese: 'Xin đưa cho tôi một đôi đũa tre.',
+        speakSeconds: 10,
+        tip: 'Vật đi theo đôi dùng lượng từ 双 (yì shuāng kuàizi).',
+    },
+    {
+        id: 'sp_23',
+        order: 23,
+        topic: 'buoi-3',
+        topicLabel: 'Buổi 3: Bếp núc & Tuần',
+        hanzi: '饭菜凉了，放微波炉热一下。',
+        pinyin: 'Fàncài liáng le, fàng wēibōlú rè yíxià.',
+        vietnamese: 'Cơm canh nguội rồi, bỏ lò vi sóng hâm chút.',
+        speakSeconds: 10,
+        tip: 'Động từ + 一下 (rè yíxià) diễn tả hành động nhanh, nhẹ nhàng.',
+    },
+    {
+        id: 'sp_24',
+        order: 24,
+        topic: 'buoi-3',
+        topicLabel: 'Buổi 3: Bếp núc & Tuần',
+        hanzi: '这个周末你有什么安排？',
+        pinyin: 'Zhè gè zhōumò nǐ yǒu shénme ānpái?',
+        vietnamese: 'Cuối tuần này bạn có dự định gì không?',
+        speakSeconds: 10,
+        tip: 'Nhấn nhẹ ở 什么 (shénme) và lên giọng cuối câu hỏi.',
+    },
+    {
+        id: 'sp_25',
+        order: 25,
+        topic: 'buoi-3',
+        topicLabel: 'Buổi 3: Bếp núc & Tuần',
+        hanzi: '白色缝纫线用完了要去领。',
+        pinyin: 'Báisè féngrènxiàn yòng wán le yào qù lǐng.',
+        vietnamese: 'Chỉ may màu trắng dùng hết rồi phải đi lĩnh.',
+        speakSeconds: 10,
+        tip: 'Bổ ngữ kết quả 用完了 (yòng wán le): dùng hết rồi.',
+    },
+    // ==================== 6. BUỔI 4: TRANG PHỤC & NGÀY THÁNG (5 CÂU) ====================
+    {
+        id: 'sp_26',
+        order: 26,
+        topic: 'buoi-4',
+        topicLabel: 'Buổi 4: Trang phục & Ngày',
+        hanzi: '今天降温，出门多穿点衣服。',
+        pinyin: 'Jīntiān jiàngwēn, chūmén duō chuān diǎn yīfu.',
+        vietnamese: 'Hôm nay giảm nhiệt độ, ra ngoài mặc thêm áo.',
+        speakSeconds: 10,
+        tip: '多 + Động từ (duō chuān diǎn): mặc thêm một chút.',
+    },
+    {
+        id: 'sp_27',
+        order: 27,
+        topic: 'buoi-4',
+        topicLabel: 'Buổi 4: Trang phục & Ngày',
+        hanzi: '这件外套大小刚刚合适。',
+        pinyin: 'Zhè jiàn wàitào dàxiǎo gānggāng héshì.',
+        vietnamese: 'Chiếc áo khoác này kích cỡ vừa vặn như in.',
+        speakSeconds: 10,
+        tip: 'Lượng từ áo khoác dùng 件 (zhè jiàn wàitào).',
+    },
+    {
+        id: 'sp_28',
+        order: 28,
+        topic: 'buoi-4',
+        topicLabel: 'Buổi 4: Trang phục & Ngày',
+        hanzi: '买衣服前要进试衣间试穿一下。',
+        pinyin: 'Mǎi yīfu qián yào jìn shìyījiān shìchuān yíxià.',
+        vietnamese: 'Trước khi mua áo phải vào phòng thử đồ mặc thử chút.',
+        speakSeconds: 10,
+        tip: '试穿一下 (shìchuān yíxià): mặc thử một chút.',
+    },
+    {
+        id: 'sp_29',
+        order: 29,
+        topic: 'buoi-4',
+        topicLabel: 'Buổi 4: Trang phục & Ngày',
+        hanzi: '请问你的生日是几月几号？',
+        pinyin: 'Qǐngwèn nǐ de shēngrì shì jǐ yuè jǐ hào?',
+        vietnamese: 'Xin hỏi sinh nhật của bạn là ngày mấy tháng mấy?',
+        speakSeconds: 10,
+        tip: 'Nói ngày tháng trong tiếng Trung: Tháng trước, ngày sau (几月几号).',
+    },
+    {
+        id: 'sp_30',
+        order: 30,
+        topic: 'buoi-4',
+        topicLabel: 'Buổi 4: Trang phục & Ngày',
+        hanzi: '车领标时要看清楚衣服尺码。',
+        pinyin: 'Chē lǐngbiāo shí yào kàn qīngchu yīfu chǐmǎ.',
+        vietnamese: 'Lúc may nhãn cổ phải nhìn rõ cỡ size quần áo.',
+        speakSeconds: 10,
+        tip: '尺码 (chǐmǎ): cỡ size S, M, L, XL.',
     },
 ];

@@ -3,6 +3,8 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { GARMENT_VOCAB_DATABASE, GARMENT_LESSONS } from './garmentVocab';
 import { BUOI_1_VOCAB } from './buoi1Vocab';
+import { BUOI_3_VOCAB } from './buoi3Vocab';
+import { BUOI_4_VOCAB } from './buoi4Vocab';
 import { ALL_HSK_EXTRA_VOCAB } from './hskVocab';
 import { FACTORY_EXTRA_VOCAB } from './factoryVocab';
 import { ALL_LIVING_VOCAB } from './livingVocab';
@@ -193,6 +195,8 @@ const ALL_VOCAB_DATABASE: WordItem[] = [
     ...(FACTORY_EXTRA_VOCAB as WordItem[]),
     ...(GARMENT_VOCAB_DATABASE as WordItem[]),
     ...(BUOI_1_VOCAB as WordItem[]),
+    ...(BUOI_3_VOCAB as WordItem[]),
+    ...(BUOI_4_VOCAB as WordItem[]),
     ...(ALL_LIVING_VOCAB as WordItem[]),
 ];
 

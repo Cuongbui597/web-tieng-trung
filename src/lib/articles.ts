@@ -6,6 +6,7 @@ import matter from 'gray-matter';
 import { cache } from 'react';
 import { sql, ensureDbReady } from '@/lib/db';
 import { unstable_cache } from 'next/cache';
+import bundledArticles from '@/lib/bundledArticles.json';
 
 export interface Article {
     slug: string;
@@ -107,7 +108,13 @@ async function getArticlesFromDb(): Promise<Article[]> {
 
 function getArticlesFromFs(): Article[] {
     const folder = path.join(process.cwd(), 'src', 'content', 'blog');
-    if (!fs.existsSync(folder)) return [];
+    if (!fs.existsSync(folder)) {
+        return (bundledArticles as Record<string, any>[]).map((item) => ({
+            ...normalizeFrontmatter(item),
+            slug: item.slug,
+            content: item.content || '',
+        } as Article));
+    }
     try {
         const files = fs.readdirSync(folder).filter(f => f.endsWith('.md'));
         return files.map(file => {

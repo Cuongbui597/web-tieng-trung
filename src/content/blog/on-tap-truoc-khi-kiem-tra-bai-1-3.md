@@ -1,6 +1,7 @@
 ---
 title: "Tài Liệu Ôn Tập Trước Khi Kiểm Tra (Bài 1 – Bài 3)"
 date: "2026-12-23"
+image: "/images/blog/hoc-tieng-trung.jpg"
 category: "Ôn tập"
 excerpt: "Bộ tài liệu ôn tập trọng tâm Bài 1 – Bài 3 cho lớp Giao tiếp Đời sống & Xưởng may: Phản xạ nhanh 3–5 giây, 3 đoạn văn đọc hiểu và hội thoại tình huống kèm đáp án."
 ---

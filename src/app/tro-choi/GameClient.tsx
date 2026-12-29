@@ -6,6 +6,7 @@ import { BUOI_1_VOCAB } from './buoi1Vocab';
 import { BUOI_3_VOCAB } from './buoi3Vocab';
 import { BUOI_4_VOCAB } from './buoi4Vocab';
 import { ON_TAP_1_3_VOCAB } from './onTap13Vocab';
+import { NEW_HSK_1_VOCAB, NEW_HSK_1_LESSONS } from './newHsk1Vocab';
 import { ALL_HSK_EXTRA_VOCAB } from './hskVocab';
 import { FACTORY_EXTRA_VOCAB } from './factoryVocab';
 import { ALL_LIVING_VOCAB } from './livingVocab';
@@ -199,6 +200,7 @@ const ALL_VOCAB_DATABASE: WordItem[] = [
     ...(BUOI_3_VOCAB as WordItem[]),
     ...(BUOI_4_VOCAB as WordItem[]),
     ...(ON_TAP_1_3_VOCAB as WordItem[]),
+    ...(NEW_HSK_1_VOCAB as WordItem[]),
     ...(ALL_LIVING_VOCAB as WordItem[]),
 ];
 
@@ -609,6 +611,7 @@ export default function GameClient() {
     const [selectedCategory, setSelectedCategory] = useState<string>('buoi-1');
     const [selectedLesson, setSelectedLesson] = useState<string>('b1');
     const [showGarmentPicker, setShowGarmentPicker] = useState<boolean>(false);
+    const [showNewHsk1Picker, setShowNewHsk1Picker] = useState<boolean>(false);
     const [gameState, setGameState] = useState<'idle' | 'playing' | 'secret_unlocked' | 'airplane_mode' | 'gameover'>('idle');
     const [endReason, setEndReason] = useState<'completed' | 'timeout'>('completed');
 
@@ -740,6 +743,8 @@ export default function GameClient() {
             pool = ALL_VOCAB_DATABASE.filter(w => w.category === 'buoi-4-trang-phuc');
         } else if (activeCategory === 'may-mac' && activeLesson !== 'all') {
             pool = ALL_VOCAB_DATABASE.filter(w => w.category === 'may-mac' && w.lesson === activeLesson);
+        } else if (activeCategory === 'new-hsk-1' && activeLesson !== 'all') {
+            pool = ALL_VOCAB_DATABASE.filter(w => w.category === 'new-hsk-1' && w.lesson === activeLesson);
         } else if (activeCategory === 'all') {
             pool = ALL_VOCAB_DATABASE;
         } else {
@@ -1670,20 +1675,23 @@ export default function GameClient() {
                         {/* Danh sách thẻ bài Action Cards - Bấm là chơi ngay */}
                         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5 sm:gap-3.5 mb-4 sm:mb-6">
                             {[
+                                { id: 'new-hsk-1', label: 'New HSK 1 (15 Bài)', icon: '📕', count: '120 từ (Bài 1–15)', highlight: true },
                                 { id: 'buoi-1', label: 'Buổi 1: QC May Mặc', icon: '📋', count: '16 từ cốt lõi', highlight: true },
                                 { id: 'buoi-1-phong-o', label: 'Buổi 1: Phòng Ở & Xưởng', icon: '🪑', count: '16 từ thực chiến', highlight: true },
                                 { id: 'buoi-2-ktx', label: 'Buổi 2: Ký Túc Xá', icon: '🛏️', count: '16 từ KTX & Vệ sinh', highlight: true },
                                 { id: 'buoi-3-bep', label: 'Buổi 3: Bếp Núc & Tuần', icon: '🍳', count: '16 từ Bếp & Thời gian', highlight: true },
                                 { id: 'buoi-4-trang-phuc', label: 'Buổi 4: Trang Phục', icon: '👕', count: '16 từ Quần áo & Lịch', highlight: true },
                                 { id: 'may-mac', label: '12 Bài Dệt May', icon: '🧵', count: '180+ từ (12 Bài)' },
-                                { id: 'all', label: 'Tất cả chủ đề', icon: '🌟', count: '760+ từ ngẫu nhiên' },
+                                { id: 'all', label: 'Tất cả chủ đề', icon: '🌟', count: '880+ từ ngẫu nhiên' },
                                 { id: 'cong-xuong', label: 'Công xưởng', icon: '🏭', count: '135 từ nhà máy' },
                                 { id: 'hsk-1', label: 'HSK 1 (Sơ cấp)', icon: '🎯', count: '135 từ cơ bản' },
                                 { id: 'hsk-2', label: 'HSK 2 (Cơ bản)', icon: '📗', count: '135 từ thiết yếu' },
                                 { id: 'hsk-3', label: 'HSK 3 (Trung cấp)', icon: '📘', count: '135 từ nâng cao' },
                             ].map(cat => {
                                 const isGarment = cat.id === 'may-mac';
-                                const isGarmentActive = isGarment && showGarmentPicker;
+                                const isNewHsk1 = cat.id === 'new-hsk-1';
+                                const isPicker = isGarment || isNewHsk1;
+                                const isPickerActive = (isGarment && showGarmentPicker) || (isNewHsk1 && showNewHsk1Picker);
 
                                 return (
                                     <button
@@ -1693,14 +1701,20 @@ export default function GameClient() {
                                             sfx.playTap();
                                             triggerHaptic(15);
                                             if (isGarment) {
+                                                setShowNewHsk1Picker(false);
                                                 setShowGarmentPicker(prev => !prev);
+                                            } else if (isNewHsk1) {
+                                                setShowGarmentPicker(false);
+                                                setShowNewHsk1Picker(prev => !prev);
                                             } else {
                                                 startGame(cat.id);
                                             }
                                         }}
                                         className={`p-2 sm:p-3 md:p-3.5 rounded-xl sm:rounded-2xl border transition-all flex flex-col items-center justify-between gap-1.5 cursor-pointer relative touch-manipulation select-none active:scale-95 shadow-xs hover:shadow-md hover:-translate-y-0.5 min-h-[145px] sm:min-h-[160px] ${
-                                            isGarmentActive
-                                                ? 'bg-indigo-600 text-white border-indigo-600 ring-2 ring-indigo-400'
+                                            isPickerActive
+                                                ? isNewHsk1
+                                                    ? 'bg-rose-600 text-white border-rose-600 ring-2 ring-rose-400'
+                                                    : 'bg-indigo-600 text-white border-indigo-600 ring-2 ring-indigo-400'
                                                 : cat.highlight
                                                 ? 'bg-white/80 border-rose-200 hover:border-rose-400 hover:bg-rose-50/40 text-[var(--text)]'
                                                 : 'bg-white/70 border-[var(--border)] hover:border-[var(--accent)] hover:bg-white text-[var(--text)]'
@@ -1715,22 +1729,80 @@ export default function GameClient() {
                                         <div className="text-xs sm:text-sm font-extrabold text-center line-clamp-2 min-h-[2.5em] flex items-center justify-center w-full leading-snug px-0.5 break-words">
                                             {cat.label}
                                         </div>
-                                        <span className={`text-[10px] sm:text-[11px] font-medium text-center line-clamp-1 ${isGarmentActive ? 'text-white/80' : 'text-[var(--muted)]'}`}>
+                                        <span className={`text-[10px] sm:text-[11px] font-medium text-center line-clamp-1 ${isPickerActive ? 'text-white/80' : 'text-[var(--muted)]'}`}>
                                             {cat.count}
                                         </span>
                                         <div className={`mt-1 px-2 sm:px-2.5 py-0.5 rounded-full text-[9px] sm:text-[10px] font-extrabold uppercase tracking-wider flex items-center gap-1 shrink-0 ${
-                                            isGarmentActive
+                                            isPickerActive
                                                 ? 'bg-white/20 text-white'
+                                                : isNewHsk1
+                                                ? 'bg-rose-100 text-rose-700'
                                                 : isGarment
                                                 ? 'bg-indigo-100 text-indigo-700'
                                                 : 'bg-[var(--accent)]/10 text-[var(--accent)]'
                                         }`}>
-                                            {isGarment ? (showGarmentPicker ? '▲ Đóng bài' : '📖 Chọn bài ▾') : '▶ Chơi ngay'}
+                                            {isPicker ? (isPickerActive ? '▲ Đóng bài' : '📖 Chọn bài ▾') : '▶ Chơi ngay'}
                                         </div>
                                     </button>
                                 );
                             })}
                         </div>
+
+                        {/* Drawer / Lưới 15 Bài New HSK Course 1 khi bấm mở */}
+                        {showNewHsk1Picker && (
+                            <div className="mb-6 p-4 sm:p-6 rounded-2xl sm:rounded-3xl bg-gradient-to-br from-rose-50/90 via-white/95 to-amber-50/90 border-2 border-rose-200 shadow-lg animate-fade-in text-left">
+                                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 mb-3 border-b border-rose-100">
+                                    <div>
+                                        <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-rose-100 text-rose-800 tracking-wider">
+                                            <span>📕</span> New HSK Course 1 (Bài 1 – 15)
+                                        </div>
+                                        <h3 className="text-sm sm:text-base font-extrabold text-[var(--text)] mt-1">
+                                            Chọn 1 Trong 15 Bài New HSK 1 (Mỗi bài 8 từ kèm câu ví dụ &amp; ngữ pháp)
+                                        </h3>
+                                    </div>
+                                    <button
+                                        type="button"
+                                        onClick={() => {
+                                            sfx.playTap();
+                                            triggerHaptic(15);
+                                            startGame('new-hsk-1', 'all');
+                                        }}
+                                        className="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-xs active:scale-95 transition cursor-pointer touch-manipulation self-start sm:self-auto"
+                                    >
+                                        🌟 Chơi ngẫu nhiên cả 15 bài (16 câu)
+                                    </button>
+                                </div>
+
+                                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2 sm:gap-2.5">
+                                    {NEW_HSK_1_LESSONS.map(lesson => (
+                                        <button
+                                            key={lesson.id}
+                                            type="button"
+                                            onClick={() => {
+                                                sfx.playTap();
+                                                triggerHaptic(15);
+                                                startGame('new-hsk-1', lesson.id);
+                                            }}
+                                            className="p-2.5 sm:p-3 rounded-xl bg-white hover:bg-rose-50/60 border border-rose-100 hover:border-rose-400 text-left transition-all shadow-xs hover:shadow-md active:scale-95 cursor-pointer touch-manipulation flex flex-col justify-between"
+                                        >
+                                            <div className="flex items-center gap-1.5">
+                                                <span className="text-base sm:text-lg">{lesson.icon}</span>
+                                                <span className="text-[11px] font-black text-rose-700 uppercase">
+                                                    Bài {lesson.number}
+                                                </span>
+                                            </div>
+                                            <div className="text-[11px] sm:text-xs font-bold text-gray-900 mt-1 line-clamp-2 min-h-[2.5em] leading-snug break-words">
+                                                {lesson.title}
+                                            </div>
+                                            <div className="flex items-center justify-between text-[10px] text-gray-500 mt-2 pt-1 border-t border-gray-100">
+                                                <span>{lesson.count} từ</span>
+                                                <span className="text-rose-600 font-bold">▶ Chơi</span>
+                                            </div>
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+                        )}
 
                         {/* Drawer / Lưới 12 Bài Dệt May khi bấm mở */}
                         {showGarmentPicker && (

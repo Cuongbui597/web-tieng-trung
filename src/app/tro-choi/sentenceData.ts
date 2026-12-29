@@ -1,6 +1,9 @@
+import { NEW_HSK_1_SENTENCES } from './newHsk1SentenceData';
+
 export interface SentenceItem {
     id: string;
-    lesson: 'buoi-1' | 'buoi-2' | 'buoi-3' | 'buoi-4';
+    lesson: 'buoi-1' | 'buoi-2' | 'buoi-3' | 'buoi-4' | 'new-hsk-1';
+    subLesson?: string;
     lessonLabel: string;
     targetWord: string;
     vietnamese: string;
@@ -3376,5 +3379,6 @@ export const SENTENCE_DATABASE: SentenceItem[] = [
         "chunks": ["请", "等我", "一会儿。"],
         "grammarTag": "giao-tiep",
         "grammarNote": "Động từ + Tân ngữ + 一会儿 (đợi ai đó một lát)."
-    }
+    },
+    ...NEW_HSK_1_SENTENCES,
 ];

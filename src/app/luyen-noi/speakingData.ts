@@ -1,4 +1,17 @@
-export type SpeakingTopic = 'all' | 'chao-hoi' | 'doi-song' | 'cong-viec' | 'giao-tiep' | 'buoi-3' | 'buoi-4' | 'on-tap-1-3';
+import { NEW_HSK_1_SPEAKING_SENTENCES } from './newHsk1SpeakingData';
+
+export type SpeakingTopic =
+    | 'all'
+    | 'chao-hoi'
+    | 'doi-song'
+    | 'cong-viec'
+    | 'giao-tiep'
+    | 'buoi-3'
+    | 'buoi-4'
+    | 'on-tap-1-3'
+    | 'new-hsk-1-b1-5'
+    | 'new-hsk-1-b6-10'
+    | 'new-hsk-1-b11-15';
 
 export interface SpeakingSentence {
     id: string;
@@ -13,7 +26,10 @@ export interface SpeakingSentence {
 }
 
 export const SPEAKING_TOPICS: Array<{ id: SpeakingTopic; label: string; icon: string }> = [
-    { id: 'all', label: 'Tất cả 45 câu', icon: '🌟' },
+    { id: 'all', label: 'Tất cả 165 câu', icon: '🌟' },
+    { id: 'new-hsk-1-b1-5', label: 'New HSK 1 (Bài 1–5)', icon: '📕' },
+    { id: 'new-hsk-1-b6-10', label: 'New HSK 1 (Bài 6–10)', icon: '📙' },
+    { id: 'new-hsk-1-b11-15', label: 'New HSK 1 (Bài 11–15)', icon: '📘' },
     { id: 'on-tap-1-3', label: 'Ôn tập Bài 1–3', icon: '📝' },
     { id: 'chao-hoi', label: 'Chào hỏi & Làm quen', icon: '👋' },
     { id: 'doi-song', label: 'Đời sống & Mua sắm', icon: '🛍️' },
@@ -529,4 +545,5 @@ export const SPEAKING_SENTENCES: SpeakingSentence[] = [
         speakSeconds: 12,
         tip: 'Ngắt nhịp nhẹ sau 煮饭.',
     },
+    ...NEW_HSK_1_SPEAKING_SENTENCES,
 ];

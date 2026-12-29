@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { SENTENCE_DATABASE, SentenceItem } from './sentenceData';
+import { NEW_HSK_1_LESSONS } from './newHsk1Vocab';
 import { selectBestChineseVoice, formatChineseSentenceForSpeech } from './ssmlHelper';
 import { useVirtualKeyboard } from '@/hooks/useVirtualKeyboard';
 
@@ -138,7 +139,9 @@ const QUESTIONS_PER_ROUND = 10;
 
 export default function SentenceGame() {
     const { isFullscreen, toggleFullscreen } = useVirtualKeyboard();
-    const [selectedLesson, setSelectedLesson] = useState<'all' | 'buoi-1' | 'buoi-2' | 'buoi-3' | 'buoi-4'>('all');
+    const [selectedLesson, setSelectedLesson] = useState<'all' | 'buoi-1' | 'buoi-2' | 'buoi-3' | 'buoi-4' | 'new-hsk-1'>('all');
+    const [selectedSubLesson, setSelectedSubLesson] = useState<string | null>(null);
+    const [showNewHsk1Picker, setShowNewHsk1Picker] = useState<boolean>(false);
     const [gameState, setGameState] = useState<'idle' | 'playing' | 'gameover'>('idle');
     const [roundSentences, setRoundSentences] = useState<SentenceItem[]>([]);
     const [currentIndex, setCurrentIndex] = useState(0);
@@ -398,14 +401,21 @@ export default function SentenceGame() {
     }, []);
 
     // Bắt đầu ván chơi mới
-    const startGame = (lessonFilter: 'all' | 'buoi-1' | 'buoi-2' | 'buoi-3' | 'buoi-4' = selectedLesson) => {
+    const startGame = (
+        lessonFilter: 'all' | 'buoi-1' | 'buoi-2' | 'buoi-3' | 'buoi-4' | 'new-hsk-1' = selectedLesson,
+        subLessonFilter: string | null = null
+    ) => {
         stopSpeech();
         sfx.init();
         setSelectedLesson(lessonFilter);
+        setSelectedSubLesson(subLessonFilter);
 
         let pool = SENTENCE_DATABASE;
         if (lessonFilter !== 'all') {
             pool = pool.filter(s => s.lesson === lessonFilter);
+            if (subLessonFilter) {
+                pool = pool.filter(s => s.subLesson === subLessonFilter);
+            }
         }
 
         const shuffled = shuffleArray(pool).slice(0, QUESTIONS_PER_ROUND);
@@ -1076,8 +1086,35 @@ export default function SentenceGame() {
 
                             <button
                                 type="button"
+                                onClick={() => { triggerHaptic(15); setShowNewHsk1Picker(prev => !prev); }}
+                                className={`p-3.5 sm:p-5 rounded-xl sm:rounded-2xl border-2 transition-all cursor-pointer group flex flex-col justify-between touch-manipulation active:scale-98 select-none relative ${
+                                    showNewHsk1Picker
+                                        ? 'border-red-500 bg-red-50/90 shadow-lg ring-2 ring-red-300'
+                                        : 'border-red-300 bg-gradient-to-br from-red-50/80 via-white to-amber-50/80 hover:border-red-500 hover:shadow-lg'
+                                }`}
+                            >
+                                <span className="absolute -top-2 right-2 px-2 py-0.5 rounded-full text-[9px] font-black uppercase bg-red-600 text-white shadow-xs">
+                                    Mới ✨
+                                </span>
+                                <div>
+                                    <span className="text-2xl sm:text-3xl">📕</span>
+                                    <div className="font-black text-slate-900 text-sm sm:text-base mt-1.5 group-hover:text-red-600 transition">
+                                        New HSK Course 1 (Bài 1–15)
+                                    </div>
+                                    <p className="text-xs text-slate-500 mt-1 line-clamp-2">
+                                        Trọn bộ 15 bài chuẩn New HSK 1: Chào hỏi, tên, quốc tịch, gia đình, giờ giấc, mua sắm, thời tiết, sân bay...
+                                    </p>
+                                </div>
+                                <div className="mt-3 sm:mt-4 flex items-center justify-between text-xs font-bold text-red-700">
+                                    <span>90 câu (15 Bài)</span>
+                                    <span>{showNewHsk1Picker ? '▲ Đóng bài' : 'Chọn bài ▾'}</span>
+                                </div>
+                            </button>
+
+                            <button
+                                type="button"
                                 onClick={() => { triggerHaptic(15); startGame('all'); }}
-                                className="p-3.5 sm:p-5 rounded-xl sm:rounded-2xl border-2 border-purple-300 bg-gradient-to-br from-purple-50 via-pink-50 to-orange-50 hover:border-purple-500 hover:shadow-lg transition-all cursor-pointer group flex flex-col justify-between touch-manipulation active:scale-98 select-none sm:col-span-2 lg:col-span-1"
+                                className="p-3.5 sm:p-5 rounded-xl sm:rounded-2xl border-2 border-purple-300 bg-gradient-to-br from-purple-50 via-pink-50 to-orange-50 hover:border-purple-500 hover:shadow-lg transition-all cursor-pointer group flex flex-col justify-between touch-manipulation active:scale-98 select-none"
                             >
                                 <div>
                                     <span className="text-2xl sm:text-3xl">🌟</span>
@@ -1085,15 +1122,57 @@ export default function SentenceGame() {
                                         Thử Thách Tổng Hợp
                                     </div>
                                     <p className="text-xs text-slate-500 mt-1 line-clamp-2">
-                                        Trộn ngẫu nhiên 192 câu của cả 4 buổi học (Buổi 1, 2, 3, 4) để thử thách phản xạ cao nhất!
+                                        Trộn ngẫu nhiên toàn bộ câu giao tiếp Buổi 1–4 và New HSK Course 1 để thử thách phản xạ cao nhất!
                                     </p>
                                 </div>
                                 <div className="mt-3 sm:mt-4 flex items-center justify-between text-xs font-bold text-purple-700">
-                                    <span>192 câu thực chiến</span>
+                                    <span>{SENTENCE_DATABASE.length} câu thực chiến</span>
                                     <span>Bắt đầu →</span>
                                 </div>
                             </button>
                         </div>
+
+                        {showNewHsk1Picker && (
+                            <div className="p-3.5 sm:p-5 rounded-2xl bg-gradient-to-br from-red-50/90 via-white to-amber-50/80 border-2 border-red-200 shadow-md text-left space-y-3 animate-fade-in">
+                                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-red-100">
+                                    <div>
+                                        <span className="text-[10px] font-black uppercase text-red-700 tracking-wider">📕 New HSK Course 1</span>
+                                        <h3 className="text-xs sm:text-sm font-extrabold text-slate-900">
+                                            Chọn bài muốn ghép câu (hoặc chơi ngẫu nhiên cả 15 bài)
+                                        </h3>
+                                    </div>
+                                    <button
+                                        type="button"
+                                        onClick={() => { triggerHaptic(15); startGame('new-hsk-1', null); }}
+                                        className="px-3 py-1.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold shadow-xs active:scale-95 transition cursor-pointer self-start sm:self-auto"
+                                    >
+                                        🌟 Chơi ngẫu nhiên cả 15 bài (10 câu)
+                                    </button>
+                                </div>
+                                <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2">
+                                    {NEW_HSK_1_LESSONS.map(lesson => (
+                                        <button
+                                            key={lesson.id}
+                                            type="button"
+                                            onClick={() => { triggerHaptic(15); startGame('new-hsk-1', lesson.id); }}
+                                            className="p-2.5 rounded-xl bg-white hover:bg-red-50 border border-red-100 hover:border-red-400 text-left transition active:scale-95 cursor-pointer flex flex-col justify-between"
+                                        >
+                                            <div className="flex items-center gap-1">
+                                                <span className="text-sm">{lesson.icon}</span>
+                                                <span className="text-[11px] font-black text-red-700">Bài {lesson.number}</span>
+                                            </div>
+                                            <div className="text-[11px] font-bold text-slate-800 mt-1 line-clamp-2 leading-snug">
+                                                {lesson.title}
+                                            </div>
+                                            <div className="text-[10px] text-slate-500 mt-1.5 flex items-center justify-between">
+                                                <span>6 câu</span>
+                                                <span className="text-red-600 font-bold">▶</span>
+                                            </div>
+                                        </button>
+                                    ))}
+                                </div>
+                            </div>
+                        )}
 
                         {bestScore > 0 && (
                             <div className="pt-1 text-xs font-bold text-slate-500">
@@ -1115,7 +1194,7 @@ export default function SentenceGame() {
                                 Hoàn Thành Vòng Ghép Câu!
                             </h2>
                             <p className="text-xs sm:text-sm text-slate-500 mt-1">
-                                Bạn vừa hoàn thành {roundSentences.length} câu giao tiếp thực tế của {selectedLesson === 'buoi-1' ? 'Buổi 1' : selectedLesson === 'buoi-2' ? 'Buổi 2' : selectedLesson === 'buoi-3' ? 'Buổi 3' : selectedLesson === 'buoi-4' ? 'Buổi 4' : 'Tổng Hợp'}.
+                                Bạn vừa hoàn thành {roundSentences.length} câu giao tiếp thực tế của {selectedLesson === 'buoi-1' ? 'Buổi 1' : selectedLesson === 'buoi-2' ? 'Buổi 2' : selectedLesson === 'buoi-3' ? 'Buổi 3' : selectedLesson === 'buoi-4' ? 'Buổi 4' : selectedLesson === 'new-hsk-1' ? (selectedSubLesson ? `New HSK 1 – Bài ${selectedSubLesson.replace('nhsk1_', '')}` : 'New HSK 1 (Bài 1–15)') : 'Tổng Hợp'}.
                             </p>
                         </div>
 
@@ -1172,7 +1251,7 @@ export default function SentenceGame() {
                                 type="button"
                                 onClick={() => {
                                     triggerHaptic(15);
-                                    startGame(selectedLesson);
+                                    startGame(selectedLesson, selectedSubLesson);
                                 }}
                                 className="w-full sm:w-auto px-6 py-3 rounded-xl sm:rounded-2xl bg-rose-600 hover:bg-rose-700 text-white font-extrabold text-sm shadow-md hover:scale-105 active:scale-95 transition cursor-pointer touch-manipulation select-none"
                             >

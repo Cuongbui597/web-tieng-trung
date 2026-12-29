@@ -144,7 +144,13 @@ function getArticlesFromFs(): Article[] {
 function getArticleFromFsBySlug(slug: string): { slug: string; data: Partial<Article>; content: string } | null {
     const file = path.join(process.cwd(), 'src', 'content', 'blog', `${slug}.md`);
     if (!fs.existsSync(file)) {
-        return null;
+        const found = (bundledArticles as Record<string, any>[]).find((a) => a.slug === slug);
+        if (!found) return null;
+        return {
+            slug: found.slug,
+            data: normalizeFrontmatter(found),
+            content: found.content || '',
+        };
     }
     try {
         const content = fs.readFileSync(file, 'utf8');

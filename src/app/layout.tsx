@@ -1,25 +1,10 @@
 import "./globals.css";
-import { Inter, Playfair_Display } from 'next/font/google';
 import { getLocalBusinessSchema, getWebSiteSchema, toJsonLd } from '@/lib/schema';
 import { Metadata, Viewport } from 'next';
 import { ReactNode } from 'react';
 import CartProviderWrapper from '@/providers/CartProviderWrapper';
 import NextTopLoader from 'nextjs-toploader';
 import { GoogleAnalytics, GoogleTagManager } from '@next/third-parties/google';
-
-const inter = Inter({
-    subsets: ['latin', 'latin-ext', 'vietnamese'],
-    display: 'swap',
-    weight: ['400', '500', '600', '700'],
-    variable: '--font-sans',
-});
-
-const playfair = Playfair_Display({
-    subsets: ['latin', 'latin-ext'],
-    display: 'swap',
-    weight: ['600', '700'],
-    variable: '--font-serif',
-});
 
 export const viewport: Viewport = {
     width: 'device-width',
@@ -93,9 +78,15 @@ export default function RootLayout({ children }: RootLayoutProps) {
     const websiteSchema = getWebSiteSchema();
 
     return (
-        <html lang="vi" className={`${inter.variable} ${playfair.variable}`}>
+        <html lang="vi" style={{ ['--font-sans' as string]: "'Inter', sans-serif", ['--font-serif' as string]: "'Playfair Display', serif" }}>
             <head>
                 <meta charSet="utf-8" />
+                <link rel="preconnect" href="https://fonts.googleapis.com" />
+                <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+                <link
+                    rel="stylesheet"
+                    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap"
+                />
                 <link rel="apple-touch-icon" href="/apple-touch-icon.svg" />
                 <script
                     type="application/ld+json"

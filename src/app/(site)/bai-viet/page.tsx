@@ -1,149 +1,132 @@
 import Link from 'next/link';
-import Image from 'next/image';
 import { getAllArticles } from '@/lib/server';
 import { getBreadcrumbSchema, toJsonLd } from '@/lib/schema';
 import { Metadata } from 'next';
+import BlogExplorer, { BlogCardItem } from './BlogExplorer';
 
-// Revalidate every minute
 export const revalidate = 60;
 
 export const metadata: Metadata = {
-    title: "Góc Học Tập & Mẹo Học Tiếng Trung",
-    description: "Tổng hợp mẹo học tiếng Trung, luyện thi HSK 1-3 bứt tốc, từ vựng công xưởng giày da - may mặc và kinh nghiệm phiên dịch thực chiến từ cô Lê Nguyễn Hồng Yên.",
-    keywords: ["học tiếng trung", "mẹo thi hsk", "từ vựng công xưởng", "tiếng trung giao tiếp", "phiên dịch tiếng trung"],
+    title: 'Kinh Nghiệm & Góc Học Tập Tiếng Trung',
+    description:
+        'Tổng hợp kinh nghiệm học tiếng Trung, trọn bộ New HSK 1, luyện thi HSK 1–3, từ vựng công xưởng giày da – may mặc và tài liệu ôn tập thực chiến từ cô Lê Nguyễn Hồng Yên.',
+    keywords: [
+        'kinh nghiệm học tiếng trung',
+        'học tiếng trung',
+        'mẹo thi hsk',
+        'từ vựng công xưởng',
+        'tiếng trung giao tiếp',
+        'phiên dịch tiếng trung',
+    ],
     alternates: {
-        canonical: "https://tiengtrunghsk.vn/bai-viet"
+        canonical: 'https://tiengtrunghsk.vn/bai-viet',
     },
     openGraph: {
-        title: "Góc Học Tập & Mẹo Học Tiếng Trung - Tiếng Trung HSK Việt",
-        description: "Chia sẻ kinh nghiệm luyện thi HSK, tiếng Trung công xưởng và kỹ năng phiên dịch thực tế.",
-        url: "https://tiengtrunghsk.vn/bai-viet",
-        type: "website"
-    }
+        title: 'Kinh Nghiệm & Góc Học Tập Tiếng Trung - Tiếng Trung HSK Việt',
+        description:
+            'Chia sẻ kinh nghiệm luyện thi HSK, tiếng Trung công xưởng và tài liệu tự học thực tế.',
+        url: 'https://tiengtrunghsk.vn/bai-viet',
+        type: 'website',
+    },
 };
 
-interface SearchParams {
-    page?: string;
-    [key: string]: string | string[] | undefined;
+function estimateReadMinutes(content?: string): number {
+    const words = String(content || '').trim().split(/\s+/).filter(Boolean).length;
+    return Math.max(3, Math.min(18, Math.round(words / 180)));
 }
 
-export default async function ArticleListPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
+export default async function ArticleListPage() {
     const allArticles = await getAllArticles();
 
-    // Pagination logic
-    const resolvedSearchParams = await searchParams;
-    const page = Number(resolvedSearchParams?.page) || 1;
-    const ITEMS_PER_PAGE = 6;
-    const totalPages = Math.ceil(allArticles.length / ITEMS_PER_PAGE);
-    const currentPage = Math.min(Math.max(1, page), totalPages);
-
-    const start = (currentPage - 1) * ITEMS_PER_PAGE;
-    const end = start + ITEMS_PER_PAGE;
-    const currentArticles = allArticles.slice(start, end);
+    const cards: BlogCardItem[] = allArticles.map((art) => ({
+        slug: art.slug,
+        title: art.title || 'Bài viết tiếng Trung',
+        description: art.description || '',
+        date: art.date || '',
+        image: art.image || '/images/blog/hoc-tieng-trung.jpg',
+        author: art.author || 'Cô Lê Nguyễn Hồng Yên',
+        tags: Array.isArray(art.tags) ? art.tags : [],
+        readMinutes: estimateReadMinutes(art.content),
+    }));
 
     const breadcrumbSchema = getBreadcrumbSchema([
         { name: 'Trang chủ', url: '/' },
-        { name: 'Bài viết', url: '/bai-viet' },
+        { name: 'Kinh nghiệm & Bài viết', url: '/bai-viet' },
     ]);
 
     return (
-        <main className="min-h-screen bg-[var(--bg)]">
+        <main className="min-h-screen bg-[#fcfbf9]">
             <script
                 type="application/ld+json"
                 dangerouslySetInnerHTML={{ __html: toJsonLd(breadcrumbSchema) }}
             />
-            {/* Header */}
-            <section className="py-24 px-4 bg-gradient-sage">
-                <div className="max-w-2xl mx-auto text-center">
-                    <h1 className="text-4xl md:text-5xl font-semibold text-gradient-accent mb-4 tracking-tight font-serif">Góc Học Tập & Blog</h1>
-                    <p className="text-lg text-[var(--muted)] mx-auto">Chia sẻ phương pháp học tiếng Trung, lộ trình thi HSK và kinh nghiệm phiên dịch thực chiến từ cô Lê Nguyễn Hồng Yên</p>
+
+            {/* Editorial Hero */}
+            <section className="relative overflow-hidden border-b border-slate-200/70 bg-gradient-to-b from-rose-50/70 via-[#fcfbf9] to-[#fcfbf9] pt-12 pb-12 sm:pt-16 sm:pb-16 px-4">
+                <div
+                    aria-hidden="true"
+                    className="pointer-events-none select-none absolute -top-6 right-4 sm:right-12 text-[9rem] sm:text-[14rem] font-[family:var(--font-serif)] font-bold text-[var(--accent)]/[0.045] leading-none"
+                >
+                    学海
+                </div>
+
+                <div className="container-app relative z-10">
+                    <div className="max-w-3xl mx-auto text-center">
+                        <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-rose-200/80 shadow-xs text-xs font-bold text-[var(--accent)] mb-5">
+                            <span className="w-2 h-2 rounded-full bg-[var(--accent)]" />
+                            Kho Tài Liệu &amp; Kinh Nghiệm Thực Chiến ({cards.length} bài)
+                        </div>
+                        <h1 className="text-3xl sm:text-5xl font-extrabold text-[var(--text)] tracking-tight leading-[1.12] mb-4">
+                            Góc Học Tập &amp;{' '}
+                            <span className="text-[var(--accent)] font-[family:var(--font-serif)]">
+                                Kinh Nghiệm
+                            </span>{' '}
+                            Tiếng Trung
+                        </h1>
+                        <p className="text-base sm:text-lg text-[var(--muted)] leading-relaxed max-w-2xl mx-auto">
+                            Trọn bộ tài liệu New HSK 1, từ vựng chuyền may – công xưởng, mẹo nhớ Hán tự và bộ đề ôn tập biên soạn trực tiếp bởi cô Lê Nguyễn Hồng Yên.
+                        </p>
+                    </div>
                 </div>
             </section>
 
-            {/* Articles Grid */}
-            <section className="py-24 px-4 bg-[var(--bg)]">
-                <div className="max-w-5xl mx-auto">
-                    {currentArticles.length === 0 ? (
-                        <p className="text-[var(--muted)] text-center py-12 text-lg">Chưa có bài viết nào</p>
-                    ) : (
-                        <>
-                            <div className="space-y-14">
-                                {currentArticles.map((article) => {
-                                    const imageSrc = article.image || '/placeholder-plant.svg'; // Fallback for image
-                                    return (
-                                        <Link key={article.slug} href={`/bai-viet/${article.slug}`} className="block">
-                                            <div className="card-gradient card-hover overflow-hidden cursor-pointer">
-                                                <div className="flex flex-col md:flex-row gap-1">
-                                                    {/* Image on left - Apple style rectangle */}
-                                                    <div className="relative w-full aspect-square md:w-64 md:aspect-square flex-shrink-0 bg-[var(--surface-2)]">
-                                                        <Image
-                                                            src={imageSrc}
-                                                            alt={article.title || 'Bài viết'}
-                                                            fill
-                                                            className="object-cover"
-                                                            sizes="(max-width: 768px) 100vw, 400px"
-                                                            quality={60}
-                                                        />
-                                                    </div>
+            {/* Interactive Blog Explorer */}
+            <section className="py-10 sm:py-14 px-4">
+                <div className="container-app">
+                    <BlogExplorer articles={cards} />
+                </div>
+            </section>
 
-                                                    {/* Content on right */}
-                                                    <div className="flex-1 p-8 md:p-10 flex flex-col justify-center">
-                                                        <p className="text-xs text-[var(--muted)] mb-3">
-                                                            {new Date(article.date).toLocaleDateString('vi-VN')}
-                                                        </p>
-                                                        <h2 className="text-xl md:text-2xl font-semibold text-[var(--title)] mb-3 leading-tight font-serif">{article.title}</h2>
-                                                        <p className="text-[var(--muted)] mb-4 line-clamp-2">{article.description}</p>
-                                                        <p className="link-accent text-sm font-medium inline-flex items-center gap-1">
-                                                            Đọc bài viết
-                                                            <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5l7 7-7 7" />
-                                                            </svg>
-                                                        </p>
-                                                    </div>
-                                                </div>
-                                            </div>
-                                        </Link>
-                                    );
-                                })}
-                            </div>
-
-                            {/* Pagination Controls */}
-                            {totalPages > 1 && (
-                                <div className="flex justify-center items-center gap-2 mt-16">
-                                    <Link
-                                        href={currentPage > 1 ? `/bai-viet?page=${currentPage - 1}` : '#'}
-                                        className={`btn btn-ghost px-3 py-2 ${currentPage <= 1 ? 'opacity-50 pointer-events-none' : ''}`}
-                                        aria-label="Trang trước"
-                                        aria-disabled={currentPage <= 1}
-                                    >
-                                        ←
-                                    </Link>
-
-                                    {Array.from({ length: totalPages }, (_, i) => i + 1).map((p) => (
-                                        <Link
-                                            key={p}
-                                            href={`/bai-viet?page=${p}`}
-                                            className={`w-10 h-10 flex items-center justify-center rounded-[var(--radius-md)] text-sm font-medium transition-colors ${p === currentPage
-                                                ? 'bg-[var(--accent)] text-white'
-                                                : 'hover:bg-[var(--surface-2)] text-[var(--text)]'
-                                                }`}
-                                        >
-                                            {p}
-                                        </Link>
-                                    ))}
-
-                                    <Link
-                                        href={currentPage < totalPages ? `/bai-viet?page=${currentPage + 1}` : '#'}
-                                        className={`btn btn-ghost px-3 py-2 ${currentPage >= totalPages ? 'opacity-50 pointer-events-none' : ''}`}
-                                        aria-label="Trang sau"
-                                        aria-disabled={currentPage >= totalPages}
-                                    >
-                                        →
-                                    </Link>
-                                </div>
-                            )}
-                        </>
-                    )}
+            {/* Practice Ecosystem CTA */}
+            <section className="pb-16 sm:pb-24 px-4">
+                <div className="container-app">
+                    <div className="rounded-[2rem] bg-gradient-to-br from-[#1c1917] via-[#29201d] to-[#3a1d1a] text-white p-7 sm:p-10 shadow-xl flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                        <div className="max-w-xl">
+                            <span className="text-xs font-bold uppercase tracking-wider text-amber-300">
+                                Học lý thuyết xong — Thực hành ngay!
+                            </span>
+                            <h2 className="text-2xl sm:text-3xl font-extrabold mt-1 mb-2">
+                                Biến Từ Vựng Trong Bài Viết Thành Phản Xạ Thật
+                            </h2>
+                            <p className="text-sm text-white/75 leading-relaxed">
+                                Toàn bộ từ vựng New HSK 1 (Bài 1–15), Buổi 1–4 và Ôn tập đã được nạp sẵn vào Game từ vựng, Ghép câu và Luyện nói Shadowing chấm điểm %.
+                            </p>
+                        </div>
+                        <div className="flex flex-wrap gap-3 shrink-0">
+                            <Link
+                                href="/tro-choi"
+                                className="px-5 py-3.5 rounded-2xl bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-white text-sm font-bold shadow-md transition"
+                            >
+                                Chơi Game Từ Vựng →
+                            </Link>
+                            <Link
+                                href="/luyen-noi"
+                                className="px-5 py-3.5 rounded-2xl bg-white text-slate-900 hover:bg-slate-100 text-sm font-bold transition"
+                            >
+                                Luyện Nói Shadowing
+                            </Link>
+                        </div>
+                    </div>
                 </div>
             </section>
         </main>

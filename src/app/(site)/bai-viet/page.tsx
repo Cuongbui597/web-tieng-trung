@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { getAllArticles } from '@/lib/server';
-import { getBreadcrumbSchema, toJsonLd } from '@/lib/schema';
+import { getBreadcrumbSchema, getCollectionPageSchema, toJsonLd } from '@/lib/schema';
+import { SITE_URL } from '@/lib/constants';
 import { Metadata } from 'next';
 import BlogExplorer, { BlogCardItem } from './BlogExplorer';
 
@@ -19,14 +20,15 @@ export const metadata: Metadata = {
         'phiên dịch tiếng trung',
     ],
     alternates: {
-        canonical: 'https://tiengtrunghsk.vn/bai-viet',
+        canonical: `${SITE_URL}/bai-viet`,
     },
     openGraph: {
-        title: 'Kinh Nghiệm & Góc Học Tập Tiếng Trung - Tiếng Trung HSK Việt',
+        title: 'Kinh Nghiệm & Góc Học Tập Tiếng Trung – Tiếng Trung HSK Việt',
         description:
             'Chia sẻ kinh nghiệm luyện thi HSK, tiếng Trung công xưởng và tài liệu tự học thực tế.',
-        url: 'https://tiengtrunghsk.vn/bai-viet',
+        url: `${SITE_URL}/bai-viet`,
         type: 'website',
+        images: [{ url: `${SITE_URL}/og-image.png`, width: 1200, height: 630, alt: 'Kinh Nghiệm Học Tiếng Trung' }],
     },
 };
 
@@ -54,8 +56,19 @@ export default async function ArticleListPage() {
         { name: 'Kinh nghiệm & Bài viết', url: '/bai-viet' },
     ]);
 
+    const collectionSchema = getCollectionPageSchema({
+        url: '/bai-viet',
+        name: 'Kinh Nghiệm & Góc Học Tập Tiếng Trung',
+        description: 'Tổng hợp tài liệu HSK 1–3, New HSK Course 1, từ vựng công xưởng và mẹo luyện thi thực chiến.',
+        items: cards.map((c) => ({ url: `/bai-viet/${c.slug}`, name: c.title })),
+    });
+
     return (
         <main className="min-h-screen bg-[#fcfbf9]">
+            <script
+                type="application/ld+json"
+                dangerouslySetInnerHTML={{ __html: toJsonLd(collectionSchema) }}
+            />
             <script
                 type="application/ld+json"
                 dangerouslySetInnerHTML={{ __html: toJsonLd(breadcrumbSchema) }}

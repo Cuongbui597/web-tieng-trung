@@ -2,6 +2,8 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Metadata } from 'next';
 import { getLessonBySlug, getAllLessons } from '@/lib/lessons';
+import { SITE_URL } from '@/lib/constants';
+import { getBreadcrumbSchema, getLearningResourceSchema, toJsonLd } from '@/lib/schema';
 import VocabCard from '@/components/VocabCard';
 
 interface Props {
@@ -12,9 +14,18 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const { slug } = await params;
     const lesson = await getLessonBySlug(slug);
     if (!lesson) return {};
+    const pageUrl = `${SITE_URL}/bai-hoc/${slug}`;
     return {
-        title: `${lesson.title} | Học Tiếng Trung`,
+        title: lesson.title,
         description: lesson.description,
+        alternates: { canonical: pageUrl },
+        openGraph: {
+            title: `${lesson.title} | Tiếng Trung HSK Việt`,
+            description: lesson.description,
+            url: pageUrl,
+            type: 'article',
+            images: [{ url: `${SITE_URL}/og-image.png`, width: 1200, height: 630, alt: lesson.title }],
+        },
     };
 }
 
@@ -28,8 +39,25 @@ export default async function LessonDetailPage({ params }: Props) {
     const lesson = await getLessonBySlug(slug);
     if (!lesson) notFound();
 
+    const breadcrumbSchema = getBreadcrumbSchema([
+        { name: 'Trang chủ', url: '/' },
+        { name: 'Khóa học', url: '/khoa-hoc' },
+        { name: lesson.hsk_level || lesson.category, url: `/khoa-hoc/${lesson.category}` },
+        { name: lesson.title, url: `/bai-hoc/${slug}` },
+    ]);
+
+    const resourceSchema = getLearningResourceSchema({
+        url: `/bai-hoc/${slug}`,
+        name: lesson.title,
+        description: lesson.description,
+        educationalLevel: lesson.hsk_level || lesson.category,
+        learningResourceType: 'Interactive Lesson',
+    });
+
     return (
         <div className="min-h-screen py-12 px-4">
+            <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: toJsonLd(breadcrumbSchema) }} />
+            <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: toJsonLd(resourceSchema) }} />
             <div className="container-app max-w-4xl mx-auto">
                 {/* Breadcrumb */}
                 <nav className="flex items-center gap-2 text-xs sm:text-sm text-[var(--muted)] mb-8 flex-wrap">

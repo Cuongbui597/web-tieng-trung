@@ -1,17 +1,37 @@
 import { Metadata } from 'next';
 import Link from 'next/link';
-import { SITE_PHONE, SITE_ADDRESS, SITE_HOURS, AUTHOR_INFO } from '@/lib/constants';
+import { SITE_PHONE, SITE_ADDRESS, SITE_HOURS, SITE_URL, AUTHOR_INFO } from '@/lib/constants';
+import { getBreadcrumbSchema, toJsonLd } from '@/lib/schema';
 import RegistrationForm from './RegistrationForm';
 
 export const metadata: Metadata = {
     title: 'Đăng Ký Học Tiếng Trung',
     description:
-        'Đăng ký khóa học tiếng Trung HSK 1–3, giao tiếp công xưởng, công ty tại Đà Nẵng. Nhận 1 buổi học thử miễn phí.',
+        'Đăng ký khóa học tiếng Trung HSK 1–3, giao tiếp công xưởng, công ty tại Đà Nẵng. Nhận 1 buổi học thử miễn phí và tư vấn xếp lớp 1-1.',
+    alternates: {
+        canonical: `${SITE_URL}/dang-ky`,
+    },
+    openGraph: {
+        title: 'Đăng Ký Học Tiếng Trung – Nhận 1 Buổi Học Thử Miễn Phí',
+        description: 'Đăng ký giữ chỗ lớp HSK 1–3, Giao tiếp công xưởng & văn phòng. Sĩ số nhỏ 6–8 học viên.',
+        url: `${SITE_URL}/dang-ky`,
+        type: 'website',
+        images: [{ url: `${SITE_URL}/og-image.png`, width: 1200, height: 630, alt: 'Đăng Ký Học Tiếng Trung HSK Việt' }],
+    },
 };
 
 export default function DangKyPage() {
+    const breadcrumbSchema = getBreadcrumbSchema([
+        { name: 'Trang chủ', url: '/' },
+        { name: 'Đăng ký khóa học', url: '/dang-ky' },
+    ]);
+
     return (
         <main className="min-h-screen bg-[#fcfbf9]">
+            <script
+                type="application/ld+json"
+                dangerouslySetInnerHTML={{ __html: toJsonLd(breadcrumbSchema) }}
+            />
             {/* Editorial Hero */}
             <section className="relative overflow-hidden border-b border-slate-200/70 bg-gradient-to-b from-rose-50/70 via-[#fcfbf9] to-[#fcfbf9] pt-10 pb-10 sm:pt-14 sm:pb-12 px-4">
                 <div

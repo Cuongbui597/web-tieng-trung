@@ -1,6 +1,8 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { policyPages, getPolicyBySlug } from '@/lib/server';
+import { SITE_URL } from '@/lib/constants';
+import { getBreadcrumbSchema, toJsonLd } from '@/lib/schema';
 
 interface PageProps {
     params: Promise<{
@@ -21,10 +23,16 @@ export async function generateMetadata({ params }: PageProps) {
     const policy = getPolicyBySlug(slug);
     if (!policy) return { title: 'Chính sách không tìm thấy' };
     return {
-        title: `${policy.title} | Tiếng Trung HSK Việt`,
+        title: policy.title,
         description: policy.excerpt,
         alternates: {
-            canonical: `https://tiengtrunghsk.vn/chinh-sach/${slug}`,
+            canonical: `${SITE_URL}/chinh-sach/${slug}`,
+        },
+        openGraph: {
+            title: `${policy.title} – Tiếng Trung HSK Việt`,
+            description: policy.excerpt,
+            url: `${SITE_URL}/chinh-sach/${slug}`,
+            type: 'article',
         },
     };
 }
@@ -34,8 +42,18 @@ export default async function PolicyPage({ params }: PageProps) {
     const policy = getPolicyBySlug(slug);
     if (!policy) notFound();
 
+    const breadcrumbSchema = getBreadcrumbSchema([
+        { name: 'Trang chủ', url: '/' },
+        { name: 'Chính sách', url: '/chinh-sach' },
+        { name: policy.title, url: `/chinh-sach/${slug}` },
+    ]);
+
     return (
         <main className="min-h-screen bg-[#fcfbf9]">
+            <script
+                type="application/ld+json"
+                dangerouslySetInnerHTML={{ __html: toJsonLd(breadcrumbSchema) }}
+            />
             <section className="border-b border-slate-200/70 bg-gradient-to-b from-rose-50/70 via-[#fcfbf9] to-[#fcfbf9] pt-10 pb-10 sm:pt-14 sm:pb-12 px-4">
                 <div className="container-app max-w-3xl">
                     <Link

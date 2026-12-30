@@ -1,4 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="180" height="180" viewBox="0 0 180 180">
-  <rect width="180" height="180" rx="44" fill="#eef2ea"/>
-  <path d="M90 36c18 14 30 30 30 50 0 28-22 50-50 50-20 0-36-11-44-27 4 2 8 3 12 3 16 0 28-13 28-28 0-27 14-43 24-48z" fill="#1a7f57"/>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#c81e1e"/>
+      <stop offset="1" stop-color="#881337"/>
+    </linearGradient>
+  </defs>
+  <rect width="180" height="180" rx="40" fill="url(#bg)"/>
+  <rect x="10" y="10" width="160" height="160" rx="32" fill="none" stroke="#fde68a" stroke-width="4" stroke-opacity="0.85"/>
+  <text x="90" y="116" text-anchor="middle" font-family="'Noto Serif SC','Microsoft YaHei','SimSun',serif" font-size="88" font-weight="700" fill="#fffbeb">中</text>
+  <text x="90" y="154" text-anchor="middle" font-family="Inter,Segoe UI,Arial,sans-serif" font-size="18" font-weight="800" letter-spacing="3" fill="#fde68a">HSK VIỆT</text>
 </svg>

@@ -4,15 +4,14 @@ import type { Metadata, Viewport } from 'next';
 export const viewport: Viewport = {
     width: 'device-width',
     initialScale: 1,
-    maximumScale: 1,
-    userScalable: false,
     viewportFit: 'cover',
     interactiveWidget: 'resizes-content',
 };
 
 export const metadata: Metadata = {
-    title: 'Đấu Trường Trò Chơi Tiếng Trung | HSK & May Mặc | HSK Việt',
-    description: 'Ứng dụng học tiếng Trung tương tác: Từ vựng tan biến và Bậc thầy ghép câu. Luyện phản xạ từ vựng, câu chữ 把, lượng từ và giao tiếp công xưởng.',
+    title: 'Đấu Trường Trò Chơi Tiếng Trung – Từ Vựng & Ghép Câu',
+    description:
+        'Ứng dụng học tiếng Trung tương tác miễn phí: Game từ vựng 880+ từ, Máy bay giải cứu 5000m và Bậc thầy ghép câu thực chiến (HSK 1–5, New HSK 15 bài, Công xưởng).',
 };
 
 export default function GameLayout({ children }: { children: ReactNode }) {

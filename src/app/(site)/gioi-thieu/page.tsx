@@ -1,10 +1,10 @@
 import Link from 'next/link';
-import { getBreadcrumbSchema, toJsonLd } from '@/lib/schema';
+import { getAboutPageSchema, getBreadcrumbSchema, getFounderPersonSchema, toJsonLd } from '@/lib/schema';
 import { Metadata } from 'next';
-import { SITE_NAME, SITE_PHONE, SITE_EMAIL, SITE_ADDRESS, AUTHOR_INFO } from '@/lib/constants';
+import { SITE_NAME, SITE_PHONE, SITE_EMAIL, SITE_ADDRESS, SITE_URL, AUTHOR_INFO } from '@/lib/constants';
 
 export const metadata: Metadata = {
-    title: 'Giới Thiệu | Trung Tâm Tiếng Trung HSK Việt',
+    title: 'Giới Thiệu Trung Tâm & Giảng Viên',
     description:
         'Tìm hiểu về Trung Tâm Tiếng Trung HSK Việt – Đơn vị đào tạo tiếng Trung HSK 1–3 và giao tiếp công xưởng, văn phòng thực chiến hàng đầu tại Đà Nẵng.',
     keywords: [
@@ -15,13 +15,14 @@ export const metadata: Metadata = {
         'cô lê nguyễn hồng yên',
     ],
     alternates: {
-        canonical: 'https://tiengtrunghsk.vn/gioi-thieu',
+        canonical: `${SITE_URL}/gioi-thieu`,
     },
     openGraph: {
-        title: 'Giới Thiệu - Trung Tâm Tiếng Trung HSK Việt',
-        description: 'Trung tâm đào tạo tiếng Trung thực chiến hàng đầu tại Đà Nẵng.',
-        url: 'https://tiengtrunghsk.vn/gioi-thieu',
+        title: 'Giới Thiệu Trung Tâm Tiếng Trung HSK Việt',
+        description: 'Trung tâm đào tạo tiếng Trung thực chiến hàng đầu tại Đà Nẵng cùng Founder Cô Lê Nguyễn Hồng Yên (HSK 6).',
+        url: `${SITE_URL}/gioi-thieu`,
         type: 'website',
+        images: [{ url: `${SITE_URL}/og-image.png`, width: 1200, height: 630, alt: 'Giới Thiệu Tiếng Trung HSK Việt' }],
     },
 };
 
@@ -86,12 +87,22 @@ export default function AboutPage() {
         { name: 'Trang chủ', url: '/' },
         { name: 'Giới thiệu', url: '/gioi-thieu' },
     ]);
+    const aboutSchema = getAboutPageSchema('/gioi-thieu', 'Giới Thiệu Trung Tâm Tiếng Trung HSK Việt');
+    const founderSchema = getFounderPersonSchema();
 
     return (
         <main className="min-h-screen bg-[#fcfbf9]">
             <script
                 type="application/ld+json"
                 dangerouslySetInnerHTML={{ __html: toJsonLd(breadcrumbSchema) }}
+            />
+            <script
+                type="application/ld+json"
+                dangerouslySetInnerHTML={{ __html: toJsonLd(aboutSchema) }}
+            />
+            <script
+                type="application/ld+json"
+                dangerouslySetInnerHTML={{ __html: toJsonLd(founderSchema) }}
             />
 
             {/* Editorial Hero */}

@@ -4,7 +4,6 @@ export const COURSE_CATEGORIES = [
     { label: 'HSK 3 – Trung Cấp', value: 'hsk-3' },
     { label: 'Giao tiếp Công xưởng', value: 'cong-xuong' },
     { label: 'Giao tiếp Công ty', value: 'cong-ty' },
-    { label: 'Tiếng Trung Trẻ em', value: 'tre-em' },
 ];
 
 export const CATEGORY_ITEMS = COURSE_CATEGORIES;
@@ -14,7 +13,7 @@ export const SITE_NAME = 'Trung Tâm Tiếng Trung HSK Việt';
 export const SITE_PHONE = '0972910319';
 export const SITE_EMAIL = 'hoc@tiengtrunghsk.vn';
 export const SITE_ADDRESS = 'Xã Phú Ninh, TP Đà Nẵng';
-export const SITE_URL = 'https://tiengtrunghsk.vn';
+export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'https://tiengtrung.ap.vn').replace(/\/+$/, '');
 export const SITE_HOURS = '08:00 – 20:00';
 
 export const AUTHOR_INFO = {

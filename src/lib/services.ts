@@ -4,7 +4,9 @@ import fs from 'fs';
 import path from 'path';
 import matter from 'gray-matter';
 import { cache } from 'react';
+import { unstable_cache } from 'next/cache';
 import { getReadingStatsFromMarkdown } from './text';
+import bundledServices from './bundledServices.json';
 
 export interface Service {
     slug: string;
@@ -15,6 +17,12 @@ export interface Service {
     wordCount: number;
     readingMinutes: number;
     [key: string]: any;
+}
+
+interface BundledServiceItem {
+    slug: string;
+    data: Record<string, any>;
+    content: string;
 }
 
 function stripLeadingH1(markdown: string): string {
@@ -31,42 +39,49 @@ function stripLeadingH1(markdown: string): string {
     return lines.join('\n');
 }
 
-import { unstable_cache } from 'next/cache';
+function formatService(slug: string, data: Record<string, any>, rawContent: string) {
+    const content = stripLeadingH1(rawContent);
+    const bullets = Array.isArray(data.bullets) ? data.bullets : [];
+    const excerpt = data.excerpt || data.description || '';
+    const statsSource = [excerpt, ...bullets, content].filter(Boolean).join('\n\n');
+    const stats = getReadingStatsFromMarkdown(statsSource);
+
+    const serviceData: Service = {
+        ...data,
+        slug,
+        title: data.title || '',
+        excerpt,
+        image: data.image || '',
+        bullets,
+        wordCount: stats.wordCount,
+        readingMinutes: stats.minutes,
+    };
+
+    return { serviceData, content, stats };
+}
 
 export const getAllServices = cache(
     unstable_cache(
         async function getAllServices(): Promise<Service[]> {
             const folder = path.join(process.cwd(), 'src', 'content', 'services');
 
-            if (!fs.existsSync(folder)) {
-                return [];
+            if (fs.existsSync(folder)) {
+                const files = fs.readdirSync(folder).filter((f) => f.endsWith('.md'));
+                if (files.length > 0) {
+                    return files
+                        .map((file) => {
+                            const raw = fs.readFileSync(path.join(folder, file), 'utf8');
+                            const parsed = matter(raw);
+                            const slug = parsed.data.slug || file.replace('.md', '');
+                            return formatService(slug, parsed.data, parsed.content).serviceData;
+                        })
+                        .sort((a, b) => (a.title || '').localeCompare(b.title || '', 'vi'));
+                }
             }
 
-            const files = fs.readdirSync(folder).filter((f) => f.endsWith('.md'));
-
-            return files
-                .map((file) => {
-                    const raw = fs.readFileSync(path.join(folder, file), 'utf8');
-                    const parsed = matter(raw);
-                    const slugFromFile = file.replace('.md', '');
-                    const slug = parsed.data.slug || slugFromFile;
-                    const bullets = Array.isArray(parsed.data.bullets) ? parsed.data.bullets : [];
-
-                    const excerpt = parsed.data.excerpt || parsed.data.description || '';
-                    const content = stripLeadingH1(parsed.content);
-                    const statsSource = [excerpt, ...bullets, content].filter(Boolean).join('\n\n');
-                    const stats = getReadingStatsFromMarkdown(statsSource);
-
-                    return {
-                        slug,
-                        title: parsed.data.title || '',
-                        excerpt,
-                        image: parsed.data.image || '',
-                        bullets,
-                        wordCount: stats.wordCount,
-                        readingMinutes: stats.minutes,
-                    };
-                })
+            // Fallback for serverless/Cloudflare Workers runtime without local fs
+            return (bundledServices as BundledServiceItem[])
+                .map((item) => formatService(item.slug, item.data || {}, item.content || '').serviceData)
                 .sort((a, b) => (a.title || '').localeCompare(b.title || '', 'vi'));
         },
         ['services-list'],
@@ -79,40 +94,30 @@ export const getServiceBySlug = cache(
         async function getServiceBySlug(slug: string) {
             const file = path.join(process.cwd(), 'src', 'content', 'services', `${slug}.md`);
 
-            if (!fs.existsSync(file)) {
-                return null;
+            if (fs.existsSync(file)) {
+                const raw = fs.readFileSync(file, 'utf8');
+                const parsed = matter(raw);
+                const formatted = formatService(slug, parsed.data, parsed.content);
+                return {
+                    slug,
+                    data: formatted.serviceData,
+                    content: formatted.content,
+                    stats: formatted.stats,
+                };
             }
 
-            const raw = fs.readFileSync(file, 'utf8');
-            const parsed = matter(raw);
+            const found = (bundledServices as BundledServiceItem[]).find((s) => s.slug === slug);
+            if (!found) return null;
 
-            const content = stripLeadingH1(parsed.content);
-
-            const bullets = Array.isArray(parsed.data.bullets) ? parsed.data.bullets : [];
-            const excerpt = parsed.data.excerpt || parsed.data.description || '';
-            const statsSource = [excerpt, ...bullets, content].filter(Boolean).join('\n\n');
-            const stats = getReadingStatsFromMarkdown(statsSource);
-
-            const serviceData: Service = {
-                ...parsed.data,
-                slug,
-                title: parsed.data.title || '',
-                bullets: bullets,
-                excerpt: excerpt,
-                wordCount: stats.wordCount,
-                readingMinutes: stats.minutes
-            };
-
+            const formatted = formatService(found.slug, found.data || {}, found.content || '');
             return {
-                slug,
-                data: serviceData,
-                content,
-                stats,
+                slug: found.slug,
+                data: formatted.serviceData,
+                content: formatted.content,
+                stats: formatted.stats,
             };
         },
         ['service-by-slug'],
         { tags: ['services'] }
     )
 );
-
-

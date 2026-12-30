@@ -22,6 +22,7 @@ export interface CourseDetail {
     popular?: boolean;
     vocab: number;
     sessions: number;
+    priceVnd: number;
     duration: string;
     format: string;
     materials: string;
@@ -59,6 +60,7 @@ export const COURSES_DATA: CourseDetail[] = [
         popular: true,
         vocab: 150,
         sessions: 24,
+        priceVnd: 1600000,
         duration: '24 buổi (2 – 2.5 tháng)',
         format: 'Nhóm nhỏ 6–10 học viên hoặc 1 kèm 1 (Online / Offline)',
         materials: 'Giáo trình HSK 1 Chuẩn + New HSK Course 1 (15 Bài) + Luyện nói Shadowing',
@@ -117,6 +119,7 @@ export const COURSES_DATA: CourseDetail[] = [
         badge: '300+ từ vựng',
         vocab: 300,
         sessions: 26,
+        priceVnd: 1900000,
         duration: '26 buổi (2.5 – 3 tháng)',
         format: 'Nhóm nhỏ 6–10 học viên hoặc 1 kèm 1 (Online / Offline)',
         materials: 'Giáo trình HSK 2 Chuẩn + Kho bài tập phản xạ & Game từ vựng tương tác',
@@ -175,6 +178,7 @@ export const COURSES_DATA: CourseDetail[] = [
         badge: '600+ từ vựng',
         vocab: 600,
         sessions: 30,
+        priceVnd: 2400000,
         duration: '30 buổi (3 tháng)',
         format: 'Nhóm nhỏ 6–10 học viên hoặc 1 kèm 1 (Online / Offline)',
         materials: 'Giáo trình HSK 3 Chuẩn + Bộ đề thi thử HSK 3 thực chiến sát đề thật',
@@ -234,6 +238,7 @@ export const COURSES_DATA: CourseDetail[] = [
         popular: true,
         vocab: 250,
         sessions: 20,
+        priceVnd: 1800000,
         duration: '20 buổi (2 tháng)',
         format: 'Nhóm nhỏ hoặc 1 kèm 1 linh hoạt theo ca làm & ngành nghề',
         materials: 'Giáo trình Tiếng Trung Công Xưởng độc quyền + 12 Bài Dệt May QC + Audio xưởng',
@@ -292,6 +297,7 @@ export const COURSES_DATA: CourseDetail[] = [
         badge: '300+ từ công sở',
         vocab: 300,
         sessions: 24,
+        priceVnd: 2200000,
         duration: '24 buổi (2.5 tháng)',
         format: 'Nhóm nhỏ 4–8 học viên hoặc 1 kèm 1 / Đào tạo doanh nghiệp',
         materials: 'Giáo trình Tiếng Trung Thương Mại & Bộ mẫu Email / Hợp đồng thực tế',

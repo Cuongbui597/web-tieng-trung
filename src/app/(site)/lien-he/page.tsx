@@ -1,20 +1,21 @@
 import Link from 'next/link';
-import { getBreadcrumbSchema, toJsonLd } from '@/lib/schema';
+import { getBreadcrumbSchema, getContactPageSchema, toJsonLd } from '@/lib/schema';
 import { Metadata } from 'next';
-import { SITE_PHONE, SITE_EMAIL, SITE_ADDRESS, SITE_HOURS, AUTHOR_INFO } from '@/lib/constants';
+import { SITE_PHONE, SITE_EMAIL, SITE_ADDRESS, SITE_HOURS, SITE_URL, AUTHOR_INFO } from '@/lib/constants';
 
 export const metadata: Metadata = {
     title: 'Liên Hệ Tuyển Sinh',
     description:
         'Liên hệ Trung Tâm Tiếng Trung HSK Việt tại Đà Nẵng để được tư vấn lộ trình học HSK 1–3 và giao tiếp công xưởng, văn phòng.',
     alternates: {
-        canonical: 'https://tiengtrunghsk.vn/lien-he',
+        canonical: `${SITE_URL}/lien-he`,
     },
     openGraph: {
-        title: 'Liên Hệ - Trung Tâm Tiếng Trung HSK Việt',
-        description: 'Hỗ trợ và tư vấn tuyển sinh 24/7',
-        url: 'https://tiengtrunghsk.vn/lien-he',
+        title: 'Liên Hệ Tuyển Sinh – Trung Tâm Tiếng Trung HSK Việt',
+        description: 'Hỗ trợ và tư vấn lộ trình học tiếng Trung HSK 1–3, công xưởng & văn phòng.',
+        url: `${SITE_URL}/lien-he`,
         type: 'website',
+        images: [{ url: `${SITE_URL}/og-image.png`, width: 1200, height: 630, alt: 'Liên Hệ Tiếng Trung HSK Việt' }],
     },
 };
 
@@ -23,12 +24,17 @@ export default function ContactPage() {
         { name: 'Trang chủ', url: '/' },
         { name: 'Liên hệ', url: '/lien-he' },
     ]);
+    const contactSchema = getContactPageSchema();
 
     return (
         <main className="min-h-screen bg-[#fcfbf9]">
             <script
                 type="application/ld+json"
                 dangerouslySetInnerHTML={{ __html: toJsonLd(breadcrumbSchema) }}
+            />
+            <script
+                type="application/ld+json"
+                dangerouslySetInnerHTML={{ __html: toJsonLd(contactSchema) }}
             />
 
             {/* Editorial Hero */}

@@ -1,12 +1,25 @@
 import Link from 'next/link';
 import { Metadata } from 'next';
 import { COURSES_DATA } from '@/lib/coursesData';
+import { SITE_URL } from '@/lib/constants';
+import { getBreadcrumbSchema, getCollectionPageSchema, toJsonLd } from '@/lib/schema';
 import CoursesExplorer from './CoursesExplorer';
 
 export const metadata: Metadata = {
-    title: 'Tất Cả Khóa Học Tiếng Trung | HSK 1–3, Công Xưởng & Văn Phòng',
+    title: 'Tất Cả Khóa Học Tiếng Trung – HSK 1–3, Công Xưởng & Văn Phòng',
     description:
         'Hệ thống lộ trình đào tạo tiếng Trung bài bản: HSK 1, HSK 2, HSK 3, Giao tiếp Công xưởng và Tiếng Trung Công ty Văn phòng. Lớp nhỏ, thực hành 60%, cam kết đầu ra.',
+    alternates: {
+        canonical: `${SITE_URL}/khoa-hoc`,
+    },
+    openGraph: {
+        title: 'Tất Cả Khóa Học Tiếng Trung – HSK 1–3, Công Xưởng & Văn Phòng',
+        description:
+            'Chọn đúng lộ trình tiếng Trung HSK 1–3 hoặc giao tiếp thực chiến công xưởng, văn phòng. Lớp nhỏ kèm sát, cam kết đầu ra.',
+        url: `${SITE_URL}/khoa-hoc`,
+        type: 'website',
+        images: [{ url: `${SITE_URL}/og-image.png`, width: 1200, height: 630, alt: 'Khóa học Tiếng Trung HSK Việt' }],
+    },
 };
 
 const TRUST_METRICS = [
@@ -48,8 +61,22 @@ const ROADMAP_STEPS = [
 ];
 
 export default function AllCoursesPage() {
+    const breadcrumbSchema = getBreadcrumbSchema([
+        { name: 'Trang chủ', url: '/' },
+        { name: 'Khóa học', url: '/khoa-hoc' },
+    ]);
+
+    const collectionSchema = getCollectionPageSchema({
+        url: '/khoa-hoc',
+        name: 'Tất Cả Khóa Học Tiếng Trung – HSK 1–3, Công Xưởng & Văn Phòng',
+        description: 'Danh sách 5 chương trình đào tạo tiếng Trung bài bản và thực chiến tại Tiếng Trung HSK Việt.',
+        items: COURSES_DATA.map((c) => ({ url: c.href, name: c.title })),
+    });
+
     return (
         <div className="min-h-screen bg-[#fcfbf9]">
+            <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: toJsonLd(breadcrumbSchema) }} />
+            <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: toJsonLd(collectionSchema) }} />
             {/* Hero Section */}
             <section className="relative overflow-hidden border-b border-slate-200/70 bg-gradient-to-b from-rose-50/70 via-[#fcfbf9] to-[#fcfbf9] pt-12 pb-14 sm:pt-16 sm:pb-20 px-4">
                 <div

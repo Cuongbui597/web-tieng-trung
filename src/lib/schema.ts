@@ -1,6 +1,9 @@
 import 'server-only';
+import { AUTHOR_INFO, SITE_ADDRESS, SITE_EMAIL, SITE_NAME, SITE_URL } from './constants';
 
-export const BASE_URL = 'https://tiengtrunghsk.vn';
+export const BASE_URL = SITE_URL;
+export const DEFAULT_OG_IMAGE = `${BASE_URL}/og-image.png`;
+export const DEFAULT_LOGO_IMAGE = `${BASE_URL}/logo.png`;
 
 export function absoluteUrl(input: unknown): string {
     if (!input) return BASE_URL;
@@ -31,26 +34,63 @@ export function parseVndPrice(value: unknown): number | null {
     return Number.isFinite(n) ? n : null;
 }
 
+export function getFounderPersonSchema() {
+    return {
+        '@context': 'https://schema.org',
+        '@type': 'Person',
+        '@id': `${BASE_URL}/#founder`,
+        name: AUTHOR_INFO.name,
+        jobTitle: AUTHOR_INFO.role,
+        url: `${BASE_URL}/gioi-thieu`,
+        email: AUTHOR_INFO.email,
+        telephone: '+84972910319',
+        alumniOf: {
+            '@type': 'CollegeOrUniversity',
+            name: 'Trường Đại học Ngoại ngữ – Đại học Đà Nẵng',
+        },
+        knowsLanguage: ['vi', 'zh'],
+        knowsAbout: [
+            'Tiếng Trung thực chiến',
+            'Luyện thi HSK 1-3',
+            'HSK 6',
+            'Tiếng Trung công xưởng giày da – may mặc',
+            'Phiên dịch doanh nghiệp Đài Loan',
+        ],
+        worksFor: {
+            '@id': `${BASE_URL}/#localbusiness`,
+        },
+        sameAs: [AUTHOR_INFO.zaloUrl],
+    };
+}
+
 export function getLocalBusinessSchema() {
     return {
         '@context': 'https://schema.org',
         '@type': 'EducationalOrganization',
         '@id': `${BASE_URL}/#localbusiness`,
-        name: 'Trung Tâm Tiếng Trung HSK Việt',
-        image: `${BASE_URL}/og.svg`,
-        logo: `${BASE_URL}/logo.png`,
+        name: SITE_NAME,
+        alternateName: 'Tiếng Trung HSK Việt',
+        description:
+            'Trung tâm đào tạo tiếng Trung thực chiến tại Đà Nẵng & Online toàn quốc: Luyện thi HSK 1–3, tiếng Trung công xưởng giày da – may mặc và giao tiếp văn phòng.',
+        image: DEFAULT_OG_IMAGE,
+        logo: {
+            '@type': 'ImageObject',
+            url: DEFAULT_LOGO_IMAGE,
+            width: 512,
+            height: 512,
+        },
         url: BASE_URL,
         telephone: '+84972910319',
-        priceRange: '1200000VND-2500000VND',
+        email: SITE_EMAIL,
+        priceRange: '1.600.000₫ - 2.400.000₫',
         founder: {
+            '@id': `${BASE_URL}/#founder`,
             '@type': 'Person',
-            name: 'Lê Nguyễn Hồng Yên',
-            jobTitle: 'Founder & Giảng Viên Phụ Trách Chuyên Môn',
-            telephone: '+84972910319',
-            alumniOf: 'Trường Đại học Ngoại ngữ - Đại học Đà Nẵng',
-            knowsAbout: ['Tiếng Trung Thực Chiến', 'HSK 6', 'Phiên dịch Giày da Đài Loan', 'Đào tạo tiếng Trung'],
+            name: AUTHOR_INFO.name,
+            jobTitle: AUTHOR_INFO.role,
+            alumniOf: 'Trường Đại học Ngoại ngữ – Đại học Đà Nẵng',
+            knowsAbout: ['Tiếng Trung thực chiến', 'HSK 6', 'Phiên dịch Giày da Đài Loan', 'Đào tạo tiếng Trung'],
         },
-        hasMap: 'https://maps.app.goo.gl/example',
         address: {
             '@type': 'PostalAddress',
             streetAddress: 'Xã Phú Ninh',
@@ -59,6 +99,10 @@ export function getLocalBusinessSchema() {
             postalCode: '550000',
             addressCountry: 'VN',
         },
+        areaServed: [
+            { '@type': 'City', name: 'Đà Nẵng' },
+            { '@type': 'Country', name: 'Vietnam' },
+        ],
         geo: {
             '@type': 'GeoCoordinates',
             latitude: 16.0471,
@@ -72,10 +116,29 @@ export function getLocalBusinessSchema() {
                 closes: '20:00',
             },
         ],
-        sameAs: [
-            'https://facebook.com/tiengtrunghsk',
-            'https://youtube.com/@tiengtrunghsk',
+        contactPoint: [
+            {
+                '@type': 'ContactPoint',
+                telephone: '+84972910319',
+                contactType: 'admissions',
+                availableLanguage: ['Vietnamese', 'Chinese'],
+                areaServed: 'VN',
+            },
         ],
+        sameAs: [AUTHOR_INFO.zaloUrl],
+    };
+}
+
+export function getWebSiteSchema() {
+    return {
+        '@context': 'https://schema.org',
+        '@type': 'WebSite',
+        '@id': `${BASE_URL}/#website`,
+        url: BASE_URL,
+        name: SITE_NAME,
+        alternateName: 'Tiếng Trung HSK Việt',
+        inLanguage: 'vi-VN',
+        publisher: { '@id': `${BASE_URL}/#localbusiness` },
     };
 }
 
@@ -87,38 +150,25 @@ interface CollectionPageSchemaProps {
 }
 
 export function getCollectionPageSchema({ url, name, description, items }: CollectionPageSchemaProps) {
+    const pageUrl = absoluteUrl(url);
     return {
         '@context': 'https://schema.org',
         '@type': 'CollectionPage',
-        '@id': `${absoluteUrl(url)}#collection`,
-        url: absoluteUrl(url),
+        '@id': `${pageUrl}#collection`,
+        url: pageUrl,
         name: String(name ?? ''),
         description: String(description ?? ''),
+        inLanguage: 'vi-VN',
+        isPartOf: { '@id': `${BASE_URL}/#website` },
         mainEntity: {
             '@type': 'ItemList',
+            numberOfItems: items.length,
             itemListElement: items.map((item, index) => ({
                 '@type': 'ListItem',
                 position: index + 1,
                 url: absoluteUrl(item.url),
                 name: item.name,
-            }))
-        }
-    };
-}
-
-export function getWebSiteSchema() {
-    return {
-        '@context': 'https://schema.org',
-        '@type': 'WebSite',
-        '@id': `${BASE_URL}/#website`,
-        url: BASE_URL,
-        name: 'Trung Tâm Tiếng Trung HSK Việt',
-        inLanguage: 'vi-VN',
-        publisher: { '@id': `${BASE_URL}/#localbusiness` },
-        potentialAction: {
-            '@type': 'SearchAction',
-            target: `${BASE_URL}/khoa-hoc?search={search_term_string}`,
-            'query-input': 'required name=search_term_string',
+            })),
         },
     };
 }
@@ -138,6 +188,218 @@ export function getBreadcrumbSchema(items: BreadcrumbItem[]) {
             name: item.name,
             item: absoluteUrl(item.url),
         })),
+    };
+}
+
+interface CourseSchemaProps {
+    url: string;
+    name: string;
+    description: string;
+    courseCode?: string;
+    educationalLevel?: string;
+    sessions?: number;
+    priceVnd?: number;
+    teaches?: string[];
+    image?: string;
+}
+
+export function getCourseSchema({
+    url,
+    name,
+    description,
+    courseCode,
+    educationalLevel,
+    sessions,
+    priceVnd,
+    teaches,
+    image,
+}: CourseSchemaProps) {
+    const pageUrl = absoluteUrl(url);
+    const totalHours = sessions ? Math.round(sessions * 1.5) : undefined;
+
+    return {
+        '@context': 'https://schema.org',
+        '@type': 'Course',
+        '@id': `${pageUrl}#course`,
+        url: pageUrl,
+        name: String(name ?? ''),
+        description: stripMarkdown(description).slice(0, 500),
+        courseCode: courseCode || undefined,
+        educationalLevel: educationalLevel || undefined,
+        inLanguage: ['vi', 'zh'],
+        image: image ? absoluteUrl(image) : DEFAULT_OG_IMAGE,
+        teaches: teaches && teaches.length > 0 ? teaches : undefined,
+        provider: {
+            '@type': 'EducationalOrganization',
+            '@id': `${BASE_URL}/#localbusiness`,
+            name: SITE_NAME,
+            sameAs: BASE_URL,
+        },
+        hasCourseInstance: [
+            {
+                '@type': 'CourseInstance',
+                courseMode: 'Online',
+                courseWorkload: totalHours ? `PT${totalHours}H` : undefined,
+                instructor: { '@id': `${BASE_URL}/#founder` },
+            },
+            {
+                '@type': 'CourseInstance',
+                courseMode: 'Onsite',
+                courseWorkload: totalHours ? `PT${totalHours}H` : undefined,
+                location: {
+                    '@type': 'Place',
+                    name: SITE_NAME,
+                    address: SITE_ADDRESS,
+                },
+                instructor: { '@id': `${BASE_URL}/#founder` },
+            },
+        ],
+        offers:
+            typeof priceVnd === 'number'
+                ? {
+                    '@type': 'Offer',
+                    category: 'Paid',
+                    priceCurrency: 'VND',
+                    price: String(priceVnd),
+                    availability: 'https://schema.org/InStock',
+                    url: `${BASE_URL}/hoc-phi`,
+                    seller: { '@id': `${BASE_URL}/#localbusiness` },
+                }
+                : undefined,
+    };
+}
+
+interface OfferCatalogCourse {
+    name: string;
+    url: string;
+    description: string;
+    priceVnd: number;
+}
+
+export function getOfferCatalogSchema(courses: OfferCatalogCourse[]) {
+    return {
+        '@context': 'https://schema.org',
+        '@type': 'OfferCatalog',
+        '@id': `${BASE_URL}/hoc-phi#catalog`,
+        name: 'Bảng Học Phí Khóa Học Tiếng Trung HSK Việt',
+        url: `${BASE_URL}/hoc-phi`,
+        itemListElement: courses.map((c, idx) => ({
+            '@type': 'Offer',
+            position: idx + 1,
+            priceCurrency: 'VND',
+            price: String(c.priceVnd),
+            availability: 'https://schema.org/InStock',
+            url: absoluteUrl(c.url),
+            itemOffered: {
+                '@type': 'Course',
+                name: c.name,
+                description: c.description,
+                url: absoluteUrl(c.url),
+                provider: { '@id': `${BASE_URL}/#localbusiness` },
+            },
+        })),
+    };
+}
+
+interface LearningResourceSchemaProps {
+    url: string;
+    name: string;
+    description: string;
+    educationalLevel?: string;
+    timeRequired?: string;
+    learningResourceType?: string;
+}
+
+export function getLearningResourceSchema({
+    url,
+    name,
+    description,
+    educationalLevel,
+    timeRequired,
+    learningResourceType = 'Lesson',
+}: LearningResourceSchemaProps) {
+    const pageUrl = absoluteUrl(url);
+    return {
+        '@context': 'https://schema.org',
+        '@type': 'LearningResource',
+        '@id': `${pageUrl}#resource`,
+        url: pageUrl,
+        name,
+        description,
+        learningResourceType,
+        educationalLevel: educationalLevel || undefined,
+        timeRequired: timeRequired || undefined,
+        inLanguage: ['vi', 'zh'],
+        isAccessibleForFree: true,
+        image: DEFAULT_OG_IMAGE,
+        author: { '@id': `${BASE_URL}/#founder` },
+        provider: { '@id': `${BASE_URL}/#localbusiness` },
+    };
+}
+
+interface WebApplicationSchemaProps {
+    url: string;
+    name: string;
+    description: string;
+    featureList?: string[];
+}
+
+export function getWebApplicationSchema({
+    url,
+    name,
+    description,
+    featureList,
+}: WebApplicationSchemaProps) {
+    const pageUrl = absoluteUrl(url);
+    return {
+        '@context': 'https://schema.org',
+        '@type': 'WebApplication',
+        '@id': `${pageUrl}#webapp`,
+        url: pageUrl,
+        name,
+        description,
+        applicationCategory: 'EducationalApplication',
+        operatingSystem: 'All',
+        browserRequirements: 'Requires JavaScript',
+        inLanguage: ['vi', 'zh'],
+        isAccessibleForFree: true,
+        image: DEFAULT_OG_IMAGE,
+        featureList: featureList && featureList.length > 0 ? featureList : undefined,
+        offers: {
+            '@type': 'Offer',
+            price: '0',
+            priceCurrency: 'VND',
+            availability: 'https://schema.org/InStock',
+        },
+        provider: { '@id': `${BASE_URL}/#localbusiness` },
+    };
+}
+
+export function getAboutPageSchema(url = '/gioi-thieu', name = 'Giới Thiệu Trung Tâm Tiếng Trung HSK Việt') {
+    const pageUrl = absoluteUrl(url);
+    return {
+        '@context': 'https://schema.org',
+        '@type': 'AboutPage',
+        '@id': `${pageUrl}#aboutpage`,
+        url: pageUrl,
+        name,
+        inLanguage: 'vi-VN',
+        isPartOf: { '@id': `${BASE_URL}/#website` },
+        mainEntity: { '@id': `${BASE_URL}/#localbusiness` },
+    };
+}
+
+export function getContactPageSchema() {
+    const pageUrl = absoluteUrl('/lien-he');
+    return {
+        '@context': 'https://schema.org',
+        '@type': 'ContactPage',
+        '@id': `${pageUrl}#contactpage`,
+        url: pageUrl,
+        name: 'Liên Hệ Tuyển Sinh – Trung Tâm Tiếng Trung HSK Việt',
+        inLanguage: 'vi-VN',
+        isPartOf: { '@id': `${BASE_URL}/#website` },
+        mainEntity: { '@id': `${BASE_URL}/#localbusiness` },
     };
 }
 
@@ -163,6 +425,9 @@ export function getBlogPostingSchema({
     keywords,
 }: BlogPostingSchemaProps) {
     const pageUrl = absoluteUrl(url);
+    const authorName = String(author || AUTHOR_INFO.name);
+    const isFounder = authorName.toLowerCase().includes('hồng yên');
+
     return {
         '@context': 'https://schema.org',
         '@type': 'BlogPosting',
@@ -173,25 +438,32 @@ export function getBlogPostingSchema({
         },
         headline: String(title ?? ''),
         description: String(description ?? ''),
-        image: image ? [absoluteUrl(image)] : undefined,
-        author: author
+        image: [image ? absoluteUrl(image) : DEFAULT_OG_IMAGE],
+        author: isFounder
             ? {
+                '@id': `${BASE_URL}/#founder`,
                 '@type': 'Person',
-                name: String(author),
+                name: AUTHOR_INFO.name,
+                url: `${BASE_URL}/gioi-thieu`,
             }
-            : undefined,
+            : {
+                '@type': 'Person',
+                name: authorName,
+            },
         publisher: {
             '@type': 'Organization',
             '@id': `${BASE_URL}/#localbusiness`,
-            name: 'Trung Tâm Tiếng Trung HSK Việt',
+            name: SITE_NAME,
             logo: {
                 '@type': 'ImageObject',
-                url: `${BASE_URL}/logo.png`
-            }
+                url: DEFAULT_LOGO_IMAGE,
+                width: 512,
+                height: 512,
+            },
         },
         datePublished: datePublished || undefined,
         dateModified: dateModified || datePublished || undefined,
-        keywords: keywords ? keywords.join(', ') : undefined,
+        keywords: keywords && keywords.length > 0 ? keywords.join(', ') : undefined,
         inLanguage: 'vi-VN',
     };
 }
@@ -207,14 +479,14 @@ export function getFAQSchema(faqs: FAQItem[]) {
     return {
         '@context': 'https://schema.org',
         '@type': 'FAQPage',
-        mainEntity: faqs.map(faq => ({
+        mainEntity: faqs.map((faq) => ({
             '@type': 'Question',
             name: faq.question,
             acceptedAnswer: {
                 '@type': 'Answer',
-                text: faq.answer
-            }
-        }))
+                text: faq.answer,
+            },
+        })),
     };
 }
 
@@ -231,16 +503,16 @@ export function getProductSchema({ url, name, image, description, category, pric
     const pageUrl = absoluteUrl(url);
     const cleanDescription = stripMarkdown(description).slice(0, 500);
 
-    const schema = {
+    return {
         '@context': 'https://schema.org',
         '@type': 'Product',
         '@id': `${pageUrl}#product`,
         name: String(name ?? ''),
         url: pageUrl,
-        image: image ? [absoluteUrl(image)] : undefined,
+        image: image ? [absoluteUrl(image)] : [DEFAULT_OG_IMAGE],
         description: cleanDescription || undefined,
         sku: pageUrl.split('/').pop(),
-        brand: { '@type': 'Brand', name: 'Trung Tâm Tiếng Trung HSK Việt' },
+        brand: { '@type': 'Brand', name: SITE_NAME },
         category: category ? String(category) : undefined,
         offers:
             typeof priceVnd === 'number'
@@ -255,17 +527,7 @@ export function getProductSchema({ url, name, image, description, category, pric
                     seller: { '@id': `${BASE_URL}/#localbusiness` },
                 }
                 : undefined,
-        // Placeholder for reviews - activate when real data is available
-        /*
-        aggregateRating: {
-          '@type': 'AggregateRating',
-          ratingValue: '4.8',
-          reviewCount: '125'
-        }
-        */
     };
-
-    return schema;
 }
 
 interface ServiceSchemaProps {
@@ -286,15 +548,18 @@ export function getServiceSchema({ url, name, image, description, serviceType }:
         '@id': `${pageUrl}#service`,
         name: String(name ?? ''),
         url: pageUrl,
-        image: image ? [absoluteUrl(image)] : undefined,
+        image: image ? [absoluteUrl(image)] : [DEFAULT_OG_IMAGE],
         description: cleanDescription || undefined,
-        serviceType: serviceType ? String(serviceType) : undefined,
+        serviceType: serviceType ? String(serviceType) : 'Đào tạo tiếng Trung',
         provider: { '@id': `${BASE_URL}/#localbusiness` },
-        areaServed: { '@type': 'Country', name: 'Vietnam' },
+        areaServed: [
+            { '@type': 'City', name: 'Đà Nẵng' },
+            { '@type': 'Country', name: 'Vietnam' },
+        ],
         inLanguage: 'vi-VN',
     };
 }
 
 export function toJsonLd(schemaObject: any) {
-    return JSON.stringify(schemaObject);
+    return JSON.stringify(schemaObject).replace(/</g, '\\u003c');
 }

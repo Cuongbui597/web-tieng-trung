@@ -3,6 +3,8 @@ import { notFound } from 'next/navigation';
 import { Metadata } from 'next';
 import { getLessonsByCategory } from '@/lib/lessons';
 import { COURSES_DATA, getCourseBySlug } from '@/lib/coursesData';
+import { SITE_URL } from '@/lib/constants';
+import { getBreadcrumbSchema, getCourseSchema, getFAQSchema, toJsonLd } from '@/lib/schema';
 import LessonCard from '@/components/LessonCard';
 import CourseFaqAccordion from './CourseFaqAccordion';
 
@@ -18,9 +20,27 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const { 'cap-do': capDo } = await params;
     const info = getCourseBySlug(capDo);
     if (!info) return {};
+    const pageUrl = `${SITE_URL}${info.href}`;
     return {
-        title: `${info.title} | Khóa Học Tiếng Trung`,
+        title: `Khóa Học ${info.title}`,
         description: info.desc,
+        keywords: [
+            `khóa học ${info.shortTitle.toLowerCase()}`,
+            info.title.toLowerCase(),
+            'học tiếng trung đà nẵng',
+            'luyện thi hsk',
+            'tiếng trung thực chiến',
+        ],
+        alternates: {
+            canonical: pageUrl,
+        },
+        openGraph: {
+            title: `Khóa Học ${info.title} | Tiếng Trung HSK Việt`,
+            description: info.desc,
+            url: pageUrl,
+            type: 'website',
+            images: [{ url: `${SITE_URL}/og-image.png`, width: 1200, height: 630, alt: `Khóa học ${info.title}` }],
+        },
     };
 }
 
@@ -33,8 +53,32 @@ export default async function CourseDetailPage({ params }: Props) {
     const nextCourse = info.nextCourseSlug ? getCourseBySlug(info.nextCourseSlug) : null;
     const otherCourses = COURSES_DATA.filter((c) => c.slug !== info.slug);
 
+    const breadcrumbSchema = getBreadcrumbSchema([
+        { name: 'Trang chủ', url: '/' },
+        { name: 'Khóa học', url: '/khoa-hoc' },
+        { name: info.title, url: info.href },
+    ]);
+
+    const courseSchema = getCourseSchema({
+        url: info.href,
+        name: `Khóa Học Tiếng Trung ${info.title}`,
+        description: info.desc,
+        courseCode: info.slug.toUpperCase(),
+        educationalLevel: info.levelTag,
+        sessions: info.sessions,
+        priceVnd: info.priceVnd,
+        teaches: info.outcomes,
+    });
+
+    const faqSchema = getFAQSchema(info.faqs.map((f) => ({ question: f.q, answer: f.a })));
+
     return (
         <div className="min-h-screen bg-[#fcfbf9]">
+            <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: toJsonLd(breadcrumbSchema) }} />
+            <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: toJsonLd(courseSchema) }} />
+            {faqSchema && (
+                <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: toJsonLd(faqSchema) }} />
+            )}
             {/* Editorial Course Hero */}
             <section className={`relative overflow-hidden border-b border-slate-200/70 bg-gradient-to-br ${info.theme.heroBg} pt-8 pb-12 sm:pt-12 sm:pb-16 px-4`}>
                 <div

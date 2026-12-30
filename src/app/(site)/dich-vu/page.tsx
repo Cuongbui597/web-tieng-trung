@@ -1,5 +1,7 @@
 import Link from 'next/link';
 import { getAllServices } from '@/lib/server';
+import { SITE_URL } from '@/lib/constants';
+import { getBreadcrumbSchema, getCollectionPageSchema, toJsonLd } from '@/lib/schema';
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
@@ -7,20 +9,34 @@ export const metadata: Metadata = {
     description: 'Cung cấp các giải pháp đào tạo tiếng Trung cho doanh nghiệp, công xưởng, luyện thi HSK cấp tốc và gia sư 1 kèm 1 theo yêu cầu.',
     keywords: ["đào tạo tiếng trung doanh nghiệp", "tiếng trung công xưởng", "luyện thi hsk cấp tốc", "gia sư tiếng trung đà nẵng"],
     alternates: {
-        canonical: 'https://tiengtrunghsk.vn/dich-vu',
+        canonical: `${SITE_URL}/dich-vu`,
     },
     openGraph: {
-        title: "Dịch Vụ Đào Tạo & Luyện Thi Tiếng Trung - HSK Việt",
+        title: "Dịch Vụ Đào Tạo & Luyện Thi Tiếng Trung – Tiếng Trung HSK Việt",
         description: "Giải pháp đào tạo tiếng Trung thực chiến cho người đi làm và doanh nghiệp.",
-        url: "https://tiengtrunghsk.vn/dich-vu",
-        type: "website"
+        url: `${SITE_URL}/dich-vu`,
+        type: "website",
+        images: [{ url: `${SITE_URL}/og-image.png`, width: 1200, height: 630, alt: "Dịch Vụ Đào Tạo Tiếng Trung" }],
     }
 };
 
 export default async function ServicesPage() {
     const services = await getAllServices();
+    const breadcrumbSchema = getBreadcrumbSchema([
+        { name: 'Trang chủ', url: '/' },
+        { name: 'Dịch vụ đào tạo', url: '/dich-vu' },
+    ]);
+    const collectionSchema = getCollectionPageSchema({
+        url: '/dich-vu',
+        name: 'Dịch Vụ Đào Tạo Tiếng Trung Theo Yêu Cầu',
+        description: 'Đào tạo doanh nghiệp – công xưởng, luyện thi HSK cấp tốc và gia sư tiếng Trung 1 kèm 1.',
+        items: services.map((s) => ({ url: `/dich-vu/${s.slug}`, name: s.title })),
+    });
+
     return (
         <main className="min-h-screen bg-[var(--bg)]">
+            <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: toJsonLd(breadcrumbSchema) }} />
+            <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: toJsonLd(collectionSchema) }} />
             <section className="bg-[var(--bg)] py-20 px-4">
                 <div className="max-w-2xl mx-auto text-center">
                     <div className="inline-flex badge-gradient mb-3">Đào Tạo Theo Yêu Cầu</div>

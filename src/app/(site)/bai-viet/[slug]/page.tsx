@@ -136,7 +136,7 @@ export async function generateMetadata({ params }: PageProps) {
     }
 
     const info = result.data;
-    const imagePath = info.image || '/og.svg';
+    const imagePath = info.image || '/og-image.png';
     const ogImage = imagePath.startsWith('http') ? imagePath : `${SITE_URL}${imagePath}`;
     const authorName = info.author || AUTHOR_INFO.name;
 
@@ -165,7 +165,13 @@ export async function generateMetadata({ params }: PageProps) {
                     alt: info.image_alt || info.title
                 }
             ]
-        }
+        },
+        twitter: {
+            card: "summary_large_image",
+            title: info.title,
+            description: info.description,
+            images: [ogImage],
+        },
     };
 }
 
@@ -181,7 +187,7 @@ export default async function ArticlePage({ params }: PageProps) {
     const rawContent = data.content;
     const toc = buildTocFromMarkdown(rawContent);
     const content = removeManualTocBlock(rawContent);
-    const imagePath = info.image || '/placeholder-plant.svg';
+    const imagePath = info.image || '/og-image.png';
     const imageAbs = absoluteUrl(imagePath);
 
     const articleSchema = getBlogPostingSchema({
@@ -189,7 +195,7 @@ export default async function ArticlePage({ params }: PageProps) {
         title: info.title || '',
         description: info.description,
         image: imageAbs,
-        author: info.author,
+        author: info.author || AUTHOR_INFO.name,
         datePublished: info.date,
         dateModified: info.updated || info.date,
         keywords: info.tags,
@@ -283,9 +289,6 @@ export default async function ArticlePage({ params }: PageProps) {
                     dangerouslySetInnerHTML={{ __html: toJsonLd(faqSchema) }}
                 />
             )}
-            <div id="debug-faqs" style={{ display: 'none' }}>
-                {JSON.stringify({ faqs, rawLength: rawContent.length, linesCount: lines.length, lastLine: lines[lines.length - 1] })}
-            </div>
             <main className="min-h-screen bg-[var(--bg)]">
                 {/* Breadcrumb */}
                 <div className="bg-[var(--surface)] border-b border-[var(--border)] px-4 sm:px-6 lg:px-8 py-4">

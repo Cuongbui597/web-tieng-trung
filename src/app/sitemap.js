@@ -1,29 +1,46 @@
-import { getAllProducts, getAllArticles, getAllServices } from '@/lib/server';
-import { slugify, STORE_CATEGORIES } from '@/lib/client';
+import { getAllArticles, getAllServices, policyPages } from '@/lib/server';
+import { COURSES_DATA } from '@/lib/coursesData';
+import { getAllLessons } from '@/lib/lessons';
+import { SITE_URL } from '@/lib/constants';
 
 export const revalidate = 86400;
 
 export default async function sitemap() {
-  const baseUrl = 'https://tiengtrunghsk.vn';
+  const baseUrl = SITE_URL;
   const now = new Date();
 
-  const allProducts = await getAllProducts();
-  const products = allProducts.map((product) => ({
-    url: `${baseUrl}/cua-hang/${slugify(product.category || 'Khác')}/${product.slug}`,
+  const staticPages = [
+    { url: baseUrl, lastModified: now, changeFrequency: 'daily', priority: 1.0 },
+    { url: `${baseUrl}/khoa-hoc`, lastModified: now, changeFrequency: 'weekly', priority: 0.95 },
+    { url: `${baseUrl}/hoc-phi`, lastModified: now, changeFrequency: 'weekly', priority: 0.9 },
+    { url: `${baseUrl}/luyen-noi`, lastModified: now, changeFrequency: 'weekly', priority: 0.9 },
+    { url: `${baseUrl}/tro-choi`, lastModified: now, changeFrequency: 'weekly', priority: 0.9 },
+    { url: `${baseUrl}/kiem-tra-trinh-do`, lastModified: now, changeFrequency: 'monthly', priority: 0.85 },
+    { url: `${baseUrl}/dang-ky`, lastModified: now, changeFrequency: 'monthly', priority: 0.85 },
+    { url: `${baseUrl}/bai-viet`, lastModified: now, changeFrequency: 'weekly', priority: 0.85 },
+    { url: `${baseUrl}/gioi-thieu`, lastModified: now, changeFrequency: 'monthly', priority: 0.8 },
+    { url: `${baseUrl}/dich-vu`, lastModified: now, changeFrequency: 'monthly', priority: 0.75 },
+    { url: `${baseUrl}/lien-he`, lastModified: now, changeFrequency: 'monthly', priority: 0.75 },
+    { url: `${baseUrl}/su-menh`, lastModified: now, changeFrequency: 'monthly', priority: 0.7 },
+    { url: `${baseUrl}/chinh-sach`, lastModified: now, changeFrequency: 'yearly', priority: 0.5 },
+  ];
+
+  const coursePages = COURSES_DATA.map((course) => ({
+    url: `${baseUrl}${course.href}`,
     lastModified: now,
     changeFrequency: 'weekly',
-    priority: 0.8,
+    priority: 0.9,
   }));
 
-  const categories = STORE_CATEGORIES.map((cat) => ({
-    url: `${baseUrl}/cua-hang/${cat}`,
+  const lessons = (await getAllLessons()).map((lesson) => ({
+    url: `${baseUrl}/bai-hoc/${lesson.slug}`,
     lastModified: now,
-    changeFrequency: 'weekly',
+    changeFrequency: 'monthly',
     priority: 0.8,
   }));
 
   const articles = (await getAllArticles()).map((article) => {
-    let date = new Date(article.date);
+    let date = new Date(article.updated || article.date);
     if (isNaN(date.getTime())) {
       date = now;
     }
@@ -31,7 +48,7 @@ export default async function sitemap() {
       url: `${baseUrl}/bai-viet/${article.slug}`,
       lastModified: date,
       changeFrequency: 'monthly',
-      priority: 0.7,
+      priority: 0.8,
     };
   });
 
@@ -39,119 +56,22 @@ export default async function sitemap() {
     url: `${baseUrl}/dich-vu/${service.slug}`,
     lastModified: now,
     changeFrequency: 'monthly',
-    priority: 0.9,
+    priority: 0.75,
   }));
 
-  const staticPages = [
-    {
-      url: baseUrl,
-      lastModified: now,
-      changeFrequency: 'daily',
-      priority: 1.0,
-    },
-    {
-      url: `${baseUrl}/khoa-hoc`,
-      lastModified: now,
-      changeFrequency: 'weekly',
-      priority: 0.9,
-    },
-    {
-      url: `${baseUrl}/luyen-noi`,
-      lastModified: now,
-      changeFrequency: 'weekly',
-      priority: 0.9,
-    },
-    {
-      url: `${baseUrl}/tro-choi`,
-      lastModified: now,
-      changeFrequency: 'weekly',
-      priority: 0.9,
-    },
-    {
-      url: `${baseUrl}/kiem-tra-trinh-do`,
-      lastModified: now,
-      changeFrequency: 'monthly',
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/bang-gia`,
-      lastModified: now,
-      changeFrequency: 'monthly',
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/cua-hang`,
-      lastModified: now,
-      changeFrequency: 'weekly',
-      priority: 0.9,
-    },
-    {
-      url: `${baseUrl}/dich-vu`,
-      lastModified: now,
-      changeFrequency: 'monthly',
-      priority: 0.7,
-    },
-    {
-      url: `${baseUrl}/su-menh`,
-      lastModified: now,
-      changeFrequency: 'yearly',
-      priority: 0.6,
-    },
-    {
-      url: `${baseUrl}/chinh-sach`,
-      lastModified: now,
-      changeFrequency: 'yearly',
-      priority: 0.6,
-    },
-    {
-      url: `${baseUrl}/chinh-sach/huong-dan-thanh-toan`,
-      lastModified: new Date(),
-      changeFrequency: 'yearly',
-      priority: 0.5,
-    },
-    {
-      url: `${baseUrl}/chinh-sach/chinh-sach-van-chuyen`,
-      lastModified: new Date(),
-      changeFrequency: 'yearly',
-      priority: 0.5,
-    },
-    {
-      url: `${baseUrl}/chinh-sach/chinh-sach-doi-tra-hang`,
-      lastModified: new Date(),
-      changeFrequency: 'yearly',
-      priority: 0.5,
-    },
-    {
-      url: `${baseUrl}/chinh-sach/chinh-sach-bao-mat`,
-      lastModified: new Date(),
-      changeFrequency: 'yearly',
-      priority: 0.5,
-    },
-    {
-      url: `${baseUrl}/san-pham`, // Keep for history/redirect
-      lastModified: now,
-      changeFrequency: 'weekly',
-      priority: 0.5,
-    },
-    {
-      url: `${baseUrl}/bai-viet`,
-      lastModified: now,
-      changeFrequency: 'weekly',
-      priority: 0.8,
-    },
-    {
-      url: `${baseUrl}/gioi-thieu`,
-      lastModified: now,
-      changeFrequency: 'monthly',
-      priority: 0.7,
-    },
-    {
-      url: `${baseUrl}/lien-he`,
-      lastModified: now,
-      changeFrequency: 'monthly',
-      priority: 0.7,
-    },
-  ];
+  const policies = policyPages.map((p) => ({
+    url: `${baseUrl}/chinh-sach/${p.slug}`,
+    lastModified: now,
+    changeFrequency: 'yearly',
+    priority: 0.4,
+  }));
 
-  return [...staticPages, ...categories, ...products, ...articles, ...services];
+  return [
+    ...staticPages,
+    ...coursePages,
+    ...lessons,
+    ...articles,
+    ...services,
+    ...policies,
+  ];
 }

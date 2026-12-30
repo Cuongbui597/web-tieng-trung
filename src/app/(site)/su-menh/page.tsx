@@ -1,19 +1,20 @@
 import Link from 'next/link';
 import { Metadata } from 'next';
-import { getBreadcrumbSchema, toJsonLd } from '@/lib/schema';
-import { SITE_NAME, SITE_PHONE, AUTHOR_INFO } from '@/lib/constants';
+import { getAboutPageSchema, getBreadcrumbSchema, getFounderPersonSchema, toJsonLd } from '@/lib/schema';
+import { SITE_NAME, SITE_PHONE, SITE_URL, AUTHOR_INFO } from '@/lib/constants';
 
 export const metadata: Metadata = {
     title: 'Tầm Nhìn & Sứ Mệnh',
     description: `Tìm hiểu về tầm nhìn, sứ mệnh đào tạo tiếng Trung thực chiến và người sáng lập cô Lê Nguyễn Hồng Yên tại ${SITE_NAME}.`,
     alternates: {
-        canonical: 'https://tiengtrunghsk.vn/su-menh',
+        canonical: `${SITE_URL}/su-menh`,
     },
     openGraph: {
-        title: 'Tầm Nhìn & Sứ Mệnh - Tiếng Trung HSK Việt',
+        title: 'Tầm Nhìn & Sứ Mệnh – Tiếng Trung HSK Việt',
         description: 'Đào tạo tiếng Trung thực chiến, kết nối việc làm với các doanh nghiệp Đài Loan và Trung Quốc.',
-        url: 'https://tiengtrunghsk.vn/su-menh',
+        url: `${SITE_URL}/su-menh`,
         type: 'website',
+        images: [{ url: `${SITE_URL}/og-image.png`, width: 1200, height: 630, alt: 'Tầm Nhìn & Sứ Mệnh Tiếng Trung HSK Việt' }],
     },
 };
 
@@ -22,12 +23,22 @@ export default function MissionPage() {
         { name: 'Trang chủ', url: '/' },
         { name: 'Sứ mệnh & Tầm nhìn', url: '/su-menh' },
     ]);
+    const aboutSchema = getAboutPageSchema('/su-menh', 'Tầm Nhìn & Sứ Mệnh – Tiếng Trung HSK Việt');
+    const founderSchema = getFounderPersonSchema();
 
     return (
         <main className="min-h-screen bg-[var(--bg)] pb-20">
             <script
                 type="application/ld+json"
                 dangerouslySetInnerHTML={{ __html: toJsonLd(breadcrumbSchema) }}
+            />
+            <script
+                type="application/ld+json"
+                dangerouslySetInnerHTML={{ __html: toJsonLd(aboutSchema) }}
+            />
+            <script
+                type="application/ld+json"
+                dangerouslySetInnerHTML={{ __html: toJsonLd(founderSchema) }}
             />
 
             {/* Hero Section */}

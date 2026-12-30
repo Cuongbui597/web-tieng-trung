@@ -200,31 +200,6 @@ export const PRESET_LESSONS: LessonItem[] = [
             { hanzi: '发邮件', pinyin: 'fā yóujiàn', viet: 'gửi email' },
         ],
         notes: ['Kính ngữ và phong thái ứng xử chuẩn mực trong văn phòng doanh nghiệp Trung Quốc.']
-    },
-
-    // Trẻ em
-    {
-        slug: 'tre-em-mau-sac-va-con-vat',
-        title: 'Bé vui học: Màu sắc rực rỡ & Động vật đáng yêu (颜色与动物)',
-        category: 'tre-em',
-        hsk_level: 'Trẻ em',
-        hanzi: '颜色动物',
-        pinyin: 'Yánsè dòngwù',
-        meaning: 'Màu sắc & động vật',
-        description: 'Bài học sinh động với hình vẽ chú gấu trúc Panda, mèo con, quả táo đỏ và các trò chơi đố vui.',
-        duration: '20 phút',
-        vocabCount: 12,
-        dialogue: [
-            { speaker: 'Cô giáo', hanzi: '小朋友，大熊猫是什么颜色的？', pinyin: 'Xiǎopéngyou, dàxióngmāo shì shénme yánsè de?', viet: 'Các bạn nhỏ ơi, gấu trúc khổng lồ màu gì nhỉ?' },
-            { speaker: 'Bé', hanzi: '是黑色和白色的！', pinyin: 'Shì hēisè hé báisè de!', viet: 'Là màu đen và màu trắng ạ!' },
-        ],
-        vocabList: [
-            { hanzi: '大熊猫', pinyin: 'dàxióngmāo', viet: 'gấu trúc khổng lồ' },
-            { hanzi: '红色', pinyin: 'hóngsè', viet: 'màu đỏ' },
-            { hanzi: '黄色', pinyin: 'huángsè', viet: 'màu vàng' },
-            { hanzi: '猫 / 狗', pinyin: 'māo / gǒu', viet: 'mèo / chó' },
-        ],
-        notes: ['Phương pháp liên tưởng âm thanh và hình ảnh sinh động giúp trẻ ghi nhớ tự nhiên.']
     }
 ];
 

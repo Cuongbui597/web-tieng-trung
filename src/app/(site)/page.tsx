@@ -3,21 +3,32 @@ import Image from 'next/image';
 import { getAllArticles } from '@/lib/server';
 import { HeroBackground } from '@/components/HeroBackground';
 import { getBreadcrumbSchema, toJsonLd } from '@/lib/schema';
-import { AUTHOR_INFO } from '@/lib/constants';
+import { AUTHOR_INFO, SITE_URL } from '@/lib/constants';
 import { Metadata } from 'next';
 
 export const revalidate = 3600;
 
 export const metadata: Metadata = {
-    title: 'Trang Chủ',
+    title: {
+        absolute: 'Trung Tâm Tiếng Trung HSK Việt – Luyện Thi HSK 1–3 & Giao Tiếp Thực Chiến',
+    },
     description:
-        'Học tiếng Trung bài bản: HSK 1–3, giao tiếp công xưởng & văn phòng công ty tại Đà Nẵng và Online toàn quốc.',
-    alternates: { canonical: 'https://tiengtrunghsk.vn' },
+        'Học tiếng Trung bài bản tại Đà Nẵng & Online toàn quốc: HSK 1–3, giao tiếp công xưởng giày da – may mặc, văn phòng công ty. Miễn phí Game từ vựng & Luyện nói Shadowing AI.',
+    alternates: { canonical: SITE_URL },
     openGraph: {
-        title: 'Trung Tâm Tiếng Trung HSK Việt – Học HSK 1→3',
-        description: 'Lộ trình học rõ ràng. Giáo viên kinh nghiệm. Học online & offline.',
-        url: 'https://tiengtrunghsk.vn',
+        title: 'Trung Tâm Tiếng Trung HSK Việt – Luyện Thi HSK 1–3 & Giao Tiếp Thực Chiến',
+        description:
+            'Lộ trình học rõ ràng từ HSK 1 đến HSK 3, giao tiếp công xưởng & công ty. Giảng viên HSK 6 kèm sát, lớp nhỏ 6–8 học viên.',
+        url: SITE_URL,
         type: 'website',
+        images: [
+            {
+                url: `${SITE_URL}/og-image.png`,
+                width: 1200,
+                height: 630,
+                alt: 'Trung Tâm Tiếng Trung HSK Việt',
+            },
+        ],
     },
 };
 

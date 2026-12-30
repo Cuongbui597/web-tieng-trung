@@ -1,5 +1,7 @@
 import Link from 'next/link';
 import { Metadata } from 'next';
+import { SITE_URL } from '@/lib/constants';
+import { getBreadcrumbSchema, getFAQSchema, getOfferCatalogSchema, toJsonLd } from '@/lib/schema';
 import PricingExplorer, { PricePlan } from './PricingExplorer';
 import CourseFaqAccordion from '@/app/(courses)/khoa-hoc/[cap-do]/CourseFaqAccordion';
 
@@ -7,6 +9,23 @@ export const metadata: Metadata = {
     title: 'Bảng Học Phí & Ưu Đãi Khóa Học Tiếng Trung',
     description:
         'Bảng học phí minh bạch các khóa học tiếng Trung HSK 1, HSK 2, HSK 3, Giao tiếp công xưởng và Giao tiếp công ty tại Đà Nẵng. Trọn gói giáo trình, không phụ phí.',
+    keywords: [
+        'học phí tiếng trung đà nẵng',
+        'bảng giá khóa học hsk 1 2 3',
+        'học phí tiếng trung công xưởng',
+        'ưu đãi sinh viên học tiếng trung',
+    ],
+    alternates: {
+        canonical: `${SITE_URL}/hoc-phi`,
+    },
+    openGraph: {
+        title: 'Bảng Học Phí & Ưu Đãi Khóa Học Tiếng Trung – HSK Việt',
+        description:
+            'Học phí trọn gói chỉ từ 1.600.000đ/khóa, tặng giáo trình và ưu đãi giảm tới 15% cho học sinh – sinh viên.',
+        url: `${SITE_URL}/hoc-phi`,
+        type: 'website',
+        images: [{ url: `${SITE_URL}/og-image.png`, width: 1200, height: 630, alt: 'Bảng Học Phí Tiếng Trung HSK Việt' }],
+    },
 };
 
 const PRICE_PLANS: PricePlan[] = [
@@ -157,8 +176,29 @@ const PRICING_FAQS = [
 ];
 
 export default function HocPhiPage() {
+    const breadcrumbSchema = getBreadcrumbSchema([
+        { name: 'Trang chủ', url: '/' },
+        { name: 'Học phí', url: '/hoc-phi' },
+    ]);
+
+    const offerCatalogSchema = getOfferCatalogSchema(
+        PRICE_PLANS.map((p) => ({
+            name: `Khóa học ${p.name}`,
+            url: p.href,
+            description: `${p.levelTag} – ${p.sessions} buổi (${p.unit}). ${p.features[0]}`,
+            priceVnd: p.basePrice,
+        }))
+    );
+
+    const faqSchema = getFAQSchema(PRICING_FAQS.map((f) => ({ question: f.q, answer: f.a })));
+
     return (
         <main className="min-h-screen bg-[#fcfbf9]">
+            <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: toJsonLd(breadcrumbSchema) }} />
+            <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: toJsonLd(offerCatalogSchema) }} />
+            {faqSchema && (
+                <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: toJsonLd(faqSchema) }} />
+            )}
             {/* Editorial Pricing Hero */}
             <section className="relative overflow-hidden border-b border-slate-200/70 bg-gradient-to-b from-rose-50/75 via-[#fcfbf9] to-[#fcfbf9] pt-12 pb-12 sm:pt-16 sm:pb-16 px-4">
                 <div

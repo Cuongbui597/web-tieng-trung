@@ -3,8 +3,11 @@ import PriceListClient from './PriceListClient';
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
-    title: 'Bảng Giá Cây Cảnh | Cập Nhật Mới Nhất 2026',
-    description: 'Tra cứu bảng giá cây cảnh, cây công trình, cây sân vườn chi tiết. Cập nhật liên tục, giá tốt nhất thị trường.',
+    title: 'Bảng Giá',
+    robots: {
+        index: false,
+        follow: false,
+    },
 };
 
 export default async function PriceListPage() {

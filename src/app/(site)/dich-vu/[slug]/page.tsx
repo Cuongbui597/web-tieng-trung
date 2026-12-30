@@ -6,6 +6,7 @@ import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import rehypeRaw from 'rehype-raw';
 import { getBreadcrumbSchema, getServiceSchema, toJsonLd } from '@/lib/schema';
+import { SITE_URL } from '@/lib/constants';
 
 // Helper types
 interface PageProps {
@@ -51,7 +52,14 @@ export async function generateMetadata({ params }: PageProps) {
         title: service.data.title,
         description: service.data.excerpt,
         alternates: {
-            canonical: `https://chamsoccanhquan.com/dich-vu/${slug}`,
+            canonical: `${SITE_URL}/dich-vu/${slug}`,
+        },
+        openGraph: {
+            title: `${service.data.title} – Tiếng Trung HSK Việt`,
+            description: service.data.excerpt,
+            url: `${SITE_URL}/dich-vu/${slug}`,
+            type: 'article',
+            images: [{ url: `${SITE_URL}/og-image.png`, width: 1200, height: 630, alt: service.data.title }],
         },
     };
 }
@@ -77,8 +85,8 @@ export default async function ServiceDetailPage({ params }: PageProps) {
         url: `/dich-vu/${slug}`,
         name: info.title,
         description: combinedDescription,
-        image: info.image || '/placeholder-plant.svg',
-        serviceType: 'Dịch vụ cây xanh',
+        image: info.image || '/og-image.png',
+        serviceType: 'Đào tạo tiếng Trung',
     });
 
     return (

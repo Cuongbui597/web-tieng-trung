@@ -1,5 +1,7 @@
 import Link from 'next/link';
 import { policyPages } from '@/lib/server';
+import { SITE_URL } from '@/lib/constants';
+import { getBreadcrumbSchema, toJsonLd } from '@/lib/schema';
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
@@ -8,19 +10,29 @@ export const metadata: Metadata = {
         'Thông tin minh bạch về hướng dẫn thanh toán học phí, giao giáo trình, bảo lưu chuyển lớp và bảo mật thông tin học viên tại Tiếng Trung HSK Việt.',
     keywords: ['chính sách đào tạo', 'hướng dẫn thanh toán học phí', 'bảo lưu học phí', 'tiếng trung hsk việt'],
     alternates: {
-        canonical: 'https://tiengtrunghsk.vn/chinh-sach',
+        canonical: `${SITE_URL}/chinh-sach`,
     },
     openGraph: {
-        title: 'Chính Sách Đào Tạo & Quy Định - Tiếng Trung HSK Việt',
+        title: 'Chính Sách Đào Tạo & Quy Định – Tiếng Trung HSK Việt',
         description: 'Cam kết minh bạch về quyền lợi học viên tại Tiếng Trung HSK Việt.',
-        url: 'https://tiengtrunghsk.vn/chinh-sach',
+        url: `${SITE_URL}/chinh-sach`,
         type: 'website',
+        images: [{ url: `${SITE_URL}/og-image.png`, width: 1200, height: 630, alt: 'Chính Sách Tiếng Trung HSK Việt' }],
     },
 };
 
 export default function PoliciesIndexPage() {
+    const breadcrumbSchema = getBreadcrumbSchema([
+        { name: 'Trang chủ', url: '/' },
+        { name: 'Chính sách', url: '/chinh-sach' },
+    ]);
+
     return (
         <main className="min-h-screen bg-[#fcfbf9]">
+            <script
+                type="application/ld+json"
+                dangerouslySetInnerHTML={{ __html: toJsonLd(breadcrumbSchema) }}
+            />
             <section className="relative overflow-hidden border-b border-slate-200/70 bg-gradient-to-b from-rose-50/70 via-[#fcfbf9] to-[#fcfbf9] pt-12 pb-12 sm:pt-16 sm:pb-16 px-4">
                 <div className="container-app max-w-3xl text-center">
                     <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-rose-200/80 shadow-xs text-xs font-bold text-[var(--accent)] mb-4">

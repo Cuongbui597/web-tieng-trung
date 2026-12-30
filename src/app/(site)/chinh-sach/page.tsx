@@ -3,40 +3,63 @@ import { policyPages } from '@/lib/server';
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
-    title: 'Chính Sách & Quy Định',
-    description: 'Thông tin chi tiết về chính sách bảo hành, vận chuyển, đổi trả và thanh toán của Cây Cảnh Đà Nẵng.',
-    keywords: ["chính sách bảo hành", "quy định vận chuyển", "hướng dẫn thanh toán"],
+    title: 'Chính Sách Đào Tạo & Quy Định',
+    description:
+        'Thông tin minh bạch về hướng dẫn thanh toán học phí, giao giáo trình, bảo lưu chuyển lớp và bảo mật thông tin học viên tại Tiếng Trung HSK Việt.',
+    keywords: ['chính sách đào tạo', 'hướng dẫn thanh toán học phí', 'bảo lưu học phí', 'tiếng trung hsk việt'],
     alternates: {
-        canonical: 'https://chamsoccanhquan.com/chinh-sach',
+        canonical: 'https://tiengtrunghsk.vn/chinh-sach',
     },
     openGraph: {
-        title: "Chính Sách & Quy Định - Cây Cảnh Đà Nẵng",
-        description: "Cam kết minh bạch về quyền lợi khách hàng.",
-        url: "https://chamsoccanhquan.com/chinh-sach",
-        type: "website"
-    }
+        title: 'Chính Sách Đào Tạo & Quy Định - Tiếng Trung HSK Việt',
+        description: 'Cam kết minh bạch về quyền lợi học viên tại Tiếng Trung HSK Việt.',
+        url: 'https://tiengtrunghsk.vn/chinh-sach',
+        type: 'website',
+    },
 };
 
 export default function PoliciesIndexPage() {
     return (
-        <main className="min-h-screen bg-[var(--bg)]">
-            <section className="bg-[var(--bg)] py-24 px-4">
-                <div className="max-w-4xl mx-auto text-center">
-                    <h1 className="text-4xl md:text-5xl font-[family:var(--font-serif)] font-semibold text-[var(--text)] mb-4 tracking-tight">Chính Sách & Quy Định</h1>
-                    <p className="text-lg text-[var(--muted)]">Cam kết minh bạch và bảo vệ quyền lợi khách hàng</p>
+        <main className="min-h-screen bg-[#fcfbf9]">
+            <section className="relative overflow-hidden border-b border-slate-200/70 bg-gradient-to-b from-rose-50/70 via-[#fcfbf9] to-[#fcfbf9] pt-12 pb-12 sm:pt-16 sm:pb-16 px-4">
+                <div className="container-app max-w-3xl text-center">
+                    <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-rose-200/80 shadow-xs text-xs font-bold text-[var(--accent)] mb-4">
+                        <span className="w-2 h-2 rounded-full bg-[var(--accent)]" />
+                        Minh Bạch Quyền Lợi Học Viên
+                    </div>
+                    <h1 className="text-3xl sm:text-5xl font-extrabold text-[var(--text)] mb-3 tracking-tight">
+                        Chính Sách &amp;{' '}
+                        <span className="text-[var(--accent)] font-[family:var(--font-serif)]">Quy Định</span>
+                    </h1>
+                    <p className="text-sm sm:text-lg text-[var(--muted)]">
+                        Cam kết rõ ràng về học phí, kích hoạt khóa học, bảo lưu và bảo mật dữ liệu cá nhân.
+                    </p>
                 </div>
             </section>
 
-            <section className="py-16 px-4 bg-[var(--bg)]">
-                <div className="max-w-4xl mx-auto grid grid-cols-1 gap-4">
-                    {policyPages.map((p) => (
+            <section className="py-10 sm:py-16 px-4">
+                <div className="container-app max-w-4xl grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-5">
+                    {policyPages.map((p, idx) => (
                         <Link
                             key={p.slug}
                             href={`/chinh-sach/${p.slug}`}
-                            className="card card-hover p-6"
+                            className="group rounded-3xl bg-white border border-slate-200/80 hover:border-[var(--accent)]/40 p-6 sm:p-7 shadow-xs hover:shadow-lg hover:-translate-y-0.5 transition-all flex flex-col justify-between"
                         >
-                            <p className="text-base font-[family:var(--font-serif)] font-semibold text-[var(--text)]">{p.title}</p>
-                            <p className="text-sm text-[var(--muted)] mt-1">{p.excerpt}</p>
+                            <div>
+                                <span className="inline-flex items-center justify-center px-2.5 py-0.5 rounded-lg bg-rose-50 text-[var(--accent)] border border-rose-200/70 text-xs font-extrabold mb-3">
+                                    0{idx + 1}
+                                </span>
+                                <h2 className="text-base sm:text-lg font-bold text-[var(--text)] group-hover:text-[var(--accent)] transition-colors mb-2">
+                                    {p.title}
+                                </h2>
+                                <p className="text-xs sm:text-sm text-[var(--muted)] leading-relaxed">
+                                    {p.excerpt}
+                                </p>
+                            </div>
+                            <div className="mt-5 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-bold text-[var(--accent)]">
+                                <span>Xem chi tiết</span>
+                                <span className="group-hover:translate-x-1 transition-transform">→</span>
+                            </div>
                         </Link>
                     ))}
                 </div>

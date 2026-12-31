@@ -69,7 +69,10 @@ export const metadata: Metadata = {
     metadataBase: new URL(SITE_URL),
     alternates: {
         canonical: './',
-    }
+    },
+    verification: {
+        google: 'WquyapwQ9ilXV6A7aw8OU9BMj-3BFxybrehuM6n1FWs',
+    },
 };
 
 interface RootLayoutProps {
